@@ -188,7 +188,7 @@ export function UptimeStrip({ serviceKey, records, sinceMs, nowMs }: UptimeStrip
       {/* 窄屏把间距压到 1px、高度加到 28px：30 格挤在一行，每格只有约 9px 宽，
           少一点间隙就能宽一点，手指更容易点中 */}
       <div
-        className="flex h-7 items-stretch gap-[1px] sm:h-6 sm:gap-[2px]"
+        className="flex h-7 items-stretch gap-px sm:h-6 sm:gap-0.5"
         role="group"
         aria-label="近 30 天可用性时间线"
       >
@@ -198,7 +198,7 @@ export function UptimeStrip({ serviceKey, records, sinceMs, nowMs }: UptimeStrip
             type="button"
             data-uptime-slot
             aria-label={`${key}：${day ? formatRatio(day.ratio) : "无数据"}，点击查看检测明细`}
-            className={`flex-1 rounded-[2px] transition-transform duration-150 hover:scale-y-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${barClass(
+            className={`flex-1 rounded-xs transition-transform duration-150 hover:scale-y-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${barClass(
               day?.ratio ?? null,
             )}`}
             onClick={(event) => openFor(event.currentTarget, key, day)}
