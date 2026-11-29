@@ -19,10 +19,12 @@ import {
   HISTORY_DAYS,
   fetchStatusHistory,
   formatRatio,
+  type CheckRecord,
   type ServiceHistory,
 } from "@/lib/status-history";
 import { UptimeStrip } from "@/components/uptime-strip";
 import { StatusRefreshButton } from "@/components/status-refresh-button";
+import { StatusTzSelect } from "@/components/status-tz-select";
 import { DomainStatus } from "@/components/domain-status";
 
 export const metadata: Metadata = {
@@ -67,75 +69,84 @@ const SERVICE_ICONS: Record<string, React.ElementType> = {
   monitor: Activity,
 };
 
-const ServiceCard: React.FC<{ service: ServiceProbe; history?: ServiceHistory }> = React.memo(
-  ({ service, history }) => {
-    const Icon = SERVICE_ICONS[service.key] ?? Activity;
-    const meta = STATE_META[service.state];
+const ServiceCard: React.FC<{
+  service: ServiceProbe;
+  history?: ServiceHistory;
+  records?: CheckRecord[];
+  sinceMs?: number;
+  nowMs?: number;
+}> = React.memo(({ service, history, records, sinceMs, nowMs }) => {
+  const Icon = SERVICE_ICONS[service.key] ?? Activity;
+  const meta = STATE_META[service.state];
 
-    return (
-      <Card className="group rounded-2xl border-foreground/8 bg-card backdrop-blur-sm transition-all duration-300 hover:border-foreground/12 hover:shadow-xl">
-        <CardContent className="flex h-full flex-col p-5 sm:p-6">
-          <div className="mb-4 flex items-start gap-3">
-            <div className="rounded-xl bg-secondary p-3 text-foreground/70">
-              <Icon className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-lg font-semibold text-foreground">{service.name}</h3>
-              <p className="text-sm text-muted-foreground">{service.description}</p>
-            </div>
+  return (
+    <Card className="group rounded-2xl border-foreground/8 bg-card backdrop-blur-sm transition-all duration-300 hover:border-foreground/12 hover:shadow-xl">
+      <CardContent className="flex h-full flex-col p-5 sm:p-6">
+        <div className="mb-4 flex items-start gap-3">
+          <div className="rounded-xl bg-secondary p-3 text-foreground/70">
+            <Icon className="h-6 w-6" aria-hidden="true" />
           </div>
-
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} aria-hidden="true" />
-              <span className={`text-sm font-medium ${meta.text}`}>{meta.label}</span>
-            </div>
-            {service.latencyMs !== null && service.latencyMs > 0 && (
-              <span className="text-xs text-muted-foreground">{service.latencyMs} ms</span>
-            )}
+          <div className="min-w-0">
+            <h3 className="text-lg font-semibold text-foreground">{service.name}</h3>
+            <p className="text-sm text-muted-foreground">{service.description}</p>
           </div>
-          <p className="mt-1 truncate text-xs text-muted-foreground" title={service.detail}>
-            {service.detail}
-          </p>
+        </div>
 
-          {history && (
-            <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs text-muted-foreground">近 {HISTORY_DAYS} 天可用率</span>
-                <span className="text-sm font-semibold text-foreground">
-                  {formatRatio(history.month.ratio)}
-                </span>
-              </div>
-              <UptimeStrip days={history.days} />
-              <div className="flex justify-between text-[10px] text-muted-foreground">
-                <span>{HISTORY_DAYS} 天前</span>
-                <span>今天</span>
-              </div>
-            </div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} aria-hidden="true" />
+            <span className={`text-sm font-medium ${meta.text}`}>{meta.label}</span>
+          </div>
+          {service.latencyMs !== null && service.latencyMs > 0 && (
+            <span className="text-xs text-muted-foreground">{service.latencyMs} ms</span>
           )}
+        </div>
+        <p className="mt-1 truncate text-xs text-muted-foreground" title={service.detail}>
+          {service.detail}
+        </p>
 
-          <div className="mt-auto flex items-center justify-end pt-6">
-            <Button
-              asChild
-              size="sm"
-              className="bg-foreground text-background transition-all group-hover:scale-105 hover:bg-foreground/85"
-            >
-              <Link
-                href={service.href}
-                target={service.external ? "_blank" : undefined}
-                rel={service.external ? "noopener noreferrer" : undefined}
-                className="flex items-center gap-2"
-              >
-                查看详情
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+        {history && (
+          <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs text-muted-foreground">近 {HISTORY_DAYS} 天可用率</span>
+              <span className="text-sm font-semibold text-foreground">
+                {formatRatio(history.month.ratio)}
+              </span>
+            </div>
+            <UptimeStrip
+              serviceKey={service.key}
+              records={records ?? []}
+              sinceMs={sinceMs ?? 0}
+              nowMs={nowMs ?? 0}
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground">
+              <span>{HISTORY_DAYS} 天前</span>
+              <span>今天</span>
+            </div>
           </div>
-        </CardContent>
-      </Card>
-    );
-  },
-);
+        )}
+
+        <div className="mt-auto flex items-center justify-end pt-6">
+          <Button
+            asChild
+            size="sm"
+            className="bg-foreground text-background transition-all group-hover:scale-105 hover:bg-foreground/85"
+          >
+            <Link
+              href={service.href}
+              target={service.external ? "_blank" : undefined}
+              rel={service.external ? "noopener noreferrer" : undefined}
+              className="flex items-center gap-2"
+            >
+              查看详情
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+});
 
 /** 顶部总体结论：一眼看出「现在到底有没有事」 */
 const OverallBanner: React.FC<{ services: ServiceProbe[] }> = ({ services }) => {
@@ -179,6 +190,7 @@ const OverallBanner: React.FC<{ services: ServiceProbe[] }> = ({ services }) => 
 
 export default async function StatusIndexPage() {
   const [services, history] = await Promise.all([probeAllServices(), fetchStatusHistory()]);
+  const nowMs = Date.now();
 
   return (
     <div className="min-h-screen bg-background">
@@ -194,9 +206,13 @@ export default async function StatusIndexPage() {
               的持续监测
             </p>
             <div className="mt-6 flex flex-col items-center gap-2">
-              <StatusRefreshButton />
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <StatusRefreshButton />
+                <StatusTzSelect />
+              </div>
               <p className="text-xs text-muted-foreground">
-                页面每 5 分钟自动更新，也可手动刷新 · 悬停或点击时间线可查看每次检测（UTC 时间）
+                页面每 5 分钟自动更新，也可手动刷新 · 悬停或点击时间线可查看每次检测（默认 UTC
+                时间，可用上方时区切换）
               </p>
             </div>
           </div>
@@ -209,7 +225,14 @@ export default async function StatusIndexPage() {
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((service) => (
-                <ServiceCard key={service.key} service={service} history={history?.[service.key]} />
+                <ServiceCard
+                  key={service.key}
+                  service={service}
+                  history={history?.services[service.key]}
+                  records={history?.records}
+                  sinceMs={history?.sinceMs}
+                  nowMs={nowMs}
+                />
               ))}
             </div>
           </section>

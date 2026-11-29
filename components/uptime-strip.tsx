@@ -1,8 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { HISTORY_DAYS, formatRatio, type DailyBar } from "@/lib/status-history";
+import {
+  HISTORY_DAYS,
+  buildDailyBars,
+  formatRatio,
+  type CheckRecord,
+  type DailyBar,
+} from "@/lib/status-history";
+import { getTzOffset, restoreTzOffset, subscribeTzOffset } from "@/lib/tz-store";
+import { tzLabel } from "@/components/status-tz-select";
 
 /**
  * 30 天可用性时间线 + 明细弹层。
@@ -34,12 +42,12 @@ type ActiveSlot = {
 };
 
 /** 弹层内容：汇总 + 逐条检测记录 */
-function SlotPanel({ date, day }: { date: string; day: DailyBar | null }) {
+function SlotPanel({ date, day, tz }: { date: string; day: DailyBar | null; tz: number }) {
   return (
     <div>
       <p className="text-sm font-medium text-foreground">
         {date}
-        <span className="ml-1 text-xs font-normal text-muted-foreground">UTC</span>
+        <span className="ml-1 text-xs font-normal text-muted-foreground">{tzLabel(tz)}</span>
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         {day && day.samples.length > 0
@@ -73,17 +81,37 @@ function SlotPanel({ date, day }: { date: string; day: DailyBar | null }) {
   );
 }
 
-export function UptimeStrip({ days }: { days: DailyBar[] }) {
+interface UptimeStripProps {
+  serviceKey: string;
+  /** 原始探测记录，切换时区时在客户端本地重新聚合，无需请求服务端 */
+  records: CheckRecord[];
+  /** 30 天窗口起点（服务端生成，保证水合一致） */
+  sinceMs: number;
+  /** 服务端取数时刻，作为时间线右端「今天」的基准 */
+  nowMs: number;
+}
+
+export function UptimeStrip({ serviceKey, records, sinceMs, nowMs }: UptimeStripProps) {
   const [mounted, setMounted] = useState(false);
   /** 是否支持 hover：决定「跟随浮层」还是「居中模态」 */
   const [hoverable, setHoverable] = useState(false);
   const [active, setActive] = useState<ActiveSlot | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [tz, setTzState] = useState(0);
 
   useEffect(() => {
     setMounted(true);
     setHoverable(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    restoreTzOffset();
+    setTzState(getTzOffset());
+    return subscribeTzOffset(setTzState);
   }, []);
+
+  // 默认 tz=0（UTC），SSR 与首帧一致；选择器切时区后在这里本地重排
+  const days = useMemo(
+    () => buildDailyBars(records, serviceKey, sinceMs, tz),
+    [records, serviceKey, sinceMs, tz],
+  );
 
   const clearTimer = useCallback(() => {
     if (closeTimer.current) {
@@ -144,7 +172,8 @@ export function UptimeStrip({ days }: { days: DailyBar[] }) {
   );
 
   const byDate = new Map(days.map((d) => [d.date, d]));
-  const today = new Date();
+  // 「今天」按所选时区划分：把基准时刻平移偏移小时后取 UTC 字段
+  const today = new Date(nowMs + tz * 3600_000);
   const slots = Array.from({ length: HISTORY_DAYS }, (_, index) => {
     const offset = HISTORY_DAYS - 1 - index;
     const date = new Date(
@@ -201,7 +230,7 @@ export function UptimeStrip({ days }: { days: DailyBar[] }) {
               onPointerEnter={clearTimer}
               onPointerLeave={scheduleClose}
             >
-              <SlotPanel date={active.date} day={active.day} />
+              <SlotPanel date={active.date} day={active.day} tz={tz} />
             </div>
           ) : (
             /* 触屏：居中模态，点遮罩关闭 */
@@ -217,7 +246,7 @@ export function UptimeStrip({ days }: { days: DailyBar[] }) {
                 className="w-full max-w-xs rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
               >
-                <SlotPanel date={active.date} day={active.day} />
+                <SlotPanel date={active.date} day={active.day} tz={tz} />
                 <button
                   type="button"
                   onClick={close}

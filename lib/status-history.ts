@@ -18,8 +18,8 @@ export const HISTORY_DAYS = 30;
 /** 与页面 revalidate 对齐；数据本身每小时才更新一次 */
 const REVALIDATE_SECONDS = 300;
 
-/** 月度文件里的一条记录：t = 时间，r = { 服务键: [是否成功, 耗时ms] } */
-type CheckRecord = { t: string; r: Record<string, [number, number]> };
+/** 月度文件里的一条记录：t = ISO 时间，r = { 服务键: [是否成功, 耗时ms] } */
+export type CheckRecord = { t: string; r: Record<string, [number, number]> };
 
 export type UptimeWindow = {
   /** 该窗口内的探测总次数（不含该服务缺失的记录） */
@@ -31,7 +31,9 @@ export type UptimeWindow = {
 
 /** 单次探测采样，供时间线悬浮时逐条展示 */
 export type DailySample = {
-  /** HH:MM（UTC，与数据源一致；页面上会注明） */
+  /** 原始 ISO 时间（UTC），客户端切时区时据此重排 */
+  t: string;
+  /** HH:MM，已按当前时区偏移换算 */
   time: string;
   ok: boolean;
   /** 耗时毫秒 */
@@ -39,7 +41,7 @@ export type DailySample = {
 };
 
 export type DailyBar = {
-  /** YYYY-MM-DD（UTC） */
+  /** YYYY-MM-DD（按当前时区偏移划分的日期） */
   date: string;
   ratio: number | null;
   total: number;
@@ -50,9 +52,27 @@ export type ServiceHistory = {
   day: UptimeWindow;
   week: UptimeWindow;
   month: UptimeWindow;
-  /** 最近 30 天，按日期升序，用于时间线 */
-  days: DailyBar[];
 };
+
+export type StatusHistoryData = {
+  services: Record<string, ServiceHistory>;
+  /** 原始探测记录（已按时间升序），时间线由客户端按所选时区聚合（SSR 默认 UTC） */
+  records: CheckRecord[];
+  /** 30 天窗口起点（服务端生成，避免客户端重算导致水合不一致） */
+  sinceMs: number;
+};
+
+/** 时区偏移可选项：UTC-12 ~ UTC+12（整小时） */
+export const TZ_OFFSETS = Array.from({ length: 25 }, (_, i) => i - 12);
+
+/** 把 UTC 时间按偏移小时换算后取日期（YYYY-MM-DD）与时间（HH:MM） */
+export function shiftedParts(iso: string, tzOffset: number): { date: string; time: string } {
+  const shifted = new Date(Date.parse(iso) + tzOffset * 3600_000);
+  return {
+    date: `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}`,
+    time: `${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}`,
+  };
+}
 
 /**
  * 可用率文案：不到 100% 时保留一位小数。
@@ -75,10 +95,6 @@ function pad(n: number): string {
 
 function monthKey(date: Date): string {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`;
-}
-
-function dayKey(iso: string): string {
-  return iso.slice(0, 10);
 }
 
 /**
@@ -121,8 +137,13 @@ function makeWindow(records: CheckRecord[], key: string, sinceMs: number): Uptim
   return { total, up, ratio: total > 0 ? up / total : null };
 }
 
-/** 按 UTC 日期聚合，供时间线使用（同时保留每次采样，供悬浮展示明细） */
-function makeDailyBars(records: CheckRecord[], key: string, sinceMs: number): DailyBar[] {
+/** 按指定 UTC 偏移划分日期聚合（tzOffset=0 即 UTC），服务端与客户端时间线共用 */
+export function buildDailyBars(
+  records: CheckRecord[],
+  key: string,
+  sinceMs: number,
+  tzOffset = 0,
+): DailyBar[] {
   const buckets = new Map<string, { total: number; up: number; samples: DailySample[] }>();
 
   for (const record of records) {
@@ -130,12 +151,13 @@ function makeDailyBars(records: CheckRecord[], key: string, sinceMs: number): Da
     const sample = record.r[key];
     if (!Array.isArray(sample)) continue;
 
-    const date = dayKey(record.t);
+    const { date, time } = shiftedParts(record.t, tzOffset);
     const bucket = buckets.get(date) ?? { total: 0, up: 0, samples: [] };
     bucket.total += 1;
     if (sample[0] === 1) bucket.up += 1;
     bucket.samples.push({
-      time: record.t.slice(11, 16),
+      t: record.t,
+      time,
       ok: sample[0] === 1,
       ms: sample[1] ?? 0,
     });
@@ -159,7 +181,7 @@ function makeDailyBars(records: CheckRecord[], key: string, sinceMs: number): Da
  * 返回 null 表示数据源完全不可用（页面据此隐藏历史区块，
  * 而不是显示一片 0% 让人误以为服务一直挂）。
  */
-export async function fetchStatusHistory(): Promise<Record<string, ServiceHistory> | null> {
+export async function fetchStatusHistory(): Promise<StatusHistoryData | null> {
   try {
     const months = await Promise.all(neededMonths().map(fetchMonth));
     const records = months.flat().sort((a, b) => a.t.localeCompare(b.t));
@@ -169,16 +191,16 @@ export async function fetchStatusHistory(): Promise<Record<string, ServiceHistor
     const DAY = 24 * 60 * 60 * 1000;
     const sinceThirty = now - HISTORY_DAYS * DAY;
 
-    const result: Record<string, ServiceHistory> = {};
+    const services: Record<string, ServiceHistory> = {};
     for (const key of SERVICE_KEYS) {
-      result[key] = {
+      services[key] = {
         day: makeWindow(records, key, now - DAY),
         week: makeWindow(records, key, now - 7 * DAY),
         month: makeWindow(records, key, sinceThirty),
-        days: makeDailyBars(records, key, sinceThirty),
       };
     }
-    return result;
+    // 时间线的聚合由客户端完成（SSR 按 UTC，切时区后本地重算），这里只下发原始记录
+    return { services, records, sinceMs: sinceThirty };
   } catch {
     return null;
   }
