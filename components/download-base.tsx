@@ -34,10 +34,11 @@ export const compareSemanticVersions = (v1: string, v2: string): number => {
     const digits = v.match(/(\d+\.\d+(\.\d+)?)/g) || [];
     const mcParts = digits[0]?.split(".").map(Number) || [0];
 
+    // 只按「版本体系」分代：1.x 体系（1.21.x 等）排最前，年份体系（26.x+）统一一档。
+    // 不能按段数分代 —— 26.1.2 是 3 段但比 2 段的 26.3 旧；26.x 内部交给 mcParts 逐段比较。
     let mcScore = 0;
     if (mcParts[0] === 1) mcScore = 1;
-    else if (mcParts.length === 2) mcScore = 2;
-    else if (mcParts.length === 3) mcScore = 3;
+    else mcScore = 2;
 
     const isA = /-a\d+/.test(v);
     const isB = /-b\d+/.test(v);
@@ -184,7 +185,18 @@ export function ReleaseCard({
   const [filesExpanded, setFilesExpanded] = useState(defaultExpanded);
 
   const isMain = release.branch === "main" || !release.branch;
-  const typeLabel = release.isPrerelease ? "预发布版" : isMain ? "正式版" : "Real版";
+  // tag 后缀 -aN = Alpha（早期测试版）、-bN = Beta（测试版），与 compareSemanticVersions 的识别规则一致
+  const isAlpha = /-a\d+/.test(release.version);
+  const isBeta = /-b\d+/.test(release.version);
+  const typeLabel = isAlpha
+    ? "早期测试版"
+    : isBeta
+      ? "测试版"
+      : release.isPrerelease
+        ? "预发布版"
+        : isMain
+          ? "正式版"
+          : "Real版";
   const hasManyFiles = release.files.length > 4;
   const displayFiles = filesExpanded ? release.files : release.files.slice(0, 4);
 
