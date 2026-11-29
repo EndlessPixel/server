@@ -401,6 +401,13 @@ function NavGroupMenu({ item }: { item: NavItem & { children: NavChild[] } }) {
 export function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  // 移动端分组折叠：默认展开当前页面所在分组，其余收起，避免一屏塞不下
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(() => {
+    const current = NAV_ITEMS.find((item) =>
+      item.children?.some((c) => pathname === c.href || pathname.startsWith(`${c.href}/`)),
+    );
+    return current?.label ?? null;
+  });
   const { openSettings } = useAppearanceSettings();
   const { settings } = useAppearance();
   useLockBody(isMenuOpen);
@@ -509,7 +516,7 @@ export function Navigation() {
             />
             <motion.div
               id="mobile-menu"
-              className="fixed top-0 right-0 left-0 z-50 rounded-b-2xl bg-background/90 shadow-lg backdrop-blur-xl md:hidden"
+              className="fixed inset-x-0 top-0 z-50 max-h-[100dvh] overflow-y-auto overscroll-contain rounded-b-2xl bg-background/90 shadow-lg backdrop-blur-xl md:hidden"
               initial={{ y: "-100%" }}
               animate={{ y: 0 }}
               exit={{ y: "-100%" }}
@@ -519,43 +526,78 @@ export function Navigation() {
             >
               <div className="space-y-1 px-4 pt-20 pb-6">
                 {NAV_ITEMS.map((item, i) => {
-                  // 分组在移动端直接平铺（小标题 + 子项），空间够，不必再套一层下拉
                   if (item.children) {
                     const GroupIcon = item.icon;
+                    const expanded = expandedGroup === item.label;
+                    const hasActiveChild = item.children.some(
+                      (c) => pathname === c.href || pathname.startsWith(`${c.href}/`),
+                    );
                     return (
                       <motion.div
                         key={item.label}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.05 * i }}
-                        className="pt-3"
                       >
-                        <div className="flex items-center gap-2 px-4 pb-1 text-xs text-muted-foreground">
-                          <GroupIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          {item.label}
-                        </div>
-                        {item.children.map((child) => {
-                          const ChildIcon = child.icon;
-                          const childActive = pathname === child.href;
-                          return (
-                            <Link
-                              key={child.href}
-                              href={child.href}
-                              role="menuitem"
-                              aria-current={childActive ? "page" : undefined}
-                              onClick={() => setIsMenuOpen(false)}
-                              className={cn(
-                                "flex items-center gap-4 rounded-xl py-2.5 pr-4 pl-11 transition-colors duration-200",
-                                childActive
-                                  ? "bg-secondary text-foreground"
-                                  : "text-muted-foreground hover:bg-secondary/60",
-                              )}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          aria-haspopup="true"
+                          aria-expanded={expanded}
+                          aria-controls={`mobile-nav-group-${i}`}
+                          onClick={() => setExpandedGroup(expanded ? null : item.label)}
+                          className={cn(
+                            "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+                            hasActiveChild
+                              ? "text-foreground"
+                              : "text-muted-foreground hover:bg-secondary/60",
+                          )}
+                        >
+                          <GroupIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span className="flex-1 font-medium">{item.label}</span>
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 shrink-0 transition-transform duration-200",
+                              expanded && "rotate-180",
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {expanded && (
+                            <motion.div
+                              id={`mobile-nav-group-${i}`}
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
                             >
-                              <ChildIcon className="h-4 w-4" aria-hidden="true" />
-                              <span className="font-medium">{child.label}</span>
-                            </Link>
-                          );
-                        })}
+                              {item.children.map((child) => {
+                                const ChildIcon = child.icon;
+                                const childActive = pathname === child.href;
+                                return (
+                                  <Link
+                                    key={child.href}
+                                    href={child.href}
+                                    role="menuitem"
+                                    aria-current={childActive ? "page" : undefined}
+                                    onClick={() => setIsMenuOpen(false)}
+                                    className={cn(
+                                      "flex items-center gap-4 rounded-xl py-2.5 pr-4 pl-11 transition-colors duration-200",
+                                      childActive
+                                        ? "bg-secondary text-foreground"
+                                        : "text-muted-foreground hover:bg-secondary/60",
+                                    )}
+                                  >
+                                    <ChildIcon className="h-4 w-4" aria-hidden="true" />
+                                    <span className="font-medium">{child.label}</span>
+                                  </Link>
+                                );
+                              })}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </motion.div>
                     );
                   }

@@ -12,18 +12,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/** 时区偏移的展示文案：0 → "UTC"，正负 → "UTC+8" / "UTC-5" */
+/** 时区偏移文案：0 → "UTC"，整点 → "UTC+8"，半小时 → "UTC+5:30" */
 export function tzLabel(offset: number): string {
-  return offset === 0 ? "UTC" : `UTC${offset > 0 ? "+" : ""}${offset}`;
+  if (offset === 0) return "UTC";
+  const sign = offset > 0 ? "+" : "-";
+  const abs = Math.abs(offset);
+  const hours = Math.floor(abs);
+  const minutes = Math.round((abs - hours) * 60);
+  return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`;
 }
 
 /**
- * /status 历史数据的时区切换器（UTC-12 ~ UTC+12）。
+ * /status 历史数据的时区切换器（UTC-12 ~ UTC+12，30 分钟粒度）。
  *
  * 值存模块级 store，页面上所有时间线（含明细弹层里的采样时间）
- * 都会跟着重排；选择结果记入 localStorage，下次访问自动恢复。
+ * 都会跟着重排；默认自动识别浏览器时区，手动选择后记入 localStorage。
  *
- * 用折叠弹层代替原生 select：25 个选项在手机上原生下拉会整屏展开，
+ * 用折叠弹层代替原生 select：选项在手机上原生下拉会整屏展开，
  * 这里改成锚定按钮的浮层，最多显示约一屏高度，其余滚动查看。
  */
 export function StatusTzSelect() {

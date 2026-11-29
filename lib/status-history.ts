@@ -62,8 +62,13 @@ export type StatusHistoryData = {
   sinceMs: number;
 };
 
-/** 时区偏移可选项：UTC-12 ~ UTC+12（整小时） */
-export const TZ_OFFSETS = Array.from({ length: 25 }, (_, i) => i - 12);
+/** 时区偏移可选项：UTC-12 ~ UTC+12，步长 30 分钟（覆盖 UTC+5:30 等时区） */
+export const TZ_OFFSETS = Array.from({ length: 49 }, (_, i) => (i - 24) / 2);
+
+/** 偏移合法性：half-hour 时区要能表示，所以按 30 分钟的整数倍校验 */
+export function isValidTzOffset(v: number): boolean {
+  return Number.isFinite(v) && v >= -12 && v <= 12 && Number.isInteger(v * 2);
+}
 
 /** 把 UTC 时间按偏移小时换算后取日期（YYYY-MM-DD）与时间（HH:MM） */
 export function shiftedParts(iso: string, tzOffset: number): { date: string; time: string } {

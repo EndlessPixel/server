@@ -211,8 +211,8 @@ export default async function StatusIndexPage() {
                 <StatusTzSelect />
               </div>
               <p className="text-xs text-muted-foreground">
-                页面每 5 分钟自动更新，也可手动刷新 · 悬停或点击时间线可查看每次检测（默认 UTC
-                时间，可用上方时区切换）
+                页面每 5 分钟自动更新，也可手动刷新 ·
+                悬停或点击时间线可查看每次检测（默认按浏览器时区显示，可用上方时区切换）
               </p>
             </div>
           </div>
