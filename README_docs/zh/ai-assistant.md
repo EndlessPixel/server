@@ -11,7 +11,7 @@
     │  POST /api/ai/chat  { messages, model }
     ▼
 app/api/ai/chat/route.ts  (Node runtime, force-dynamic)
-    ├─ 限流：每 IP 每 60 秒 10 次（进程内内存 Map）
+    ├─ 限流：每 IP 每 60 秒 10 次，且两次至少间隔 5 秒（进程内内存 Map）
     ├─ 组装 system 提示（三层）
     │    ├─ 当前真实时间块（UTC+8）
     │    ├─ public/system.md 知识库（约 62 KB，模块级缓存）
@@ -116,7 +116,7 @@ const openaiBody = {
 };
 ```
 
-> 以上为服务端内置默认参数，**使用者 / 读者无需配置**；部署时需设置 `API_KEY` 与 `API_BASE_URL`（主代理）。另外两个付费平台专属模型 `Qwen3.8-Flash-Next`、`step-5-preview` 走第二上游，需配置 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；未配置时这两个模型会返回配置错误，其他模型不受影响。temperature、top_p、限流、模型名校验等均为代码写死的常量。
+> 以上为服务端内置默认参数，**使用者 / 读者无需配置**；部署时需设置 `API_KEY` 与 `API_BASE_URL`（主代理）。另外两个付费平台专属模型 `Qwen3.8-Flash-Next`、`step-5-preview` 走第二上游，需配置 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；未配置时这两个模型会返回配置错误，其他模型不受影响。temperature、top_p、限流、模型名校验等均为代码写死的常量。对话只接受 `/api/ai/models` 列出的模型 ID，付费模型在面板里有「付费」标识。
 
 ---
 
@@ -239,12 +239,12 @@ href={`/ai_link?url=${encodeURIComponent(href)}`}
 
 ## 限流
 
-进程内内存 `Map<ip, number[]>`：
+进程内内存 `Map<ip, { times, last }>`：
 
-- 窗口 **60 秒**，每 IP 最多 **10 次**。
+- 窗口 **60 秒**，每 IP 最多 **10 次**；且两次请求**至少间隔 5 秒**，防止脚本连续刷额度。
 - IP 取自 `x-forwarded-for` 首个值，回退 `x-real-ip`。
 - `Map` 超过 1000 条时清理过期条目。
-- 超限返回 `请求过于频繁，请稍后再试`。
+- 超限返回 `请求过于频繁，请至少间隔 5 秒再试`。
 
 > 该限流是**单进程内存态**，多实例部署时各实例独立计数，不共享。
 

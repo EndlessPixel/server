@@ -11,7 +11,7 @@ Browser (components/epbot-chat.tsx)
     │  POST /api/ai/chat  { messages, model }
     ▼
 app/api/ai/chat/route.ts  (Node runtime, force-dynamic)
-    ├─ Rate limit: 10 requests per IP per 60s (in-process Map)
+    ├─ Rate limit: 10 requests per IP per 60s, min 5s gap (in-process Map)
     ├─ Build the system prompt (3 layers)
     │    ├─ Current real time block (UTC+8)
     │    ├─ public/system.md knowledge base (~62 KB, module-level cache)
@@ -118,7 +118,7 @@ const openaiBody = {
 };
 ```
 
-> These are server-side default values; **no configuration is needed by users**. At deploy time set `API_KEY` and `API_BASE_URL` for the main proxy. The paid-platform-only models `Qwen3.8-Flash-Next` and `step-5-preview` use a second upstream and additionally require `PAID_API_BASE_URL` and `PAID_API_KEY`; without them only those two models fail with a config error. Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant.
+> These are server-side default values; **no configuration is needed by users**. At deploy time set `API_KEY` and `API_BASE_URL` for the main proxy. The paid-platform-only models `Qwen3.8-Flash-Next` and `step-5-preview` use a second upstream and additionally require `PAID_API_BASE_URL` and `PAID_API_KEY`; without them only those two models fail with a config error. Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant. Chat only accepts model IDs returned by `/api/ai/models`; paid models carry a "付费" badge in the picker.
 
 - Upstream: `${API_BASE_URL}/v1/chat/completions`, auth via `Authorization: Bearer ${API_KEY}`.
 - The server keeps only the **last 20** history messages to bound the context.
@@ -244,12 +244,12 @@ Users see a confirmation page before leaving, avoiding direct jumps to untrusted
 
 ## Rate Limiting
 
-In-process `Map<ip, number[]>`:
+In-process `Map<ip, { times, last }>`:
 
-- Window **60s**, max **10** requests per IP.
+- Window **60s**, max **10** requests per IP, with a **5s minimum gap** between requests.
 - IP from the first `x-forwarded-for` value, falling back to `x-real-ip`.
 - Entries are cleaned up once the Map exceeds 1000 items.
-- Over the limit: `请求过于频繁，请稍后再试`.
+- Over the limit: `请求过于频繁，请至少间隔 5 秒再试`.
 
 > This limiter is **per-process in memory** — with multiple instances, each counts independently and they don't share state.
 

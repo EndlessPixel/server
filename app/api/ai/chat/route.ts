@@ -4,29 +4,38 @@ import path from "path";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { CONSENT_COOKIE, isAiDataAllowed } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
+import { isModelAllowed } from "@/lib/available-models";
 import { upstreamForModel } from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-const ipRequestMap = new Map<string, number[]>();
+/** 每 IP 最近请求时间与上一次请求时间：既限每分钟次数，也限制两次间隔 */
+const ipRequestMap = new Map<string, { times: number[]; last: number }>();
 const PLAYER_INFO_API_URL = `https://login-and-data.epmc.qzz.io/v1/api/users/info`;
 // 上游响应头超时。中转服务即使只是返回 401/502 也可能拖 20~40 秒（上游日志实测），
 // 不能让用户干等着。响应头一到立即取消计时，流式传输期间不再计时。
 const UPSTREAM_HEADER_TIMEOUT_MS = 60_000;
 
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_REQUESTS = 10;
+/** 两次请求至少间隔 5 秒，防止脚本连续刷额度 */
+const RATE_MIN_INTERVAL_MS = 5 * 1000;
+
 function isRateLimited(ip: string | null): boolean {
   if (!ip) return false;
   const now = Date.now();
-  const windowMs = 60 * 1000;
-  const maxReq = 10;
-  const requests = ipRequestMap.get(ip) ?? [];
-  const recent = requests.filter((t) => now - t < windowMs);
-  if (recent.length >= maxReq) return true;
-  ipRequestMap.set(ip, [...recent, now]);
+  const entry = ipRequestMap.get(ip);
+  const recent = (entry?.times ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+
+  // 被限流时不更新时间戳，否则会不断把冷却期往后推
+  if (recent.length >= RATE_MAX_REQUESTS) return true;
+  if (entry && now - entry.last < RATE_MIN_INTERVAL_MS) return true;
+
+  ipRequestMap.set(ip, { times: [...recent, now], last: now });
   if (ipRequestMap.size > 1000) {
-    for (const [key, timestamps] of ipRequestMap.entries()) {
-      if (timestamps.every((t) => now - t > windowMs)) {
+    for (const [key, value] of ipRequestMap.entries()) {
+      if (value.times.every((t) => now - t > RATE_WINDOW_MS)) {
         ipRequestMap.delete(key);
       }
     }
@@ -295,7 +304,7 @@ export async function POST(req: NextRequest) {
     const ip = getClientIP(req);
     if (isRateLimited(ip)) {
       return sseError(
-        buildError("rate_limited", "请求过于频繁，请稍后再试", { serverSide: false }),
+        buildError("rate_limited", "请求过于频繁，请至少间隔 5 秒再试", { serverSide: false }),
       );
     }
     const body = await req.json().catch(() => null);
@@ -362,6 +371,15 @@ export async function POST(req: NextRequest) {
       model && typeof model === "string" && model.trim() ? model.trim() : defaultModel;
     if (selectedModel.length > 100 || !/^[a-zA-Z0-9_\-/\.]+$/.test(selectedModel)) {
       return sseError(buildError("invalid_model", "无效的模型参数", { serverSide: false }));
+    }
+    // 只接受 /api/ai/models 里列出的模型，拒绝手填 ID 打到其他上游盗刷额度
+    try {
+      if (!(await isModelAllowed(selectedModel))) {
+        return sseError(buildError("invalid_model", "模型不在允许列表中", { serverSide: false }));
+      }
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "未知错误";
+      return sseError(buildError("config", `模型列表加载失败：${reason}`));
     }
     const openaiBody = {
       model: selectedModel,

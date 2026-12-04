@@ -180,6 +180,8 @@ interface Model {
   /** 推荐优先级：>=0 时越小越优先，-1 表示不推荐 */
   rank?: number;
   size?: string;
+  /** 付费平台模型，列表里显示「付费」标识 */
+  paid?: boolean;
 }
 
 const STORAGE_KEY = "epbot_sessions";
@@ -514,6 +516,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             recommended: rank >= 0,
             rank,
             size: extractModelSize(model.id),
+            paid: model.paid === true,
           };
         });
         setModels(processedModels);
@@ -1260,6 +1263,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     <span className="hidden max-w-60 truncate sm:inline">
                       {currentModel?.name || selectedModel || "选择模型"}
                     </span>
+                    {currentModel?.paid && (
+                      <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-600 dark:text-amber-400">
+                        付费
+                      </span>
+                    )}
                     <Settings className="h-4 w-4" />
                   </button>
 
@@ -1393,6 +1401,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                                     {model.recommended && (
                                       <span className="flex items-center gap-1 rounded-md bg-foreground/10 px-1.5 py-0.5 text-xs text-foreground/70">
                                         <Star className="h-3 w-3" /> 推荐
+                                      </span>
+                                    )}
+                                    {model.paid && (
+                                      <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-600 dark:text-amber-400">
+                                        付费
                                       </span>
                                     )}
                                     {model.size && (

@@ -7,6 +7,7 @@
  * 只在这里维护一份过滤规则，模型面板直接消费结果，避免多处口径漂移。
  */
 
+import { isPaidModel } from "@/lib/paid-upstream";
 import { upstreamBaseUrl } from "@/lib/upstream";
 
 export type AvailableModel = {
@@ -14,6 +15,8 @@ export type AvailableModel = {
   object?: string;
   created?: number;
   owned_by?: string;
+  /** 是否走付费平台（前端据此打「付费」标识） */
+  paid?: boolean;
   [key: string]: unknown;
 };
 
@@ -233,5 +236,27 @@ export async function fetchAvailableModels(
     }
   }
 
-  return models;
+  return models.map((model) => ({ ...model, paid: isPaidModel(model.id) }));
+}
+
+/**
+ * 对话接口的模型白名单。
+ *
+ * 直接用同一份可用模型列表，避免玩家手填任意 ID 打到别的上游、盗刷额度。
+ * 付费模型不依赖主代理的 `/v1/models`，单独放行；其余模型按 5 分钟缓存。
+ */
+let allowlistCache: { ids: Set<string>; expiresAt: number } | null = null;
+const ALLOWLIST_TTL_MS = 5 * 60 * 1000;
+
+export async function isModelAllowed(modelId: string): Promise<boolean> {
+  if (isPaidModel(modelId)) return true;
+
+  if (!allowlistCache || Date.now() >= allowlistCache.expiresAt) {
+    const models = await fetchAvailableModels({ revalidate: 300 });
+    allowlistCache = {
+      ids: new Set(models.map((model) => model.id)),
+      expiresAt: Date.now() + ALLOWLIST_TTL_MS,
+    };
+  }
+  return allowlistCache.ids.has(modelId);
 }
