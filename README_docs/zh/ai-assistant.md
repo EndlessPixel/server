@@ -116,7 +116,7 @@ const openaiBody = {
 };
 ```
 
-> 以上为服务端内置默认参数，**使用者 / 读者无需配置**；仅部署时需设置环境变量 `API_KEY`（必需）与 `API_BASE_URL`（**必需**，填上游**代理**地址）以对接上游大模型。temperature、top_p、限流、模型名校验等均为代码写死的常量。
+> 以上为服务端内置默认参数，**使用者 / 读者无需配置**；部署时需设置 `API_KEY` 与 `API_BASE_URL`（主代理）。另外两个付费平台专属模型 `Qwen3.8-Flash-Next`、`step-5-preview` 走第二上游，需配置 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；未配置时这两个模型会返回配置错误，其他模型不受影响。temperature、top_p、限流、模型名校验等均为代码写死的常量。
 
 ---
 

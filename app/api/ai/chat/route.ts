@@ -4,7 +4,7 @@ import path from "path";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { CONSENT_COOKIE, isAiDataAllowed } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
-import { upstreamBaseUrl } from "@/lib/upstream";
+import { upstreamForModel } from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -372,12 +372,15 @@ export async function POST(req: NextRequest) {
       presence_penalty: presencePenalty,
       frequency_penalty: frequencyPenalty,
     };
-    const apiBaseUrl = upstreamBaseUrl();
-    const upstreamUrl = `${apiBaseUrl}/v1/chat/completions`;
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) {
-      return sseError(buildError("config", "服务配置错误：环境变量 API_KEY 未设置"));
+    let apiBaseUrl: string;
+    let apiKey: string;
+    try {
+      ({ baseUrl: apiBaseUrl, apiKey } = upstreamForModel(selectedModel));
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "服务配置错误";
+      return sseError(buildError("config", reason));
     }
+    const upstreamUrl = `${apiBaseUrl}/v1/chat/completions`;
     timeout = setTimeout(() => controller.abort(), UPSTREAM_HEADER_TIMEOUT_MS);
     const headers = {
       "Content-Type": "application/json",

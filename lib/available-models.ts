@@ -37,6 +37,9 @@ export class ModelsError extends Error {
  */
 const EXTRA_MODELS: AvailableModel[] = [
   { id: "epai-1.0", object: "model", created: 0, owned_by: "endlesspixel" },
+  // 付费平台专属模型（走 PAID_API_BASE_URL），旧代理的 /v1/models 里不会出现
+  { id: "Qwen3.8-Flash-Next", object: "model", created: 0, owned_by: "qwen" },
+  { id: "step-5-preview", object: "model", created: 0, owned_by: "stepfun" },
 ];
 
 /**

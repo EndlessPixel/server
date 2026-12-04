@@ -94,6 +94,9 @@ const VENDOR_BY_PREFIX: Record<string, string> = {
  * 两者都认不出时返回「未知厂商」。
  */
 export function resolveVendor(modelName: string, upstreamVendor: string): string {
+  // 付费平台的新模型没有 `vendor/name` 前缀，先按 ID 直接识别
+  if (/^qwen/i.test(modelName)) return "通义千问";
+  if (/^step-/i.test(modelName)) return "阶跃星辰";
   const slash = modelName.indexOf("/");
   if (slash > 0) {
     const guessed = VENDOR_BY_PREFIX[modelName.slice(0, slash).toLowerCase()];

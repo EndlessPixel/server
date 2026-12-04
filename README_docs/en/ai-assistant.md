@@ -118,7 +118,7 @@ const openaiBody = {
 };
 ```
 
-> These are server-side default values; **no configuration is needed by users**. Only at deploy time do you set the env vars `API_KEY` (required) and `API_BASE_URL` (**required**, pointing at the upstream **proxy**) to reach the upstream model. Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant.
+> These are server-side default values; **no configuration is needed by users**. At deploy time set `API_KEY` and `API_BASE_URL` for the main proxy. The paid-platform-only models `Qwen3.8-Flash-Next` and `step-5-preview` use a second upstream and additionally require `PAID_API_BASE_URL` and `PAID_API_KEY`; without them only those two models fail with a config error. Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant.
 
 - Upstream: `${API_BASE_URL}/v1/chat/completions`, auth via `Authorization: Bearer ${API_KEY}`.
 - The server keeps only the **last 20** history messages to bound the context.
