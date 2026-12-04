@@ -48,7 +48,7 @@ EndlessPixel 官网围绕「玩家服务」设计，以下模块均已上线。�
 | 变量 | 用途 |
 |------|------|
 | `API_KEY` | AI 上游接口的 Bearer Token |
-| `API_BASE_URL` | 上游**代理**地址，**必填**（未配置会直接报错）。对话 / 模型列表 / 链路自检 / 模型排行共用这一个地址 |
+| `API_BASE_URL` | 上游**代理**地址，**必填**（未配置会直接报错）。对话 / 模型列表 / 链路自检共用这一个地址 |
 | `SESSION_SECRET` | HMAC 会话签名密钥，**要求 ≥ 16 位** |
 | `TARGET_API_URL` | 宿主机硬件监控（`/systemstatus/data`）的上游地址，与 AI 代理无关 |
 | `GH_TOKEN` | GitHub API 访问令牌（提升 Releases / Issue 请求限额） |

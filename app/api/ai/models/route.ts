@@ -6,8 +6,7 @@ export const dynamic = "force-dynamic";
 /**
  * 可用模型列表。
  *
- * 过滤规则在 `lib/available-models.ts` 里 —— 与 `/rankings` 页面共用同一份，
- * 保证「玩家能选的模型」和「排行榜展示的模型」口径一致。
+ * 过滤规则统一在 `lib/available-models.ts`，保证模型面板只列出本站能用的模型。
  */
 export async function GET() {
   try {

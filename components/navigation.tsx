@@ -15,7 +15,6 @@ import {
   Search,
   Settings,
   GraduationCap,
-  Trophy,
   ChevronDown,
   Package,
   Rocket,
@@ -272,7 +271,6 @@ const NAV_ITEMS: NavItem[] = [
     icon: Activity,
     children: [
       { href: "/status", label: "服务器状态", icon: Activity },
-      { href: "/rankings", label: "模型排行", icon: Trophy },
       { href: "/live", label: "服务器实况", icon: Radio },
     ],
   },

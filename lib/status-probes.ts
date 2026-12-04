@@ -114,20 +114,22 @@ async function probeAi(): Promise<{ state: ServiceState; detail: string }> {
   return { state: "ok", detail: "转发链路正常" };
 }
 
-/** 模型排行数据源：与 AI 同一台代理，只是路径不同 */
-async function probeRankings(): Promise<{ state: ServiceState; detail: string }> {
-  const base = safeUpstreamBaseUrl();
-  if (!base) {
-    return { state: "down", detail: "未配置 API_BASE_URL" };
+/** 第二个 AI（付费平台）：探测 /v1/models，只读、不消耗模型配额 */
+async function probePaidAi(): Promise<{ state: ServiceState; detail: string }> {
+  const base = process.env.PAID_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const apiKey = process.env.PAID_API_KEY?.trim();
+  if (!base || !apiKey) {
+    return { state: "down", detail: "未配置 PAID_API_BASE_URL / PAID_API_KEY" };
   }
 
-  const res = await probeFetch(`${base}/api/rankings?period=today`);
-  // 只关心可达性与状态码；榜单正文好几万字节，没必要在状态页下载
+  const res = await probeFetch(`${base}/v1/models`, {
+    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+  });
   await res.body?.cancel();
   if (!res.ok) {
-    return { state: "degraded", detail: `上游返回 ${res.status}` };
+    return { state: "degraded", detail: `付费平台返回 ${res.status}` };
   }
-  return { state: "ok", detail: "榜单数据可获取" };
+  return { state: "ok", detail: "付费平台链路正常" };
 }
 
 /** 服务器性能监控：独立的一台上游，地址走 TARGET_API_URL */
@@ -151,10 +153,10 @@ async function probeMonitor(): Promise<{ state: ServiceState; detail: string }> 
  * 每个探针各自兜底，任何一个失败都不影响其它卡片。
  */
 export async function probeAllServices(): Promise<ServiceProbe[]> {
-  const [minecraft, ai, rankings, monitor] = await Promise.all([
+  const [minecraft, ai, paidAi, monitor] = await Promise.all([
     runProbe(probeMinecraft),
     runProbe(probeAi),
-    runProbe(probeRankings),
+    runProbe(probePaidAi),
     runProbe(probeMonitor),
   ]);
 
@@ -186,11 +188,11 @@ export async function probeAllServices(): Promise<ServiceProbe[]> {
       ...ai,
     },
     {
-      key: "rankings",
-      name: "模型排行数据源",
-      description: "模型用量榜单上游",
-      href: "/rankings",
-      ...rankings,
+      key: "ai-paid",
+      name: "AI 对话服务（付费）",
+      description: "第二上游付费平台链路",
+      href: "/",
+      ...paidAi,
     },
     {
       key: "monitor",

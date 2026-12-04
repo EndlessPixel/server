@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Users,
   Bot,
-  Trophy,
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
@@ -65,7 +64,7 @@ const SERVICE_ICONS: Record<string, React.ElementType> = {
   web: Globe,
   mc: Server,
   ai: Bot,
-  rankings: Trophy,
+  "ai-paid": Bot,
   monitor: Activity,
 };
 

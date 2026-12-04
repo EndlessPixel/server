@@ -291,7 +291,7 @@ request-side, except 408 (upstream timeout).
   browser block can not be misread as ❌.
 - Per-probe timeout 3000 ms.
 - The client caches the result for **30 seconds**, so multiple failed messages do not re-probe.
-- The probe uses **`API_BASE_URL`** directly (see `lib/upstream.ts`): chat, model list,
-  health check and rankings are different paths on the **same** proxy, so the site keeps a
+- The probe uses **`API_BASE_URL`** directly (see `lib/upstream.ts`): chat, model list and
+  health check are different paths on the **same** proxy, so the site keeps a
   single address and has no `AI_EDGE_BASE_URL`-style variable.
 - The endpoint only probes and reports; whether to display the result is decided by the client.

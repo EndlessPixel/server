@@ -48,7 +48,7 @@ EndlessPixel's website is built around player services. The modules below are al
 | Variable | Purpose |
 |----------|---------|
 | `API_KEY` | Bearer token for the AI upstream API |
-| `API_BASE_URL` | Upstream **proxy** base, **required** (the app errors out if missing). Shared by chat / model list / health check / rankings |
+| `API_BASE_URL` | Upstream **proxy** base, **required** (the app errors out if missing). Shared by chat / model list / health check |
 | `SESSION_SECRET` | HMAC session signing key, **must be ≥ 16 chars** |
 | `TARGET_API_URL` | Upstream for host metrics (`/systemstatus/data`), unrelated to the AI proxy |
 | `GH_TOKEN` | GitHub API token (raises Releases / Issue rate limits) |

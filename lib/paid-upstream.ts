@@ -3,7 +3,7 @@
  *
  * 现有模型继续走 `API_BASE_URL`（那台代理同时提供对话/列表/自检/排行）；
  * 少数新模型只在付费平台开通，单独走 `PAID_API_BASE_URL` + `PAID_API_KEY`，
- * 避免为了两个模型把排行榜、健康自检一起迁走（新平台没有 /api/rankings）。
+ * 避免为了两个模型把主代理的健康自检一起迁走。
  */
 
 import { upstreamBaseUrl } from "@/lib/upstream";

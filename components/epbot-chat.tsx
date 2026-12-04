@@ -27,7 +27,6 @@ import {
   Copy,
   Volume2,
   Square,
-  Trophy,
 } from "lucide-react";
 import { ModelIcon } from "@/components/model-icon";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
@@ -1414,20 +1413,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                           ))
                         )}
                       </div>
-
-                      {/* 榜单放在独立页面：面板里已经塞了搜索/排序/推荐筛选，再挤一张表会很挤 */}
-                      <a
-                        href="/rankings"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 flex items-center justify-between rounded-xl border-t border-border/60 px-3 pt-3 pb-1 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                          查看模型排行
-                        </span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
                     </div>
                   )}
                 </div>
