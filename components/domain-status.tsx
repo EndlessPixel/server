@@ -4,7 +4,7 @@ import { DOMAINS, domainProgress, formatDomainDate, type DomainProgress } from "
 /**
  * 域名到期状态 —— 纯展示的服务端组件。
  *
- * 进度条分两段：左段灰色 = 已经用掉的时间，右段着色 = 剩下的时间。
+ * 进度条分三段：左段灰色 = 已用时间；右段着色 = 剩余时间，其中超过一年的部分用深绿色。
  * 这样「还剩多少」是靠颜色和长度一起表达的，不用读数字也能看出来。
  */
 
@@ -27,7 +27,10 @@ export function DomainStatus() {
       {DOMAINS.map((domain) => {
         const progress = domainProgress(domain, now);
         const tone = toneFor(progress);
-        const usedPercent = Math.round(progress.elapsedRatio * 100);
+        // 用未取整的百分比切段，避免三段宽度相加溢出或留缝；aria 才取整展示
+        const usedPercent = progress.elapsedRatio * 100;
+        const longPercent = progress.longTermRatio * 100;
+        const nearPercent = Math.max(0, 100 - usedPercent - longPercent);
 
         return (
           <Card
@@ -50,21 +53,34 @@ export function DomainStatus() {
               <div
                 className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-secondary"
                 role="progressbar"
-                aria-label={`${domain.name} 有效期已用 ${usedPercent}%`}
+                aria-label={`${domain.name} 有效期已用 ${Math.round(usedPercent)}%，其中剩余超过一年 ${Math.round(longPercent)}%`}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={usedPercent}
+                aria-valuenow={Math.round(usedPercent)}
               >
                 {/* 过期后剩余段宽度为 0，已用段必须跟着转红，否则整条会变成一片灰看不出异常 */}
                 <div
                   className={`h-full ${progress.expired ? tone.bar : "bg-muted-foreground/30"}`}
                   style={{ width: `${usedPercent}%` }}
                 />
-                <div className={`h-full ${tone.bar}`} style={{ width: `${100 - usedPercent}%` }} />
+                <div className={`h-full ${tone.bar}`} style={{ width: `${nearPercent}%` }} />
+                {longPercent > 0 && (
+                  <div
+                    className="h-full bg-emerald-700"
+                    style={{ width: `${longPercent}%` }}
+                    title="剩余超过一年"
+                  />
+                )}
               </div>
 
-              <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span>{formatDomainDate(domain.since)}</span>
+                {longPercent > 0 && (
+                  <span className="flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-sm bg-emerald-700" aria-hidden="true" />
+                    深绿 = 剩余超过一年
+                  </span>
+                )}
                 <span>{formatDomainDate(domain.until)}</span>
               </div>
             </CardContent>

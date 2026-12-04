@@ -241,8 +241,8 @@ export default async function StatusIndexPage() {
               域名状态
             </h2>
             <p className="mb-6 text-sm text-muted-foreground">
-              进度条左段为已用时间、右段为剩余时间，按北京时间计算；剩余不足 120 天标黄、不足 30
-              天标红
+              进度条左段为已用时间、右段为剩余时间，按北京时间计算；剩余超过一年的部分为深绿色，
+              不足 120 天标黄、不足 30 天标红
             </p>
             <DomainStatus />
           </section>

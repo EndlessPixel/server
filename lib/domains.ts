@@ -39,7 +39,7 @@ export const DOMAINS: DomainEntry[] = [
     registrar: "DNSHE",
     cost: "免费",
     since: "2026-05-27T12:38:00+08:00",
-    until: "2027-05-27T20:38:00+08:00",
+    until: "2028-05-27T20:38:00+08:00",
   },
   {
     name: "epmc.qzz.io",
@@ -57,10 +57,14 @@ export type DomainProgress = {
   elapsedRatio: number;
   /** 剩余天数（不足一天按一天算；已过期为 0） */
   daysLeft: number;
+  /** 剩余时间中超过 1 年的部分占总时长的比例 0~1，用于进度条深绿色段 */
+  longTermRatio: number;
   expired: boolean;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** 「超过一年」按 365 天算，连续时间轴，不依赖闰年或日历月 */
+const YEAR_MS = 365 * DAY_MS;
 
 /** 按当前时间算域名剩余进度；时间一律用绝对时间戳，不依赖运行环境的时区 */
 export function domainProgress(entry: DomainEntry, now: number = Date.now()): DomainProgress {
@@ -69,10 +73,14 @@ export function domainProgress(entry: DomainEntry, now: number = Date.now()): Do
   const total = end - start;
   const elapsed = now - start;
 
+  const remaining = Math.max(0, end - now);
+  const beyondYear = Math.max(0, remaining - YEAR_MS);
+
   return {
     totalDays: Math.round(total / DAY_MS),
     elapsedRatio: total > 0 ? Math.min(1, Math.max(0, elapsed / total)) : 1,
-    daysLeft: Math.max(0, Math.ceil((end - now) / DAY_MS)),
+    daysLeft: Math.ceil(remaining / DAY_MS),
+    longTermRatio: total > 0 ? Math.min(1, beyondYear / total) : 0,
     expired: now >= end,
   };
 }
