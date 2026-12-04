@@ -100,12 +100,18 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
   try {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
     const name = verifySessionToken(token);
-    if (!name) return "";
+    if (!name) {
+      console.warn("[ai/player] 注入玩家数据失败：无有效 ep_session");
+      return "";
+    }
 
     // 用户没授权 AI 读自己的数据时，连基础身份都不给 —— 默认关闭。
     // 授权 cookie 用 SESSION_SECRET 签名，且必须绑定当前会话账号。
     const allowed = isAiDataAllowed(req.cookies.get(CONSENT_COOKIE)?.value, name);
-    if (!allowed) return "";
+    if (!allowed) {
+      console.warn("[ai/player] 注入玩家数据失败：未授权或授权与会话账号不匹配");
+      return "";
+    }
 
     const upstream = await fetch(`${PLAYER_INFO_API_URL}?name=${encodeURIComponent(name)}`, {
       cache: "no-store",
@@ -113,11 +119,17 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
       // 这个 await 在上游 AI 请求之前，慢一点会直接推迟首字节到达。
       signal: AbortSignal.timeout(2000),
     });
-    if (!upstream.ok) return "";
+    if (!upstream.ok) {
+      console.warn(`[ai/player] 注入玩家数据失败：玩家接口返回 ${upstream.status}`);
+      return "";
+    }
     // 该接口返回的是**扁平**的玩家资料对象（name / uuid / ban / lastActive / nbt …），
     // 不是 { success, data } 包裹体 —— 前端 /api/users/info 也是原样透传给 profile 页的。
     const u = (await upstream.json()) as Record<string, unknown> | null;
-    if (!u || typeof u !== "object") return "";
+    if (!u || typeof u !== "object") {
+      console.warn("[ai/player] 注入玩家数据失败：玩家接口返回非对象");
+      return "";
+    }
 
     const banned = u.ban ? "已被封禁" : "正常";
     const gameId = typeof u.name === "string" && USERNAME_PATTERN.test(u.name) ? u.name : name;
@@ -136,7 +148,16 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
 
     // 背包 / 末影箱 / 统计 / 成就。完整 NBT 体积很大，做上限裁剪，
     // 避免把 prompt 撑到几十 KB 拖慢首字节、也避免无关数据干扰回答。
-    const nbt = u.nbt && typeof u.nbt === "object" ? (u.nbt as Record<string, unknown>) : {};
+    // 玩家接口有时会把 nbt 整体 JSON 字符串化，先解析一次再取字段。
+    let nbtRaw = u.nbt;
+    if (typeof nbtRaw === "string") {
+      try {
+        nbtRaw = JSON.parse(nbtRaw);
+      } catch {
+        nbtRaw = null;
+      }
+    }
+    const nbt = nbtRaw && typeof nbtRaw === "object" ? (nbtRaw as Record<string, unknown>) : {};
     const MAX_ITEMS = 20;
 
     const describeItems = (label: string, raw: unknown): void => {
@@ -363,7 +384,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (deepThinking) systemParts.push(THINKING_PROMPT);
-    if (playerCtx) systemParts.push(playerCtx);
+    if (playerCtx) {
+      systemParts.push(playerCtx);
+    } else {
+      systemParts.push(
+        "【玩家数据状态】本次未获取到玩家数据（未登录、未授权或数据服务暂不可用）。回答本人数据相关问题时如实说明，不要笼统说『没有权限』，也不要编造。",
+      );
+    }
     const systemContent = systemParts.join("\n\n");
     const fullMessages = [{ role: "system", content: systemContent }, ...messages.slice(-20)];
     const defaultModel = "grok-4.7";
