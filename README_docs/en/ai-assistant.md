@@ -271,7 +271,7 @@ Broken at "Upstream"
 |-------|------|
 | Browser | always ✔ — rendering the message proves it is alive |
 | Backend | always ✔ — receiving this response proves it is alive |
-| Proxy | `GET ${API_BASE_URL}/ping`, non-2xx → ❌ |
+| Proxy layer | Normal model: `GET ${API_BASE_URL}/ping`; paid model: `GET ${PAID_API_BASE_URL}/v1/models` with Bearer key. Non-2xx → ❌; shown as "付费平台" for paid models |
 | Upstream | **not probed**, always ❌ (see below) |
 
 Upstream is deliberately not probed: reaching the self-check means the chat has already
@@ -290,8 +290,6 @@ request-side, except 408 (upstream timeout).
 - Probing runs **server-side**; the client only renders, so CORS never applies and a
   browser block can not be misread as ❌.
 - Per-probe timeout 3000 ms.
-- The client caches the result for **30 seconds**, so multiple failed messages do not re-probe.
-- The probe uses **`API_BASE_URL`** directly (see `lib/upstream.ts`): chat, model list and
-  health check are different paths on the **same** proxy, so the site keeps a
-  single address and has no `AI_EDGE_BASE_URL`-style variable.
+- The client caches the result for **30 seconds**, keyed by the model recorded on the failed message, so the normal proxy and the paid platform never share a cache entry.
+- `/api/ai/health?model=<id>` picks the upstream via `upstreamForModel()`: normal models hit the main proxy `/ping`, paid models hit `PAID_API_BASE_URL/v1/models` with a Bearer key — no more probing the wrong proxy.
 - The endpoint only probes and reports; whether to display the result is decided by the client.

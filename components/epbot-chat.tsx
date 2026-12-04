@@ -161,6 +161,8 @@ type Message = {
   serverSideFailed?: boolean;
   /** 等待 AI 处理的时长（毫秒）：从发起请求到收到第一段内容 */
   waitMs?: number;
+  /** 本次请求使用的模型，自检时据此选代理路径 */
+  model?: string;
 };
 
 interface Session {
@@ -367,27 +369,30 @@ type HealthLayer = { id: string; label: string; ok: boolean };
 
 /** 自检结果短时缓存：同一次故障里多条失败消息不必重复探测 */
 const HEALTH_CACHE_TTL = 30_000;
-let healthCache: { at: number; layers: HealthLayer[] } | null = null;
+/** 按模型分别缓存：普通代理与付费平台是两条不同的链路 */
+const healthCache = new Map<string, { at: number; layers: HealthLayer[] }>();
 
 /**
  * AI 链路自检指示器：在失败消息下方展示「断在哪一层」。
  * 探测由 /api/ai/health 在服务端完成，这里只负责展示。
  */
-const AiHealthBoard = () => {
+const AiHealthBoard = ({ model }: { model?: string }) => {
   const [layers, setLayers] = useState<HealthLayer[] | null>(null);
   const [probeFailed, setProbeFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    if (healthCache && Date.now() - healthCache.at < HEALTH_CACHE_TTL) {
-      setLayers(healthCache.layers);
+    const cacheKey = model || "default";
+    const cached = healthCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < HEALTH_CACHE_TTL) {
+      setLayers(cached.layers);
       return;
     }
-    fetch("/api/ai/health")
+    fetch(`/api/ai/health?model=${encodeURIComponent(model ?? "")}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((data: { layers?: HealthLayer[] }) => {
         if (!Array.isArray(data.layers)) throw new Error("响应格式异常");
-        healthCache = { at: Date.now(), layers: data.layers };
+        healthCache.set(cacheKey, { at: Date.now(), layers: data.layers });
         if (alive) setLayers(data.layers);
       })
       .catch(() => {
@@ -396,10 +401,10 @@ const AiHealthBoard = () => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [model]);
 
   // 第一个不通的层就是断点。前两层恒为 true，所以断点只可能落在
-  // 代理服务器 / 上游服务 上。
+  // 代理层（普通模型=代理服务器，付费模型=付费平台）/ 上游服务 上。
   const broken = layers?.find((layer) => !layer.ok);
   const summary = broken ? `断点在「${broken.label}」` : "";
 
@@ -686,6 +691,8 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
     // 失败是否属于服务端问题：只有服务端问题才在消息下方展示链路自检。
     // 默认按服务端问题处理，遇到 403/429 这类请求侧响应再改回 false。
     let serverSideFailed = true;
+    // 用户可能在等待期间切换模型，失败消息要记住**发起请求时**的模型
+    const requestModel = selectedModel || undefined;
     try {
       await fetchEventSource("/api/ai/chat", {
         method: "POST",
@@ -695,7 +702,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           messages: newHistory.map((msg) =>
             msg.role === "assistant" ? { ...msg, content: stripThinking(msg.content) } : msg,
           ),
-          model: selectedModel || undefined,
+          model: requestModel,
           deepThinking,
         }),
         signal: controller.signal,
@@ -756,6 +763,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       content: fullErrorMsg,
                       failed: true,
                       serverSideFailed,
+                      model: requestModel,
                     };
                   }
                   return { ...s, messages: msgs };
@@ -770,6 +778,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     content: fullErrorMsg,
                     failed: true,
                     serverSideFailed,
+                    model: requestModel,
                   };
                 }
                 return newMsgs;
@@ -851,6 +860,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           senderName: "EPBot",
           failed: true,
           serverSideFailed,
+          model: requestModel,
           // 一个有效事件都没收到时，等待时长即整段请求耗时（否则这条会没有时长显示）
           waitMs: firstResponseAt ? firstResponseAt - startedAt : Date.now() - startedAt,
         };
@@ -1626,7 +1636,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                         );
                       })()}
                     </div>
-                    {m.serverSideFailed && <AiHealthBoard />}
+                    {m.serverSideFailed && <AiHealthBoard model={m.model} />}
                   </div>
                 ),
               )
