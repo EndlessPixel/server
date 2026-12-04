@@ -516,7 +516,7 @@ export function Navigation() {
             />
             <motion.div
               id="mobile-menu"
-              className="fixed inset-x-0 top-0 z-50 max-h-[100dvh] overflow-y-auto overscroll-contain rounded-b-2xl bg-background/90 shadow-lg backdrop-blur-xl md:hidden"
+              className="fixed inset-x-0 top-0 z-50 max-h-dvh overflow-y-auto overscroll-contain rounded-b-2xl bg-background/90 shadow-lg backdrop-blur-xl md:hidden"
               initial={{ y: "-100%" }}
               animate={{ y: 0 }}
               exit={{ y: "-100%" }}
