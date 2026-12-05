@@ -26,6 +26,7 @@ import {
   FolderOpen,
   Blocks,
   GitBranch,
+  History,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import LoginButton from "@/components/login";
@@ -274,6 +275,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { href: "/status", label: "服务器状态", icon: Activity },
       { href: "/live", label: "服务器实况", icon: Radio },
+      { href: "/changelog", label: "更新日志", icon: History },
     ],
   },
   {

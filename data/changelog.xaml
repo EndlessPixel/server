@@ -1,0 +1,1020 @@
+﻿<TextBlock TextWrapping="Wrap" Margin="0,0,0,20" Text="EndlessPixel服务器更新日志" Foreground="#0077FF"
+    FontWeight="Bold" FontSize="24" />
+<local:MyCard Title="2026年11月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/11/29" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FakePlayer-CE ViaVersion ViaBackwards" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包qrafty's-end-villages" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包Ships Explorify" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="升级了服务端核心" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件NBTAPI MiniMOTD LagFixer Chunky WorldGuard FastAsyncWorldEdit InvisibleItemFramesLite PurpurExtras ItemEdit InstantRestock LuckPerms Dominion" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修正了13个插件的英文语言文件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/11/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FakePlayer-CE" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/11/14" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FakePlayer-CE" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/11/6" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="升级了服务端核心至 Leaf 26.3" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ReCatSeedLogin FakePlayer-CE ViaVersion ViaBackwards ViaRewind" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包Trek Unlimited Enchantments Nullscape Structory Structory_Towers Vanilla Structure Update Discoveria Hopo Endercon MasterCutter BACAP Tidal_Towns" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了数据包TerraBiomes tidal Simple Structures Subsurface Water Wells Unwrecked Ships Explorify qrafty's-end-villages" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/11/1" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件CommandAPI FakePlayer-CE" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年10月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/10/25" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件CDKer VeinMiner" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/10/24" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Dominion FakePlayer-CE" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件ChatManager" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件ChatWatchdog NexusCore" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/10/23" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaVersion ViaBackwards EasyBot TAB ProtocolLib" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件GrimacAnticheat" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件CatSeedLoginBlinding" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了服务端版本" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/10/17" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FakePlayer-CE Instantrestock Slimefun" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件PacketEvents WederCheatDetector" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/10/11" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ChatWatchdog FastAsyncWorldEdit NexusCore" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/10/4" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件VeinMiner FakePlayer-CE ReCatSeedLogin" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年9月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/09/27" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件AuraSkills BlockLocker FakePlayer-CE Instantrestock" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/25" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaAprilFools ViaBackwards ViaRewind ViaVersion ViaVersionStatus，以实现支持Minecraft 26.3~1.7.2版本进入服务器" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件ElytraEnchants SuperArmor SuperBow SuperCrossbow SuperTools" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包“附魔兼容-普通版-二次修改版”，基于大佬萌茶的“附魔兼容-普通版”数据包进行二次修改，以适配本服务器的功能" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件SkinsRestorer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="替换了插件CatSeedLogin为ReCatSeedLogin" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了服务端核心" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件TAB VeinMiner WorldGuard InvisibleItemFramesLite FastAsyncWorldEdit FastLeafDecay" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/11" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件CDKer FakePlayer-CE ViaBackwards ViaRewind ViaVersion" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了服务端核心" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/08" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件NexusCore" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/04" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件CDKer SkinsRestorer ProtocolLib PlaceholderAPI" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/09/03" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Slimefun" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年8月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/08/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FastAsyncWorldEdit" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/21" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件VeinMiner" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/20" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaVersion ViaBackwards ViaRewind ViaAprilFools" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/17" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ItemEdit CommandAPI 粘液科技-SlimeGlue" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/13" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Dominion EP-XPcheckin" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FastAsyncWorldEdit VeinMiner" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/19" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaVersion ViaBackwards ViaRewind ViaAprilFools，以实现支持Minecraft 26.2~1.7.2版本进入服务器" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/18" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="将主线并入26.2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修改了随机传送配置" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="缩小了世界边界到15000（半径7500）" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/17" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <local:MyHint Margin="0,8,0,2" Theme="Blue"
+                    Text="提示&#xA;本次更新仅涉及测试服，后续将会合并到主线" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了服务端版本为26.2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了数据包Hearths" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包BACAP_Enhanced_Discoveries BlazeandCave's_Advancements_Pack Subsurface TerraBiomes Endercon Nullscape Unlimited_Enchantments" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件SlimeGlue" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件JustEnoughRecipes" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件CommandAPI ItemEdit PlaceholderAPI SkinsRestorer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="替换了插件FakePlayer为FakePlayer-CE" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/13" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件LiteXpansion Gastronomicon SlimefunOreChunks SlimyTreeTaps" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/08/12" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件AlchimiaVitae PotionExpansion SlimeGlue SFCalc" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了2个附魔未被正确移除的问题" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="调整了村民交易上限为2048" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年7月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/07/20" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件VaneCore VaneAdmin VaneBedtime ProtocolLib AuraSkills" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/07/19" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件SkinsRestorer" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/07/18" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Slimefun" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/07/15" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件NexusCore ChatWatchdog" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/07/01" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Dominion Instantrestock SkinsRestorer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaVersion ViaBackwards ViaRewind，以实现支持Minecraft 26.2~1.7.2版本进入服务器" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年6月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/06/30" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了数据包pillagermedievalmansion_ejhf" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包TerraBiomes" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/06/26" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了数据包True Shot Enchantment、mcdonalds" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包crafting_smelting_raw_ore_blocks" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了2个附魔" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/06/25" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了数据包Dungeons and Taverns、amethyst-nether" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/06/20" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件JEIServerProxy" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件SkinRenderer" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/06/18" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaVersion ViaRewind ViaBackwards TAB AttackIndicator" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/06/11" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了数据包DnT Desert Temple Overhaul、DnT Jungle Temple Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="DnT Mineshaft Overhaul、DnT Nether Fortress Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="DnT Ocean Monument Overhaul、beacon_base_lapis、beacon_base_amethyst" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了数据包Trek、MasterCutter" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Dungeons and Taverns" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/06/06" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Instantrestock ViaRewind ViaBackwards ViaVersion FastAsyncWorldEdit SkinsRestorer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了LagFixer的ItemsCleaner模块配置" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年5月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/05/30" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件ExtendHeads" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件LagFixer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="优化了LagFixer的语言配置" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="优化了LagFixer的ItemsCleaner模块配置" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="开启了LagFixer中ItemsCleaner模块的深渊功能" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="调整了最大可造成伤害上限值至51200" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/05/23" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件EasyBot SkinRenderer AnvilUnlocker" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了TAB的配置文件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/05/19" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件EasyBot" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/05/04" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件WorldEdit WorldEditSelectionViewer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件FastAsyncWorldEdit" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/05/03" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件MiniBlocks" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/05/02" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包hopobettermineshaft、mcdonalds、discoveria" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包True Shot Enchantment、pillagermedievalmansion_ejhf" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ViaVersion ViaBackwards ViaRewind" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/05/01" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件BlueMap" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了服务端核心版本" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="构建并更新了插件EP-XPcheckin" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年4月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/04/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="退回更新了插件VeinMiner" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="升级了服务端核心版本" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/19" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件CatSeedLoginBlinding AttackIndicator WorldEditSelectionViewer ViaAprilFools" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件VeinMiner MiniMotd ToolStats ItemAPI BTIPlugin" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/18" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了粘液科技扩展" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="DyedBackpacks SlimefunOreChunks SlimefunLuckyBlocks ExoticGarden SimpleUtils" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="SlimyRepair SMG PotionExpansion AlchimiaVitae PotionExpansion" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="MiniyeBench MiniBlocks Gastronomicon SlimyTreeTaps ExtraTools" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="SFCalc MoreTools ExtraHeads" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/12" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了版本兼容插件，以实现支持Minecraft 26.1.2~1.7.2版本进入服务器" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="升级了插件MiniMotd TAB EP-XPcheckin ProtocolLib LuckPerms AuraSkills SkinsRestorer WorldGuard" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件ItemEdit BlueMap" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/10" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件EP-XPcheckin" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="升级了服务端核心版本" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/04" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="还原了插件SuperTools SuperArmor SuperBow" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了版本兼容插件，以实现支持Minecraft 26.1.1~1.7.2版本进入服务器" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件EnderCargo" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/03" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="汉化了自定义附魔" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="删减了部分自定义附魔" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="增加最大渲染至16区块" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="删除了插件SuperTools SuperArmor SuperBow" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Inclusive Enchants、Endercon、Water Well's Updated" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Dungeons and Taverns Ocean Monument Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Dungeons and Taverns Jungle Temple Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Dungeons and Taverns Desert Temple Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Dungeons and Taverns Nether Fortress Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Dungeons and Taverns Mineshaft Overhaul" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Simple Structures: Desert" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Simple Structures: Mushroom Fields" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了数据包Hopo Better Mineshaft" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/04/02" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件SkinsRestorer" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年3月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/03/29" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件ElytraEnchants SkinsRestorer EasyBot" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/03/28" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了版本兼容插件，以实现支持Minecraft 26.1~1.7.2版本进入服务器" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="优化了粘液科技的语言文件" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="升级了服务端核心" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="优化了聊天消息前缀提示" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/03/21" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了一些粘液科技扩展" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了实体渲染距离过低问题" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了TAB的官网链接" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="同步了最新的支持链接" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修改了扫地机的间隔时间为10分钟" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="优化了RTP插件的使用体验" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/03/20" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了RTP无法使用的问题" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="汉化了RTP插件的语言配置" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/03/08" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <local:MyHint Margin="0,8,0,2" Theme="Blue"
+                    Text="提示&#xA;粘液科技玩法属于可选内容，与原版分离，想玩的话可以自行研究" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了粘液科技以及大量附属" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="汉化了领地菜单CUI+TUI" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了更多PAPI变量" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件Zmusic" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件RTP随机传送" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年2月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/02/25" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了TPA请求传送选择部分颜色代码显示错误" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件Zmusic" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了插件BoundlessForging" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/02/24" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了大量的新结构" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="对原版结构进行了更新改革" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="添加了更多循声守卫战利品" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了冶炼原矿块配方" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了可以在附魔区域放置透明方块而不降低附魔力的功能" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/02/19" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了SimpleTpa无法使用问题" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新升级了插件ViaVersion ViaBackwards ViaRewind，以支持1.7.2~1.21.11跨版本" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修复了进服消息无法正常显示问题" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/02/17" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更换了服务器核心，优化性能" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/02/15" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <local:MyHint Margin="0,8,0,2" Theme="Yellow"
+                    Text="警告&#xA;从今日起进入服务器时将要求绑定QQ账号" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了群服互通机器人" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/02/14" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="删除了损坏的存档，重新开始" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/02/12" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件FakePlayer" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/02/08" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件CatSeedLogin SkinsRestorer Dominion" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2026年1月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/01/31" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件NoChatReports" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件TAB" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/01/25" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Motd ToolStats" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/01/21" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了Vane系列插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/01/17" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件WorldEdit ElytraEnchants，以支持1.21.11" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2026/01/11" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件VeinMiner" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2025年12月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2025/12/27" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件BlockLocker LagFixer" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/12/23" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件ViaVersionStatus" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/12/17" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件AnvilUnlocker EnchantedBook PlayerJoinCommand" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件AuraSkills" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/12/13" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="删除了旧存档，重新开始" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2025年11月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2025/11/28" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="新增了插件InvisibleItemFramesLite BedrockArmorstands BoundlessForging MakeGoldMakeSense ShulkerPlus" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/11/02" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修改了快乐恶魂的最大移动速度" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/11/01" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="解除了部分附魔之间的冲突" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2025年10月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2025/10/28" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="优化了死亡提示" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Sit" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/10/25" Margin="0,0,0,15" CanSwap="True"
+            IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Killme" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2025年2~9月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+            Text="Emmm 好吧，其实是丢失了... (肥肠抱歉QwQ)" />
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2025年1月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2025/01/11" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/01/10" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/01/05" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增11个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/01/04" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心更换，删除28个模组，新增5个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/01/03" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心版本升级，删除3个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2025/01/01" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增4个插件，新增4个模组" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2024年12月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2024/12/29" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="删除2个插件，汉化2个插件，修改2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/28" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="汉化4个配置，修改2个配置，新增3个插件，删除2个插件，修复1个配置" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/26" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="汉化1个配置，新增1个配置" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/25" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="服务器核心版本升级，删除1个插件，新增3个插件，删除5个模组，新增1个模组" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/24" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增1个插件，修复1个配置" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/22" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="删除了2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/18" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="删除了1个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/16" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心版本升级，删除了12个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/14" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心版本升级，新增2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/09" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="删除4个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/08" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心版本升级，新增2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/12/07" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="删除2个插件，汉化1个插件，新增6个插件" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2024年11月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2024/11/30" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心版本升级，新增2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/11/20" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心版本升级，删除1个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/11/16" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心从900升级至902" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：Dynmap" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：WelcomePlugin" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：WorldEdit" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：WorldGuard" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/11/13" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心从896升级至900" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="更新了插件 Minimotd" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="优化了 Minimotd 插件的配置文件" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="修复了纯原版客户端无法进入服务器的问题，为此删除了两个模组" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/11/09" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心从895升级至896" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：万用皮肤补丁" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="修改了3个插件的配置" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="汉化了2个插件的配置" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="删除了3个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/11/02" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心从894升级至895" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：铜锭利用插件，让玩家更充分利用铜锭资源制作装备和工具" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：楼梯坐功能，玩家可在任意楼梯上坐下" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：性能优化插件，减少延迟和卡顿" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：反外挂插件，升级反外挂系统以检测并阻止作弊" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="修复了4个配置文件问题" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2024年10月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2024/10/20" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器核心从890升级至894" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：假人插件，专为挂机设计" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增模组：进一步防止外挂行为" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/10/19" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="Tab插件优化：颜色代码文本可视性更高，查看在线玩家列表更清晰" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="TPA描述优化：说明更详细，并加入幽默元素" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="Minimotd内容优化：服务器 MOTD 配置更简洁美观" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/10/13" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器版本降级" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增模组：引入更多种类的结构，增加探索乐趣" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增模组：进一步防止外挂行为" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增插件：反作弊插件，帮助维护游戏公平性" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="2024年9月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2024/09/28" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器版本升级，服务器核心更换，新增2个插件" />
+            </StackPanel>
+        </local:MyCard>
+        <local:MyCard Title="2024/09/16" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="服务器创建，版本为1.20.1" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+<local:MyCard Title="关于本页面" Margin="0,50,0,15" CanSwap="False" IsSwapped="False">
+    <StackPanel Margin="25,40,23,15" HorizontalAlignment="Center">
+        <TextBlock
+            Text="EndlessPixel 服务器更新日志"
+            FontWeight="Bold"
+            FontSize="20"
+            HorizontalAlignment="Center"
+            Margin="0,0,0,15" />
+        <TextBlock
+            Text="版本 1.3.7"
+            FontWeight="Bold"
+            FontSize="13"
+            HorizontalAlignment="Center"
+            Margin="0,0,0,20" />
+        <TextBlock
+            Text="本页面采用 CC BY-NC-SA 4.0 许可协议"
+            FontWeight="Bold"
+            FontSize="14"
+            HorizontalAlignment="Center"
+            Margin="0,0,0,20" />
+        <TextBlock
+            Text="© 2024~2026 EndlessPixel Studio"
+            FontSize="11"
+            Foreground="#0F0F0F"
+            HorizontalAlignment="Center"
+            Margin="0,25,0,0" />
+    </StackPanel>
+</local:MyCard>

@@ -92,6 +92,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "hourly",
       priority: 0.5,
     },
+    {
+      url: `${config.siteUrl}/changelog/`,
+      lastModified: config.lastModified,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
     // 外部链接
     {
       url: "https://wiki.endlesspixel.cn/",
