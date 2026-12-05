@@ -7,23 +7,34 @@ Fast downloads for Minecraft launchers and mod-packs, with built-in GitHub file-
 ## Page Structure
 
 ```
-/downloads                        Downloads overview (4 entry cards)
+/downloads                        Downloads overview (5 entry cards)
 ├── /downloads/launcher           Launcher list
 │   ├── /downloads/launcher/[launcher]            Single launcher page (generateStaticParams)
 │   └── /downloads/launcher/[launcher]/issues     GitHub issues of that launcher repo
 ├── /downloads/modpack            EndlessPixel mod-pack (main / Real branch)
 ├── /downloads/modpack_app        Mod-pack download tool (APP)
+├── /downloads/resource-packs     Resource pack download page
 └── /downloads/custom_downloads   Custom GitHub repo download
 ```
 
-### The 4 Overview Entries
+### The 5 Overview Entries
 
 | Entry | Path | Description |
 |-------|------|-------------|
 | Minecraft Launcher | `/downloads/launcher` | Collection of third-party GitHub launchers, multiple MC versions |
 | EndlessPixel Modpack | `/downloads/modpack` | Mod-pack built by the server owner: many optimization and feature mods |
 | EndlessPixel Modpack APP | `/downloads/modpack_app` | Mod-pack download tool |
+| Resource packs | `/downloads/resource-packs` | Achievement language pack and custom item textures |
 | Custom download | `/downloads/custom_downloads` | Paste any GitHub Releases URL to generate downloads |
+
+### Resource Pack Page
+
+Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The language pack is hosted on the sys domain, not in the repo; the Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site.
+
+| Pack | URL | Notes |
+|---|---|---|
+| EndlessPixel Achievement Language Pack v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | Chinese translations for achievements/advancements; usually auto-delivered, manual install only if it fails |
+| Vane Item Textures v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | Custom item textures, optional, never forced by the server |
 
 ---
 

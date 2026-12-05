@@ -39,6 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${config.siteUrl}/downloads/resource-packs/`,
+      lastModified: config.lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${config.siteUrl}/downloads/custom_downloads/`,
       lastModified: config.lastModified,
       changeFrequency: "monthly",

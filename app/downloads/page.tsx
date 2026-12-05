@@ -1,23 +1,24 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Grid, Link2, Package, Palette, Smartphone } from "lucide-react";
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
 import { BRAND_ASSETS } from "@/lib/brand";
 import { HelpSection } from "@/components/help-section";
-import type { Metadata } from "next";
-import { Grid, Link2, Package, Smartphone } from "lucide-react";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "资源下载 - EndlessPixel Minecraft 服务器",
   description:
-    "下载 EndlessPixel Minecraft 服务器最新客户端整合包。支持 26.2 最新版、1.21.11，1.21.9，1.21.8，1.21.4 稳定版，包含 Fabric 模组包和优化配置。提供主分支和 Real 分支两种版本选择。",
+    "下载 EndlessPixel Minecraft 服务器客户端整合包、成就语言包与自定义物品材质包。支持 26.2 最新版及 1.21.x 稳定版，提供主分支和 Real 分支。",
   keywords: [
     "Minecraft下载",
     "模组包下载",
+    "资源包下载",
+    "成就语言包",
+    "物品材质包",
     "Fabric",
     "客户端下载",
     "26.2",
     "1.21.11",
-    "1.21.9",
-    "1.21.8",
     "EndlessPixel",
     "整合包",
   ],
@@ -67,6 +68,13 @@ export default function DownloadsPage() {
       color: "from-primary to-accent",
     },
     {
+      title: "资源包",
+      description: "成就语言包与自定义物品贴图，按需安装",
+      href: "/downloads/resource-packs",
+      icon: <Palette className="h-6 w-6" />,
+      color: "from-primary to-accent",
+    },
+    {
       title: "自定义下载",
       description: "输入任意 GitHub Releases 地址，一键生成下载页",
       href: "/downloads/custom_downloads",
@@ -80,12 +88,12 @@ export default function DownloadsPage() {
         title="资源下载"
         description="客户端、模组包、下载工具都在这里，挑你需要的下载。"
       />
-      <div className="mb-16 grid gap-6 md:grid-cols-2">
+      <div className="mb-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {downloadItems.map((item, index) => (
           <Link
             key={index}
             href={item.href}
-            className="group hover-lift block rounded-2xl border-foreground/8 bg-card p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            className="group hover-lift block rounded-2xl border-foreground/12 bg-card p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:border-foreground/16"
             aria-label={`下载 ${item.title}`}
           >
             <div

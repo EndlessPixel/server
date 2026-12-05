@@ -7,23 +7,34 @@
 ## 页面结构
 
 ```
-/downloads                        下载总览（4 个入口卡片）
+/downloads                        下载总览（5 个入口卡片）
 ├── /downloads/launcher           启动器列表
 │   ├── /downloads/launcher/[launcher]       单个启动器下载页（generateStaticParams 预生成）
 │   └── /downloads/launcher/[launcher]/issues   该启动器仓库的 GitHub Issue
 ├── /downloads/modpack            EndlessPixel 整合包（主分支 / Real 分支）
 ├── /downloads/modpack_app        整合包下载工具（APP）
+├── /downloads/resource-packs     资源包下载页
 └── /downloads/custom_downloads   自定义 GitHub 仓库下载
 ```
 
-### 总览页的 4 个入口
+### 总览页的 5 个入口
 
 | 入口 | 路径 | 说明 |
 |------|------|------|
 | Minecraft Launcher | `/downloads/launcher` | GitHub 第三方启动器合集，适配多版本 MC |
 | EndlessPixel Modpack | `/downloads/modpack` | 服主开发的模组包，含大量优化与功能模组 |
 | EndlessPixel Modpack APP | `/downloads/modpack_app` | 模组包下载工具 |
+| 资源包 | `/downloads/resource-packs` | 成就语言包与自定义物品贴图 |
 | 自定义下载 | `/downloads/custom_downloads` | 输入任意 GitHub Releases 地址，一键生成下载 |
+
+### 资源包下载页
+
+元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。语言包由 sys 域名提供，不进仓库；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供。
+
+| 资源包 | 地址 | 说明 |
+|---|---|---|
+| EndlessPixel 成就语言包 v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | 成就/进度中文翻译，服务器通常自动下发，下载失败时可手动安装 |
+| Vane 物品材质包 v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | 自定义物品贴图，可选安装，服务器不强制 |
 
 ---
 

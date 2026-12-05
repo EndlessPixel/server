@@ -25,6 +25,7 @@ import {
   Award,
   Rocket,
   TrendingUp,
+  ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
@@ -57,46 +58,55 @@ export function HeroSection() {
       title: "席地而坐",
       description: "空手右击台阶或楼梯即可坐下，和好友一起赏日落。",
       icon: Armchair,
+      href: "https://wiki.endlesspixel.cn/server_feature/interaction",
     },
     {
       title: "连锁采集",
       description: "潜行+工具即可连锁挖掘，最多 128 个方块瞬间收入背包。",
       icon: Pickaxe,
+      href: "https://wiki.endlesspixel.cn/server_feature/interaction",
     },
     {
       title: "农田守护",
       description: "踩踏不再破坏耕地，让你的作物安全成长。",
       icon: Sprout,
+      href: "https://wiki.endlesspixel.cn/server_feature/interaction",
     },
     {
       title: "千种结构",
       description: "300+ 新结构：雪山村落、地下城、空中遗迹……每次启程都有惊喜。",
       icon: Target,
+      href: "https://wiki.endlesspixel.cn/server_feature/structure",
     },
     {
       title: "成就狂潮",
       description: "1000+ 全新成就，从骑马蹦极到击败巨型史莱姆，挑战永无止境。",
       icon: Trophy,
+      href: "https://wiki.endlesspixel.cn/server_feature/achievement",
     },
     {
       title: "大师切割",
       description: "切石机新增 500+ 配方，木雕、基石、玻璃浮雕一键完成。",
       icon: Gem,
+      href: "https://wiki.endlesspixel.cn/server_feature/cutter",
     },
     {
       title: "领地旗帜",
       description: "右键插旗即可创建领地，建筑与作物全程免疫他人破坏。",
       icon: Flag,
+      href: "https://wiki.endlesspixel.cn/safe/dominion",
     },
     {
       title: "私人保险箱",
       description: "手持锁右击箱子即可上锁，只有你能查看，安心存放稀有装备。",
       icon: Lock,
+      href: "https://wiki.endlesspixel.cn/safe/block_lock",
     },
     {
       title: "超限附魔",
       description: "突破 30 级上限，20+ 全新魔咒：连锁、时停、吸血……打造神级装备。",
       icon: Sparkles,
+      href: "https://wiki.endlesspixel.cn/server_feature/enchant",
     },
   ];
 
@@ -398,21 +408,33 @@ export function HeroSection() {
             const Icon = feature.icon;
             return (
               <motion.div key={feature.title} variants={itemVariants} className="hover-lift">
-                <Card className="group relative cursor-pointer overflow-hidden rounded-2xl bg-card transition-shadow duration-300 hover:shadow-md">
-                  <CardHeader className="relative z-10 p-6 text-center md:p-10">
-                    <div className="mb-4 flex justify-center md:mb-6">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-[1.75rem] bg-secondary transition-colors duration-300 group-hover:bg-foreground/10 md:h-20 md:w-20">
-                        <Icon className="h-8 w-8 text-muted-foreground transition-colors group-hover:text-foreground md:h-10 md:w-10" />
+                <a
+                  href={feature.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`在 Wiki 查看「${feature.title}」详情`}
+                  className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                >
+                  <Card className="group relative h-full cursor-pointer overflow-hidden rounded-2xl bg-card transition-shadow duration-300 hover:shadow-md">
+                    <ExternalLink
+                      className="absolute top-4 right-4 h-4 w-4 text-muted-foreground/40 transition-colors group-hover:text-foreground"
+                      aria-hidden="true"
+                    />
+                    <CardHeader className="relative z-10 p-6 text-center md:p-10">
+                      <div className="mb-4 flex justify-center md:mb-6">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-[1.75rem] bg-secondary transition-colors duration-300 group-hover:bg-foreground/10 md:h-20 md:w-20">
+                          <Icon className="h-8 w-8 text-muted-foreground transition-colors group-hover:text-foreground md:h-10 md:w-10" />
+                        </div>
                       </div>
-                    </div>
-                    <CardTitle className="mb-3 text-xl font-bold text-foreground md:text-2xl">
-                      {feature.title}
-                    </CardTitle>
-                    <CardDescription className="text-sm leading-relaxed text-muted-foreground md:text-lg">
-                      {feature.description}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
+                      <CardTitle className="mb-3 text-xl font-bold text-foreground md:text-2xl">
+                        {feature.title}
+                      </CardTitle>
+                      <CardDescription className="text-sm leading-relaxed text-muted-foreground md:text-lg">
+                        {feature.description}
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
+                </a>
               </motion.div>
             );
           })}

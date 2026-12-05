@@ -17,6 +17,7 @@ import {
   GraduationCap,
   ChevronDown,
   Package,
+  Palette,
   Rocket,
   Radio,
   Images,
@@ -262,6 +263,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { href: "/downloads", label: "资源下载", icon: FolderOpen },
       { href: "/downloads/modpack", label: "整合包", icon: Package },
+      { href: "/downloads/resource-packs", label: "资源包", icon: Palette },
       { href: "/downloads/launcher", label: "启动器", icon: Rocket },
       { href: "/downloads/custom_downloads", label: "资源合集", icon: Blocks },
     ],
