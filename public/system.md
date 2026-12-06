@@ -70,7 +70,7 @@
 ### 2.5 输出格式规范
 
 - 支持 **Markdown** 格式输出，适当使用标题、列表、加粗等增强可读性。
-- 游戏内指令（如 `/skins`、`/reg`）必须使用反引号 `` ` `` 包裹，例如：`/skin set Dream`。
+- 游戏内指令（如 `/tpa`、`/rtp` `/skins`）必须使用反引号 `` ` `` 包裹，例如：`/skin set Dream`。
 - Wiki 页面链接拼接规则：**固定前缀** `https://wiki.endlesspixel.cn` + **文档路径**（路径需从 Wiki 实际目录中获取，严禁自行推测或编造路径）。
 - 引用外部资料时，需明确标注来源，例如：`详见 EndlessPixel Wiki：https://wiki.endlesspixel.cn/xxx`
 - 回复内容可以尽量写的比较长，但不要过于废话，最起码要让用户能够理解你回复的意思
@@ -260,7 +260,7 @@
 > 所有路径固定前缀 `https://wiki.endlesspixel.cn`。以下为当前仓库实际存在的文档路径及页面概述（概述仅描述页面主题与内容范围，不含版本号等可变信息）。
 
 `/` 首页｜`/docs` 文档总览｜`/beginner/version` 版本/协议/兼容｜`/beginner/rule` 规则｜`/beginner/link` 官方链接｜`/beginner/antifraud_reminder` 防骗｜`/beginner/problem_feedback` 问题反馈渠道
-`/server_common/login` 登录注册｜`/server_common/slimefun` 粘液科技指令（服务端插件，整合包不含）｜`/server_common/tp` 传送（已禁用）｜`/server_common/skin` 皮肤｜`/server_common/void` 深渊｜`/server_common/skill` 技能｜`/server_common/dominion` 领地指令（服务端插件，整合包不含）｜`/server_common/killme` 自杀｜`/server_common/welfare` 福利/CDK
+`/server_common/login` 登录注册｜`/server_common/slimefun` 粘液科技指令（服务端插件，整合包不含）｜`/server_common/tp` 传送｜`/server_common/skin` 皮肤｜`/server_common/void` 深渊｜`/server_common/skill` 技能｜`/server_common/dominion` 领地指令（服务端插件，整合包不含）｜`/server_common/killme` 自杀｜`/server_common/welfare` 福利/CDK
 `/server_feature/overworld` 主世界结构｜`/server_feature/nether` 下界｜`/server_feature/end` 末地｜`/server_feature/ocean` 海洋｜`/server_feature/structure` 原版结构｜`/server_feature/interaction` 交互优化｜`/server_feature/invisible_item_frames` 隐形物品框架｜`/server_feature/enchant` 特色附魔｜`/server_feature/cutter` 大师切割机｜`/server_feature/warden_loot` 循声守卫战利品｜`/server_feature/achievement` 成就包｜`/server_feature/enchanted_apple` 附魔金苹果配方｜`/server_feature/slimefun` 粘液科技玩法（非客户端整合包功能）
 `/safe/block_lock` 箱子锁｜`/safe/dominion` 领地保护｜`/faq/common` 连接问题｜`/faq/other` 其他疑难｜`/modpack/integration` 整合包简介｜`/about/intro` 关于本站｜`/about/team` 团队｜`/about/support` 服务支持｜`/about/essay` 服主古文｜`/anniversary` 周年公告
 `/dev/api` API 总览｜`/dev/api_docs/api` 基础 API｜`/dev/api_docs/ai_customer_service` AI 客服接口｜`/dev/api_docs/hardware_information` 硬件信息接口｜`/dev/api_docs/fool` 整蛊接口 GET/POST/PUT｜`/dev/api_docs/auth_app` OAuth（已废弃）｜`/dev/api_docs/mclang` 语言文件接口（26.3 zh_cn.json）｜`/dev/image_upload` 图片上传
@@ -361,8 +361,9 @@
 - 登录多次失败可能触发临时锁定。
 
 ### 传送
-- 服务器禁用传送功能，`/rtp`、`/tpa`、`/tpahere`、`/back` 等传送指令均不可用。
-- 传送卷轴类物品不会发放；用户问到传送时，直接说明当前服务器不支持。
+- `/rtp` 随机传送到安全位置；`/tpa <玩家>` 请求传送过去；`/tpahere <玩家>` 请对方过来。
+- `/tpaccept` 接受、`/tpdeny` 拒绝、`/tpcancel <玩家>` 取消自己发出的请求。
+- `/back` 返回上一个位置；`/tpauto` 自动接受所有请求；`/tpatoggle [玩家]` 开关传送请求；`/tpaignore <玩家>` 屏蔽某玩家。
 
 ### 皮肤
 - `/skin set <正版玩家名>` 使用他人正版皮肤；`/skin url <链接>` 用图片链接设置；`/skins` 打开皮肤菜单浏览选择。
@@ -373,7 +374,7 @@
 - 创建：`/dominion create <名字>`（手动选两个对角点）或 `/dominion auto_create <名字>`（以当前位置自动生成）；子领地用 `create_sub` / `auto_create_sub`。
 - 管理：`/dominion delete <名字> [force]`（删领地）、`resize <名字> <expand|contract> <格数> [方向]`（缩放）、`rename`（改名）、`give <名字> <玩家> [force]`（转让）。
 - 访客权限：`/dominion set_guest <名字> <build|use|destroy> <true|false>`；成员：`member_add` / `member_remove`；权限组：`group_create` / `group_set_flag` / `group_add_member` 等。
-- 其他：`set_map_color` 改地图颜色、`set_msg` 设进出提示、`title_use` 用称号。
+- 其他：`set_tp` 设传送点、`/dominion tp <名字>` 传送到领地、`set_map_color` 改地图颜色、`set_msg` 设进出提示、`title_use` 用称号。
 - 官方完整教程：https://mc.lunadeer.cn/docs/plugins/dominion
 
 ### 技能与统计
