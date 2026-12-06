@@ -1,5 +1,22 @@
 ﻿<TextBlock TextWrapping="Wrap" Margin="0,0,0,20" Text="EndlessPixel服务器更新日志" Foreground="#0077FF"
     FontWeight="Bold" FontSize="24" />
+<local:MyCard Title="2026年12月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyCard Title="2026/12/5" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+            <StackPanel Margin="25,40,23,15">
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="更新了插件Vane系列至1.22，并恢复服务器定制语言文件" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="调整了VaneTrifles功能：启用经验瓶、锉刀、指北针、史莱姆桶、抹刀、镰刀、背包等实用物品" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="移除了传送卷轴、强化鞘翅等作弊类物品，关闭头颅仓库与铁砧无成本限制" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                    Text="修正了插件语言文件的英文翻译与服务器专属表述" />
+            </StackPanel>
+        </local:MyCard>
+    </StackPanel>
+</local:MyCard>
+
 <local:MyCard Title="2026年11月的更新" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
     <StackPanel Margin="25,40,23,15">
         <local:MyCard Title="2026/11/29" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">

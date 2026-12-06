@@ -22,7 +22,12 @@ function decodeXml(value: string): string {
     .trim();
 }
 
-const DATE_RE = /^\d{4}\/\d{2}\/\d{2}$/;
+const DATE_RE = /^\d{4}\/\d{1,2}\/\d{1,2}$/;
+
+function normalizeDate(value: string): string {
+  const [year, month, day] = value.split("/");
+  return `${year}/${month.padStart(2, "0")}/${day.padStart(2, "0")}`;
+}
 
 /**
  * Custom.xaml 是多个根元素的 fragment，且 local:MyCard 会嵌套月份卡片和日期卡片。
@@ -50,9 +55,10 @@ export function parseChangelogXml(xml: string): ChangelogEntry[] {
     if (!text || !title || !DATE_RE.test(title)) continue;
     const line = decodeXml(text);
     if (!line) continue;
-    const lines = entries.get(title) ?? [];
+    const date = normalizeDate(title);
+    const lines = entries.get(date) ?? [];
     if (!lines.includes(line)) lines.push(line);
-    entries.set(title, lines);
+    entries.set(date, lines);
   }
 
   return Array.from(entries, ([date, lines]) => ({ date, lines })).sort((a, b) =>
