@@ -42,6 +42,7 @@ EndlessPixel 是一个 **Java 版** Minecraft 服务器的官方网站，基于 
 | 👤 **个人中心** | 桌面双栏（左信息 / 右皮肤），移动端自动单栏；HMAC 会话鉴权 | [profile.md](./README_docs/zh/profile.md) |
 | 📡 **服务器状态** | 在线状态、玩家数、版本与延迟探测；打开即加载，支持手动强制刷新 | [server-status.md](./README_docs/zh/server-status.md) |
 | 📜 **更新日志** | 服务器核心、插件与模组的历史变更；同步自 PCL2 更新日志，无需启动器即可查看 | [changelog.md](./README_docs/zh/changelog.md) |
+| 🤝 **加入我们** | 公益志愿岗位招募说明，含通用要求、四类岗位与官方联系方式 | [join.md](./README_docs/zh/join.md) |
 
 此外还包括：响应式布局（手机/平板/桌面）、暗色模式、PWA 离线支持、站内安全跳转等。
 

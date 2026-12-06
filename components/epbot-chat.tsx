@@ -29,6 +29,7 @@ import {
   Square,
 } from "lucide-react";
 import { ModelIcon } from "@/components/model-icon";
+import { MODEL_CHANNELS, type ModelChannelId } from "@/lib/model-channels";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { cn } from "@/lib/utils";
 import { speech, markdownToPlainText } from "@/lib/speech";
@@ -184,6 +185,25 @@ interface Model {
   size?: string;
   /** 付费平台模型，列表里显示「付费」标识 */
   paid?: boolean;
+  /** 实际调用渠道 */
+  channel?: ModelChannelId | null;
+}
+
+function ChannelBadge({ channel }: { channel?: ModelChannelId | null }) {
+  if (!channel) return null;
+  const info = MODEL_CHANNELS[channel];
+  return (
+    <span
+      title={info.description}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs",
+        info.badgeClass,
+      )}
+    >
+      <span className={cn("h-1.5 w-1.5 rounded-full", info.dotClass)} />
+      {info.short}
+    </span>
+  );
 }
 
 const STORAGE_KEY = "epbot_sessions";
@@ -192,7 +212,7 @@ const SELECTED_MODEL_KEY = "epbot_selected_model";
 const DEEP_THINKING_KEY = "epbot_deep_thinking";
 const MAX_STORAGE_PERCENT = 0.9;
 const MAX_CONTEXT_MESSAGES = 25;
-const DEFAULT_MODEL_ID = "grok-4.7";
+const DEFAULT_MODEL_ID = "Qwen3.8-Flash-Next";
 // 推荐模型：按「厂商 + 家族」匹配，版本号一律用 \d+ 通配，上游升级版本号后仍然有效。
 //
 // 历史教训（2026-10 排查）：这里原先写死了具体版号（grok-4.6 / glm-5.2 / gpt-5.6 …），
@@ -216,7 +236,6 @@ const RECOMMENDED_PATTERNS: RegExp[] = [
   /llama-4-maverick/i, // Meta Llama 4 旗舰
   /minimax-m\d+/i, // MiniMax
   /grok-chat-(?:fast|expert)/i, // Grok 快速 / 专家档
-  /(?:^|\/)epai-\d+(?:\.\d+)?$/i, // EndlessPixel 自研模型（epai-1.0 等）
 ];
 
 // 一票否决：命中即不推荐（轻量档、预览/实验档、专用分支）。
@@ -522,6 +541,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             rank,
             size: extractModelSize(model.id),
             paid: model.paid === true,
+            channel: model.channel,
           };
         });
         setModels(processedModels);
@@ -1273,11 +1293,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     <span className="hidden max-w-60 truncate sm:inline">
                       {currentModel?.name || selectedModel || "选择模型"}
                     </span>
-                    {currentModel?.paid && (
-                      <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-600 dark:text-amber-400">
-                        付费
-                      </span>
-                    )}
+                    <ChannelBadge channel={currentModel?.channel} />
                     <Settings className="h-4 w-4" />
                   </button>
 
@@ -1304,6 +1320,12 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                               并非所有模型都适合用对话，随意选择可能影响回复质量。
                             </div>
                           </div>
+                        </div>
+
+                        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                          {(Object.keys(MODEL_CHANNELS) as ModelChannelId[]).map((channel) => (
+                            <ChannelBadge key={channel} channel={channel} />
+                          ))}
                         </div>
 
                         <label className="mb-3 flex cursor-pointer items-center justify-between rounded-xl bg-muted p-2.5">
@@ -1413,11 +1435,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                                         <Star className="h-3 w-3" /> 推荐
                                       </span>
                                     )}
-                                    {model.paid && (
-                                      <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-600 dark:text-amber-400">
-                                        付费
-                                      </span>
-                                    )}
+                                    <ChannelBadge channel={model.channel} />
                                     {model.size && (
                                       <span className="rounded-md bg-foreground/5 px-1.5 py-0.5 text-xs text-muted-foreground">
                                         {model.size}

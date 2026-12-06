@@ -304,6 +304,7 @@
 | 首页 | `https://www.endlesspixel.cn` | 服务器定位、核心优势与各功能入口导航 |
 | 关于我们 | `/about` | 团队介绍与社区缘起 |
 | 仓库信息 | `/about/repository` | 官网仓库的开源数据（Star / Fork / 语言构成 / 贡献者 / AGPL-3.0 许可证） |
+| 加入我们 | `/join` | 公益志愿岗位招募说明：开源协作、服务器维护、AI 知识维护与宣传 |
 | 资源下载 | `/downloads` | 整合包、启动器、下载工具与资源包的入口 |
 | 资源包下载 | `/downloads/resource-packs` | 成就语言包与 Vane 物品材质包，按需安装 |
 | 整合包下载 | `/downloads/modpack` | 官方整合包各版本下载与更新日志 |

@@ -86,7 +86,7 @@ export const dynamic = 'force-dynamic';
 | `bad_request` | 请求体格式错误（`messages` 缺失或不是数组） |
 | `invalid_params` | 采样参数越界 |
 | `invalid_model` | 模型 ID 非法 |
-| `config` | 服务端配置缺失（`API_KEY` 未设置、系统提示词读取失败） |
+| `config` | 服务端配置缺失（系统提示词读取失败、对应模型上游未配置） |
 | `upstream_unreachable` | 连不上上游 |
 | `upstream_timeout` | 上游响应头超时 |
 | `upstream_status` | 上游返回了非 2xx |
@@ -95,7 +95,7 @@ export const dynamic = 'force-dynamic';
 
 `error.status`、`error.code`、`error.detail`、`error.model` 只在对应场景出现。
 
-> **脱敏**：凭证类内容（`API_KEY`、`Bearer` token、`sk-` 开头的 key）会被替换成 `***`，
+> **脱敏**：凭证类内容（`Bearer` token、`sk-` 开头的 key、环境变量名）会被替换成 `***`，
 > 其余内容原样保留——不再整条改写成「服务繁忙」之类的固定文案。
 
 服务端读取上游 OpenAI 兼容接口的 `choices[0].delta.content` 增量，转换为上面的 `text-delta` 事件回传；上游返回的 `usage` 会转为 `usage` 事件下发。
@@ -103,7 +103,7 @@ export const dynamic = 'force-dynamic';
 ### 上游与模型参数
 
 ```ts
-const defaultModel = "grok-4.7";
+const defaultModel = "Qwen3.8-Flash-Next";
 const openaiBody = {
   model: selectedModel,
   messages: fullMessages,      // system + 最近 20 条历史
@@ -116,7 +116,13 @@ const openaiBody = {
 };
 ```
 
-> 以上为服务端内置默认参数，**使用者 / 读者无需配置**；部署时需设置 `API_KEY` 与 `API_BASE_URL`（主代理）。另外两个付费平台专属模型 `Qwen3.8-Flash-Next`、`step-5-preview` 走第二上游，需配置 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；未配置时这两个模型会返回配置错误，其他模型不受影响。temperature、top_p、限流、模型名校验等均为代码写死的常量。对话只接受 `/api/ai/models` 列出的模型 ID，付费模型在面板里有「付费」标识。
+> 以上为服务端内置默认参数，**使用者 / 读者无需配置**。模型列表不再拉取任何代理的 `/v1/models`，也不做过滤，只返回代码中人工指定的 8 个模型。
+>
+> 指定的模型分两路上游：`Qwen3.8-Flash-Next`、`step-5-preview`、`MiniMax-M3.1-Flash` 走新疆幻城，需配置 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；`recursive/flint-v1.1:free`、`baidu/ernie-5.5-flash-preview:free`、`particle-ai/particle-1:free`、`nvidia/nemotron-3.5-lightning:free`、`nvidia/nemotron-3-ultra-550b-a55b:free` 走 OpenRouter，需配置 `OPENROUTER_API_KEY`（可选 `OPENROUTER_API_BASE_URL`，默认 `https://openrouter.ai/api/v1`）。未配置对应上游时只有该组模型报错，其他模型不受影响。
+>
+> temperature、top_p、限流、模型名校验等均为代码写死的常量。对话只接受 `/api/ai/models` 列出的指定模型 ID，手填其它 ID 会被拒绝。
+>
+> 模型面板会显示渠道标签：`新疆幻城·半免费`（小厂半免费、较稳定、响应中等）、`OpenRouter·付费`（大厂付费、稳定、响应快）。鼠标悬停标签可看到完整说明。
 
 ---
 
@@ -265,11 +271,11 @@ AI 请求失败、且**属于服务端问题**时，失败消息下方会出现�
 |------|------|
 | 浏览器 | 恒 ✔ —— 能把这条消息渲染出来就说明它在 |
 | 网站后端 | 恒 ✔ —— 能拿到自检接口的响应就说明它在 |
-| 代理层 | 普通模型 `GET ${API_BASE_URL}/ping`；付费模型 `GET ${PAID_API_BASE_URL}/v1/models`（带 Bearer key）。非 2xx 即 ❌，付费时该层显示为「付费平台」 |
+| 模型上游 | 按模型 ID 选幻城或 OpenRouter，读 `/v1/models`（带 Bearer key）。非 2xx 即 ❌ |
 | 上游服务 | **不单独探测**，恒 ❌（原因见下） |
 
 上游不探测的原因：走到自检这一步说明本次对话已经失败了 ——
-代理服务器不通，上游必然不可达；它通的时候，错误只可能出在上游。
+模型上游不通，上游必然不可达；它通的时候，错误只可能出在上游。
 所以自检永远只标记一个断点，它之后的层连带 ❌。
 
 ### 什么时候不展示
@@ -281,7 +287,6 @@ AI 请求失败、且**属于服务端问题**时，失败消息下方会出现�
 
 - 探测在**服务端**完成，前端只负责展示，因此不受 CORS 限制，也不会因为浏览器拦截而误判 ❌。
 - 单次探测超时 3000 ms。
-- 前端对自检结果有 **30 秒缓存**，并按失败消息记录的模型 ID 分开缓存；普通代理和付费平台互不串线。
-- `/api/ai/health?model=<id>` 用 `upstreamForModel()` 选地址：普通模型走主代理 `/ping`，
-  付费模型走 `PAID_API_BASE_URL/v1/models`（带 Bearer key），不再误探原代理。
+- 前端对自检结果有 **30 秒缓存**，并按失败消息记录的模型 ID 分开缓存；不同渠道互不串线。
+- `/api/ai/health?model=<id>` 用 `upstreamForModel()` 选地址，只查指定模型上游的 `/v1/models`（带 Bearer key）。
 - 该接口只负责「探测并如实回报」，是否展示由客户端根据失败原因决定。

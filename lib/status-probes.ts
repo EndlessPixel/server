@@ -9,7 +9,7 @@
  * 也不会把上游地址暴露给浏览器。
  */
 
-import { upstreamBaseUrl } from "@/lib/upstream";
+import { upstreamForModel } from "@/lib/paid-upstream";
 
 export type ServiceState = "ok" | "degraded" | "down";
 
@@ -68,15 +68,6 @@ async function runProbe(
   }
 }
 
-/** 取上游地址；未配置时返回 null，由调用方标记为 down 而不是整页崩掉 */
-function safeUpstreamBaseUrl(): string | null {
-  try {
-    return upstreamBaseUrl();
-  } catch {
-    return null;
-  }
-}
-
 /** Minecraft 服务器：以 mcsrvstat 的 online 字段为准，顺带带上在线人数 */
 async function probeMinecraft(): Promise<{ state: ServiceState; detail: string }> {
   const res = await probeFetch("https://api.mcsrvstat.us/3/epmc.qzz.io");
@@ -100,18 +91,22 @@ async function probeMinecraft(): Promise<{ state: ServiceState; detail: string }
   return { state: "ok", detail: `${online}/${max} 人在线${version}` };
 }
 
-/** AI 对话：只探代理的 /ping，证明转发链路活着（不消耗模型配额） */
-async function probeAi(): Promise<{ state: ServiceState; detail: string }> {
-  const base = safeUpstreamBaseUrl();
-  if (!base) {
-    return { state: "down", detail: "未配置 API_BASE_URL" };
+/** AI 对话（OpenRouter）：探测 /models，只读、不消耗模型配额 */
+async function probeOpenRouterAi(): Promise<{ state: ServiceState; detail: string }> {
+  try {
+    const { baseUrl, apiKey } = upstreamForModel("recursive/flint-v1.1:free");
+    const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
+    const res = await probeFetch(modelsUrl, {
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+    });
+    await res.body?.cancel();
+    if (!res.ok) {
+      return { state: "degraded", detail: `OpenRouter 返回 ${res.status}` };
+    }
+    return { state: "ok", detail: "OpenRouter 链路正常" };
+  } catch (err) {
+    return { state: "down", detail: err instanceof Error ? err.message : "OpenRouter 未配置" };
   }
-
-  const res = await probeFetch(`${base}/ping`);
-  if (!res.ok) {
-    return { state: "degraded", detail: `代理返回 ${res.status}` };
-  }
-  return { state: "ok", detail: "转发链路正常" };
 }
 
 /** 第二个 AI（付费平台）：探测 /v1/models，只读、不消耗模型配额 */
@@ -153,9 +148,9 @@ async function probeMonitor(): Promise<{ state: ServiceState; detail: string }> 
  * 每个探针各自兜底，任何一个失败都不影响其它卡片。
  */
 export async function probeAllServices(): Promise<ServiceProbe[]> {
-  const [minecraft, ai, paidAi, monitor] = await Promise.all([
+  const [minecraft, openRouterAi, paidAi, monitor] = await Promise.all([
     runProbe(probeMinecraft),
-    runProbe(probeAi),
+    runProbe(probeOpenRouterAi),
     runProbe(probePaidAi),
     runProbe(probeMonitor),
   ]);
@@ -182,15 +177,15 @@ export async function probeAllServices(): Promise<ServiceProbe[]> {
     },
     {
       key: "ai",
-      name: "AI 对话服务",
-      description: "EPBot 所用上游转发链路",
+      name: "AI 对话服务（OpenRouter）",
+      description: "EPBot 指定模型上游",
       href: "/",
-      ...ai,
+      ...openRouterAi,
     },
     {
       key: "ai-paid",
       name: "AI 对话服务（付费）",
-      description: "第二上游付费平台链路",
+      description: "新疆幻城付费平台链路",
       href: "/",
       ...paidAi,
     },

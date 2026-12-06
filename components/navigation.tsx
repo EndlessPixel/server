@@ -27,6 +27,7 @@ import {
   Blocks,
   GitBranch,
   History,
+  HeartHandshake,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import LoginButton from "@/components/login";
@@ -292,6 +293,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { href: "/about", label: "关于本站", icon: Users },
       { href: "/about/repository", label: "仓库信息", icon: GitBranch },
+      { href: "/join", label: "加入我们", icon: HeartHandshake },
       { href: "/privacy", label: "隐私政策", icon: ShieldCheck },
       { href: "/terms", label: "服务条款", icon: FileText },
     ],

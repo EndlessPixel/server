@@ -87,7 +87,7 @@ the cause is visible immediately. An event looks like this:
 | `bad_request` | malformed body (`messages` missing or not an array) |
 | `invalid_params` | sampling parameters out of range |
 | `invalid_model` | invalid model id |
-| `config` | server misconfiguration (missing `API_KEY`, unreadable system prompt) |
+| `config` | server misconfiguration (unreadable system prompt, missing upstream credentials for the model) |
 | `upstream_unreachable` | could not reach the upstream |
 | `upstream_timeout` | upstream did not send response headers in time |
 | `upstream_status` | upstream answered with a non-2xx status |
@@ -96,7 +96,7 @@ the cause is visible immediately. An event looks like this:
 
 `error.status`, `error.code`, `error.detail` and `error.model` only appear when applicable.
 
-> **Redaction**: credentials (`API_KEY`, `Bearer` tokens, `sk-` prefixed keys) are replaced
+> **Redaction**: credentials (`Bearer` tokens, `sk-` prefixed keys, environment variable names) are replaced
 > with `***`; everything else is kept verbatim — messages are no longer rewritten into
 > canned texts like "service busy".
 
@@ -105,7 +105,7 @@ The server reads the upstream OpenAI-compatible `choices[0].delta.content` delta
 ### Upstream & Model Parameters
 
 ```ts
-const defaultModel = "grok-4.7";
+const defaultModel = "Qwen3.8-Flash-Next";
 const openaiBody = {
   model: selectedModel,
   messages: fullMessages,      // system + last 20 history messages
@@ -118,9 +118,15 @@ const openaiBody = {
 };
 ```
 
-> These are server-side default values; **no configuration is needed by users**. At deploy time set `API_KEY` and `API_BASE_URL` for the main proxy. The paid-platform-only models `Qwen3.8-Flash-Next` and `step-5-preview` use a second upstream and additionally require `PAID_API_BASE_URL` and `PAID_API_KEY`; without them only those two models fail with a config error. Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant. Chat only accepts model IDs returned by `/api/ai/models`; paid models carry a "付费" badge in the picker.
+> These are server-side default values; **no configuration is needed by users**. The model list no longer calls any proxy `/v1/models` and applies no filtering — it only returns the 8 manually specified models in code.
+>
+> Specified models use two upstreams: `Qwen3.8-Flash-Next`, `step-5-preview`, and `MiniMax-M3.1-Flash` use Xinjiang Huancheng and require `PAID_API_BASE_URL` and `PAID_API_KEY`; `recursive/flint-v1.1:free`, `baidu/ernie-5.5-flash-preview:free`, `particle-ai/particle-1:free`, `nvidia/nemotron-3.5-lightning:free`, and `nvidia/nemotron-3-ultra-550b-a55b:free` use OpenRouter and require `OPENROUTER_API_KEY` (`OPENROUTER_API_BASE_URL` is optional and defaults to `https://openrouter.ai/api/v1`). Missing credentials only break that group of models.
+>
+> Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant. Chat only accepts the specified model IDs returned by `/api/ai/models`; hand-typed IDs are rejected.
+>
+> The picker shows channel tags: `Xinjiang Huancheng · Partly free` (small provider, fairly stable, medium speed) and `OpenRouter · Paid` (large provider, stable, fast). Hover a tag for the full description.
 
-- Upstream: `${API_BASE_URL}/v1/chat/completions`, auth via `Authorization: Bearer ${API_KEY}`.
+- Upstream: selected by `upstreamForModel()` — either Xinjiang Huancheng or OpenRouter, authenticated with `Authorization: Bearer`.
 - The server keeps only the **last 20** history messages to bound the context.
 
 ---
@@ -271,12 +277,12 @@ Broken at "Upstream"
 |-------|------|
 | Browser | always ✔ — rendering the message proves it is alive |
 | Backend | always ✔ — receiving this response proves it is alive |
-| Proxy layer | Normal model: `GET ${API_BASE_URL}/ping`; paid model: `GET ${PAID_API_BASE_URL}/v1/models` with Bearer key. Non-2xx → ❌; shown as "付费平台" for paid models |
+| Model upstream | Selects Xinjiang Huancheng or OpenRouter by model ID and reads `/v1/models` with a Bearer key. Non-2xx → ❌ |
 | Upstream | **not probed**, always ❌ (see below) |
 
 Upstream is deliberately not probed: reaching the self-check means the chat has already
-failed. If the proxy is down, the upstream is unreachable by definition; if it is up, the
-fault can only be upstream. So the check always marks exactly one break point and
+failed. If the model upstream is down, the upstream is unreachable by definition; if it is
+up, the fault can only be upstream. So the check always marks exactly one break point and
 everything after it as ❌.
 
 ### When it is hidden
@@ -290,6 +296,6 @@ request-side, except 408 (upstream timeout).
 - Probing runs **server-side**; the client only renders, so CORS never applies and a
   browser block can not be misread as ❌.
 - Per-probe timeout 3000 ms.
-- The client caches the result for **30 seconds**, keyed by the model recorded on the failed message, so the normal proxy and the paid platform never share a cache entry.
-- `/api/ai/health?model=<id>` picks the upstream via `upstreamForModel()`: normal models hit the main proxy `/ping`, paid models hit `PAID_API_BASE_URL/v1/models` with a Bearer key — no more probing the wrong proxy.
+- The client caches the result for **30 seconds**, keyed by the model recorded on the failed message, so channels never share a cache entry.
+- `/api/ai/health?model=<id>` picks the upstream via `upstreamForModel()` and only reads `/v1/models` with a Bearer key.
 - The endpoint only probes and reports; whether to display the result is decided by the client.

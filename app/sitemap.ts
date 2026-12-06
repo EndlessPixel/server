@@ -81,6 +81,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
+      url: `${config.siteUrl}/join/`,
+      lastModified: config.lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
       url: `${config.siteUrl}/gallery/`,
       lastModified: config.lastModified,
       changeFrequency: "weekly",

@@ -42,6 +42,7 @@ It is not a simple landing page — it is a **service portal** designed around w
 | 👤 **Profile** | Two-column on desktop (info left / skin right), single column on mobile; HMAC session auth | [profile.md](./README_docs/en/profile.md) |
 | 📡 **Server Status** | Online state, player count, version and latency probe; loads on open, manual force refresh supported | [server-status.md](./README_docs/en/server-status.md) |
 | 📜 **Changelog** | Historical core, plugin and mod changes; synced from the PCL2 changelog, readable without the launcher | [changelog.md](./README_docs/en/changelog.md) |
+| 🤝 **Join Us** | Volunteer role overview with general requirements, four role tracks, and official contact channels | [join.md](./README_docs/en/join.md) |
 
 Also included: fully responsive layout (phone / tablet / desktop), dark mode, PWA offline support, and safe in-site link redirection.
 

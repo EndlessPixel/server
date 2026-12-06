@@ -4,7 +4,7 @@ import path from "path";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { CONSENT_COOKIE, isAiDataAllowed } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
-import { isModelAllowed } from "@/lib/available-models";
+import { DEFAULT_MODEL_ID, isModelAllowed } from "@/lib/available-models";
 import { upstreamForModel } from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
 export const runtime = "nodejs";
@@ -393,10 +393,10 @@ export async function POST(req: NextRequest) {
     }
     const systemContent = systemParts.join("\n\n");
     const fullMessages = [{ role: "system", content: systemContent }, ...messages.slice(-20)];
-    const defaultModel = "grok-4.7";
+    const defaultModel = DEFAULT_MODEL_ID;
     const selectedModel =
       model && typeof model === "string" && model.trim() ? model.trim() : defaultModel;
-    if (selectedModel.length > 100 || !/^[a-zA-Z0-9_\-/\.]+$/.test(selectedModel)) {
+    if (selectedModel.length > 100 || !/^[a-zA-Z0-9_\-\/\.\:]+$/.test(selectedModel)) {
       return sseError(buildError("invalid_model", "无效的模型参数", { serverSide: false }));
     }
     // 只接受 /api/ai/models 里列出的模型，拒绝手填 ID 打到其他上游盗刷额度
@@ -425,7 +425,10 @@ export async function POST(req: NextRequest) {
       const reason = err instanceof Error ? err.message : "服务配置错误";
       return sseError(buildError("config", reason));
     }
-    const upstreamUrl = `${apiBaseUrl}/v1/chat/completions`;
+    // 主代理与原付费平台的 baseUrl 不含 /v1；OpenRouter 的 baseUrl 已含 /v1。
+    const upstreamUrl = apiBaseUrl.endsWith("/v1")
+      ? `${apiBaseUrl}/chat/completions`
+      : `${apiBaseUrl}/v1/chat/completions`;
     timeout = setTimeout(() => controller.abort(), UPSTREAM_HEADER_TIMEOUT_MS);
     const headers = {
       "Content-Type": "application/json",
