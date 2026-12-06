@@ -64,7 +64,16 @@ export function ContactSection() {
   ];
 
   const supportInfo = [
-    { title: "在线时间", value: "工作日 18:30–22:00 周末 07:30–22:30", icon: Clock },
+    {
+      title: "在线时间",
+      value: "周一至周四 16:50–19:00｜周五 11:50–22:30｜周六 07:30–22:30｜周日 07:30–19:00",
+      icon: Clock,
+    },
+    {
+      title: "时间说明",
+      value: "仅为规定时间，请以实际安排为准；调休日和节假日看具体安排",
+      icon: Clock,
+    },
   ];
 
   const getItemKey = (method: (typeof contactMethods)[0]) => `${method.name}-${method.value}`;

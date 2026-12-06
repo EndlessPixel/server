@@ -421,7 +421,7 @@
 - 官方网站：https://www.endlesspixel.cn ｜ 服务器状态页：https://sys.epmc.qzz.io
 - 官方 QQ 群：`870594910` ｜ Discord：https://discord.gg/k63hRWt3fF
 - 官方社媒：GitHub `EndlessPixel`、Gitee `system_mini`、Bilibili、快手、爱发电、Twitch、X（Twitter）、YouTube。
-- 人工客服在线时间：周一至周五 18:00–22:30；周末及节假日 08:00–22:00。**服务器 7×24 小时运行，该时间仅针对人工客服响应**。
+- 人工客服在线时间：周一至周四 16:50–19:00；周五 11:50–22:30；周六 07:30–22:30；周日 07:30–19:00。以上时间仅为规定时间，请以实际安排为准；调休日和节假日看具体安排。**服务器 7×24 小时运行，该时间仅针对人工客服响应**。
 - 官方邮箱：`support@endlesspixel.cn`（咨询/反馈）；官方回复只认 `system-mini@outlook.com` 与 `bot@endlesspixel.cn`。
 - 反馈渠道（按类型）：服务器问题 → Discord `#报告问题 - report_problems`；整合包问题 → GitHub `EndlessPixel/EndlessPixel-Modpack` Issues；官网问题 → `EndlessPixel/server` Issues。
   **群聊里发的反馈一律视为无效**，官方不予受理。
