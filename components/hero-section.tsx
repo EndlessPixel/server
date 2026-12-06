@@ -26,6 +26,9 @@ import {
   Rocket,
   TrendingUp,
   ExternalLink,
+  DoorOpen,
+  Wheat,
+  Boxes,
 } from "lucide-react";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
@@ -73,6 +76,24 @@ export function HeroSection() {
       href: "https://wiki.endlesspixel.cn/server_feature/interaction",
     },
     {
+      title: "双扇门",
+      description: "两侧门板自动同步，右键或红石触发都会一起开合。",
+      icon: DoorOpen,
+      href: "https://wiki.endlesspixel.cn/server_feature/interaction",
+    },
+    {
+      title: "更好的收获",
+      description: "右键成熟作物即可收获并重新种植，还有机会多拿 1–3 件。",
+      icon: Wheat,
+      href: "https://wiki.endlesspixel.cn/server_feature/interaction",
+    },
+    {
+      title: "箱子分类",
+      description: "按下按钮，周围箱子自动整理，再也不用手动翻箱。",
+      icon: Boxes,
+      href: "https://wiki.endlesspixel.cn/server_feature/interaction",
+    },
+    {
       title: "千种结构",
       description: "300+ 新结构：雪山村落、地下城、空中遗迹……每次启程都有惊喜。",
       icon: Target,
@@ -114,7 +135,7 @@ export function HeroSection() {
     {
       icon: Target,
       label: "特色功能",
-      value: "9+",
+      value: "12+",
       description: "精心设计",
     },
     {
