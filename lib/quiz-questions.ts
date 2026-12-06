@@ -14,7 +14,7 @@
  *    答的其实没错，是题目有歧义。反例：
  *      ✗「在成熟的农作物上跑过去会发生什么？」（玩家会默认问的是原版 → 答案不唯一）
  *      ✓「在本服，从成熟的农作物上跑过去会怎样？」
- *    凡是涉及指令（/tpa、/skin）、插件玩法、原版机制改动的题目，题干都要带「本服」。
+ *    凡是涉及指令（/skin、/reg）、插件玩法、原版机制改动的题目，题干都要带「本服」。
  *    纯考 Minecraft 官方版本号、快照格式、原版版本事实的题目，则要写明「Minecraft 官方」，
  *    避免玩家以为在问本服自定义的东西。
  * 1. **不许编造**：题干的每个事实点、解析里的每句话，都必须是官方来源里写着的。
@@ -359,10 +359,10 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
   {
     id: "game-teleport-command",
     category: "玩法",
-    question: "在本服，想请求传送到别的玩家身边，用下面哪个指令？",
-    options: ["/tpa", "/home2", "/tpall", "/warp2"],
-    answer: 0,
-    explanation: "/tpa 是玩家之间的传送请求指令，配套的还有 /tpahere、/tpaccept、/spawn 等。",
+    question: "在本服，关于玩家之间的传送请求，以下哪项正确？",
+    options: ["可以使用 /tpa", "可以使用 /tpahere", "传送功能已禁用", "只有管理员能使用 /tpa"],
+    answer: 2,
+    explanation: "本服禁用传送功能，/tpa、/tpahere 等传送指令均不可用。",
   },
   {
     id: "game-skin-command",
@@ -428,7 +428,7 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     id: "game-abyss",
     category: "玩法",
     question: "东西被扫地机清掉了，在本服用哪个指令能找回？",
-    options: ["/abyss", "/back", "/checkin", "/cdk"],
+    options: ["/abyss", "/rules", "/checkin", "/cdk"],
     answer: 0,
     explanation: "/abyss 打开深渊界面，可以拿回被扫地机清除的物品。",
   },
@@ -436,7 +436,7 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     id: "game-killme",
     category: "玩法",
     question: "在本服想立刻结束当前生命、回到重生点，用哪个指令？",
-    options: ["/killme", "/back", "/rtp", "/tpa"],
+    options: ["/killme", "/help", "/skins", "/stats"],
     answer: 0,
     explanation: "/killme 立即自杀并回到重生点，也可以直接输入简写 /4。",
   },
@@ -466,11 +466,10 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
   {
     id: "game-rtp",
     category: "玩法",
-    question: "在本服想随机传送到地图上的安全位置去探索，用哪个指令？",
-    options: ["/rtp", "/tpa", "/back", "/tpauto"],
-    answer: 0,
-    explanation:
-      "/rtp 随机传送到地图上的安全位置，适合外出探索；/tpa 是请求传送到指定玩家身边，别搞混。",
+    question: "在本服，关于随机传送 /rtp 的说法正确的是？",
+    options: ["可以随时使用", "传送功能已禁用", "只有管理员能用", "只能在主城使用"],
+    answer: 1,
+    explanation: "本服禁用传送功能，/rtp 以及其它传送指令均不可用。",
   },
   {
     id: "game-skin-clear",
