@@ -2,6 +2,12 @@
 
 The player profile page shown after sign-in: account info plus a 3D skin preview.
 
+## Inventory / Ender Chest
+
+- Item details: hover on desktop; tap a slot to open a floating dialog on mobile, since hover is unreliable on touch screens.
+- "Show data components" switch: appends raw Minecraft data components (new NBT format) as JSON in the details; legacy NBT items show a no-components note.
+- Names, registry IDs, counts, enchantments, durability damage, and lore remain in the details view.
+
 ---
 
 ## Session & Auth

@@ -2,11 +2,28 @@
 
 import React, { useState, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { UserIcon, ShieldIcon, LogOutIcon, Loader2Icon, BanIcon, PackageIcon } from "lucide-react";
+import {
+  UserIcon,
+  ShieldIcon,
+  LogOutIcon,
+  Loader2Icon,
+  BanIcon,
+  PackageIcon,
+  DatabaseIcon,
+  InfoIcon,
+} from "lucide-react";
 import { getEnchantmentDisplayName } from "@/lib/enchantments";
 import { getItemDisplayName, getEntityDisplayName } from "@/lib/items";
 import SkinViewer from "@/components/skin-viewer";
 import { AiDataConsent } from "@/components/ai-data-consent";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 import {
   ACHIEVEMENT_TRANSLATION_CREDITS,
   loadAchievementTranslations,
@@ -393,8 +410,96 @@ const normalizeInventory = (rawItems: any[]): InventoryItem[] => {
     });
 };
 
+/* ---------- 物品详情内容（桌面 tooltip / 手机悬浮窗共用） ---------- */
+const ItemDetailsContent = ({
+  item,
+  showDataComponents,
+}: {
+  item: InventoryItem;
+  showDataComponents?: boolean;
+}) => {
+  const displayName = getDisplayItemName(item);
+  const count = item.Count ?? item.count ?? 1;
+  const damage = item.tag?.Damage ?? item.components?.["minecraft:damage"];
+  const enchants =
+    item.tag?.Enchantments ??
+    Object.entries(item.components?.["minecraft:enchantments"] ?? {}).map(([id, lvl]) => ({
+      id,
+      lvl: Number(lvl),
+    }));
+  const lore = item.tag?.display?.Lore ?? item.components?.["minecraft:lore"];
+  const loreLines = (Array.isArray(lore) ? lore : []).map((line) => renderMinecraftText(line));
+  const componentEntries = Object.entries(item.components ?? {}).filter(
+    ([, value]) => value !== undefined && value !== null,
+  );
+
+  return (
+    <div className="space-y-2.5 text-xs text-popover-foreground">
+      <div className="font-bold text-foreground">
+        {displayName}
+        {count > 1 && <span className="ml-1 font-normal text-muted-foreground">×{count}</span>}
+      </div>
+      {typeof item.Slot === "number" && (
+        <div className="text-[10px] text-muted-foreground">槽位：{item.Slot}</div>
+      )}
+      <div
+        className="font-mono text-[10px] leading-tight break-all text-muted-foreground"
+        title={item.id}
+      >
+        {item.id}
+      </div>
+
+      {enchants && enchants.length > 0 && (
+        <div className="space-y-0.5 text-muted-foreground italic">
+          {enchants.map((e) => (
+            <div key={e.id} className="text-[11px]">
+              {getEnchantmentDisplayName(e.id)} {e.lvl}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {damage !== undefined && (
+        <div className="text-[10px] text-muted-foreground">耐久损耗：{damage}</div>
+      )}
+
+      {loreLines.length > 0 && (
+        <div className="space-y-0.5 border-t border-border pt-2 text-[10px] text-muted-foreground/80">
+          {loreLines.map((line, i) => (
+            <div key={i}>{line}</div>
+          ))}
+        </div>
+      )}
+
+      {showDataComponents && (
+        <div className="border-t border-border pt-2">
+          <div className="mb-1 flex items-center gap-1 text-[10px] font-medium text-foreground/80">
+            <DatabaseIcon className="h-3 w-3" />
+            数据组件
+          </div>
+          {componentEntries.length > 0 ? (
+            <pre className="max-h-56 overflow-auto rounded-md bg-secondary/50 p-2 font-mono text-[10px] leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
+              {JSON.stringify(Object.fromEntries(componentEntries), null, 2)}
+            </pre>
+          ) : (
+            <p className="text-[10px] text-muted-foreground">无数据组件（旧版 NBT 格式）</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 /* ---------- 物品格子组件 ---------- */
-const ItemSlot = ({ item }: { item?: InventoryItem }) => {
+const ItemSlot = ({
+  item,
+  showDataComponents,
+  onInspect,
+}: {
+  item?: InventoryItem;
+  showDataComponents?: boolean;
+  onInspect?: (item: InventoryItem) => void;
+}) => {
   const [imgSrc, setImgSrc] = useState<string | undefined>(undefined);
   const imgStageRef = useRef(0);
 
@@ -410,12 +515,7 @@ const ItemSlot = ({ item }: { item?: InventoryItem }) => {
 
   const displayName = getDisplayItemName(item);
   const count = item.Count ?? item.count ?? 1;
-  const damage = item.tag?.Damage;
   const enchants = item.tag?.Enchantments;
-  const lore = item.tag?.display?.Lore;
-
-  // 解析 Lore（如果存在）
-  const loreLines = lore?.map((l) => renderMinecraftText(l)) || [];
 
   // 这些物品在资源包中有多帧/方向变体（如盾牌、旗帜、床、箱子等），
   // 其贴图需要追加 _00 帧后缀才能命中。普通物品不存在该变体，强行回退只会 404。
@@ -481,47 +581,24 @@ const ItemSlot = ({ item }: { item?: InventoryItem }) => {
         </span>
       )}
 
-      {/* 优化后的 Tooltip */}
-      <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 hidden max-w-xs min-w-45 -translate-x-1/2 rounded-lg border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-xl group-hover:block">
-        {/* 物品名称 + 数量 */}
-        <div className="mb-1.5 font-bold text-foreground">
-          {displayName}
-          {count > 1 && <span className="ml-1 font-normal text-muted-foreground">×{count}</span>}
-        </div>
-
-        {/* 注册名（游戏内 ID），便于查物品/找资源包贴图 */}
-        <div
-          className="mb-1.5 font-mono text-[10px] leading-tight break-all text-muted-foreground"
-          title={item.id}
-        >
-          {item.id}
-        </div>
-
-        {/* 附魔 */}
-        {enchants && enchants.length > 0 && (
-          <div className="mb-1 space-y-0.5 text-muted-foreground italic">
-            {enchants.map((e) => (
-              <div key={e.id} className="text-[11px]">
-                {getEnchantmentDisplayName(e.id)} {e.lvl}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* 耐久损耗 */}
-        {damage !== undefined && (
-          <div className="mt-1 text-[10px] text-muted-foreground">耐久损耗: {damage}</div>
-        )}
-
-        {/* Lore（自定义描述） */}
-        {loreLines.length > 0 && (
-          <div className="mt-1.5 space-y-0.5 border-t border-border pt-1.5 text-[10px] text-muted-foreground/80">
-            {loreLines.map((line, i) => (
-              <div key={i}>{line}</div>
-            ))}
-          </div>
-        )}
+      {/* 桌面端悬浮提示 */}
+      <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 hidden max-w-xs min-w-45 -translate-x-1/2 rounded-lg border border-border bg-popover p-2.5 shadow-xl group-hover:block md:block">
+        <ItemDetailsContent item={item} showDataComponents={showDataComponents} />
       </div>
+
+      {/* 手机端点击查看详情：用悬浮窗替代不可用/易误触的 hover 提示 */}
+      {onInspect && (
+        <button
+          type="button"
+          onClick={() => onInspect(item)}
+          aria-label={`查看 ${displayName} 详情`}
+          className="absolute inset-0 z-10 md:hidden"
+        >
+          <span className="absolute bottom-0 left-0 rounded bg-black/60 p-0.5 text-white">
+            <InfoIcon className="h-3 w-3" />
+          </span>
+        </button>
+      )}
     </div>
   );
 };
@@ -674,43 +751,93 @@ export default function ProfilePage() {
     // 末影箱物品通常不带 Slot，按数组顺序映射到主背包区域（9 + 0..26）
     const hasSlot = items.some((it) => typeof it.Slot === "number");
     const orderedItems = hasSlot ? items : items.map((it, i) => ({ ...it, Slot: 9 + i }));
+    const [showDataComponents, setShowDataComponents] = useState(false);
+    const [inspectItem, setInspectItem] = useState<InventoryItem | null>(null);
 
     const getItemBySlotLocal = (slot: number) => orderedItems.find((item) => item.Slot === slot);
 
     return (
-      <div className="rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
-        <div className="mb-6 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <PackageIcon className="h-5 w-5 text-foreground/60" />
-            {showArmor ? "背包物品" : "末影箱物品"}
-            <span className="ml-2 text-sm font-normal text-muted-foreground">({items.length})</span>
-          </h3>
-        </div>
-
-        {showArmor && (
-          <div className="mb-4 flex items-center gap-2">
-            {[39, 38, 37, 36].map((slot) => (
-              <ItemSlot key={`armor-${slot}`} item={getItemBySlotLocal(slot)} />
-            ))}
-            <div className="w-4" />
-            <ItemSlot key="offhand" item={getItemBySlotLocal(40)} />
+      <>
+        <div className="rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+              <PackageIcon className="h-5 w-5 text-foreground/60" />
+              {showArmor ? "背包物品" : "末影箱物品"}
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
+                ({items.length})
+              </span>
+            </h3>
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground select-none">
+              <Switch
+                checked={showDataComponents}
+                onCheckedChange={setShowDataComponents}
+                aria-label="显示数据组件"
+              />
+              显示数据组件
+            </label>
           </div>
+
+          {showArmor && (
+            <div className="mb-4 flex items-center gap-2">
+              {[39, 38, 37, 36].map((slot) => (
+                <ItemSlot
+                  key={`armor-${slot}`}
+                  item={getItemBySlotLocal(slot)}
+                  showDataComponents={showDataComponents}
+                  onInspect={setInspectItem}
+                />
+              ))}
+              <div className="w-4" />
+              <ItemSlot
+                key="offhand"
+                item={getItemBySlotLocal(40)}
+                showDataComponents={showDataComponents}
+                onInspect={setInspectItem}
+              />
+            </div>
+          )}
+
+          <div className="mb-4 grid grid-cols-9 gap-1">
+            {Array.from({ length: 27 }, (_, i) => {
+              const slot = 9 + i;
+              return (
+                <ItemSlot
+                  key={`main-${slot}`}
+                  item={getItemBySlotLocal(slot)}
+                  showDataComponents={showDataComponents}
+                  onInspect={setInspectItem}
+                />
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-9 gap-1">
+            {Array.from({ length: 9 }, (_, i) => {
+              const slot = i;
+              return (
+                <ItemSlot
+                  key={`hotbar-${slot}`}
+                  item={getItemBySlotLocal(slot)}
+                  showDataComponents={showDataComponents}
+                  onInspect={setInspectItem}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {inspectItem && (
+          <Dialog open onOpenChange={(open) => !open && setInspectItem(null)}>
+            <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>物品详情</DialogTitle>
+                <DialogDescription>点击空白处或右上角关闭。</DialogDescription>
+              </DialogHeader>
+              <ItemDetailsContent item={inspectItem} showDataComponents={showDataComponents} />
+            </DialogContent>
+          </Dialog>
         )}
-
-        <div className="mb-4 grid grid-cols-9 gap-1">
-          {Array.from({ length: 27 }, (_, i) => {
-            const slot = 9 + i;
-            return <ItemSlot key={`main-${slot}`} item={getItemBySlotLocal(slot)} />;
-          })}
-        </div>
-
-        <div className="grid grid-cols-9 gap-1">
-          {Array.from({ length: 9 }, (_, i) => {
-            const slot = i;
-            return <ItemSlot key={`hotbar-${slot}`} item={getItemBySlotLocal(slot)} />;
-          })}
-        </div>
-      </div>
+      </>
     );
   };
 
