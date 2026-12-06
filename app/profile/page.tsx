@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   UserIcon,
@@ -478,7 +479,7 @@ const ItemDetailsContent = ({
             数据组件
           </div>
           {componentEntries.length > 0 ? (
-            <pre className="max-h-56 overflow-auto rounded-md bg-secondary/50 p-2 font-mono text-[10px] leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
+            <pre className="max-h-56 overflow-auto overscroll-contain rounded-md bg-secondary/50 p-2 font-mono text-[10px] leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
               {JSON.stringify(Object.fromEntries(componentEntries), null, 2)}
             </pre>
           ) : (
@@ -502,12 +503,37 @@ const ItemSlot = ({
 }) => {
   const [imgSrc, setImgSrc] = useState<string | undefined>(undefined);
   const imgStageRef = useRef(0);
+  const [tooltip, setTooltip] = useState<{
+    left: number;
+    top: number;
+    below: boolean;
+    maxHeight: number;
+  } | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (item) setImgSrc(getItemImageUrl(item));
     else setImgSrc(undefined);
     imgStageRef.current = 0;
+    setTooltip(null);
   }, [item]);
+
+  useEffect(() => {
+    const hideOnScroll = (event: Event) => {
+      // 提示框内部（包括数据组件）的滚动不应关闭它。
+      if (event.target instanceof Node && tooltipRef.current?.contains(event.target)) return;
+      setTooltip(null);
+    };
+    const hide = () => setTooltip(null);
+    window.addEventListener("scroll", hideOnScroll, true);
+    window.addEventListener("resize", hide);
+    return () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+      window.removeEventListener("scroll", hideOnScroll, true);
+      window.removeEventListener("resize", hide);
+    };
+  }, []);
 
   if (!item) {
     return <div className="h-12 w-12 rounded border border-foreground/10 bg-secondary" />;
@@ -562,8 +588,41 @@ const ItemSlot = ({
     setImgSrc(getUnknownItemUrl());
   };
 
+  const cancelHide = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+  };
+
+  const scheduleHide = () => {
+    cancelHide();
+    hideTimer.current = setTimeout(() => setTooltip(null), 120);
+  };
+
+  const showTooltip = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    // 选空间更大的一侧，并把提示框高度限制在剩余视口内，超高时自身滚动。
+    const spaceAbove = Math.max(64, rect.top - 12);
+    const spaceBelow = Math.max(64, window.innerHeight - rect.bottom - 12);
+    const below = spaceBelow > spaceAbove;
+    const maxHeight = below ? spaceBelow : spaceAbove;
+    const halfWidth = 168; // max-w-xs = 20rem
+    const left = Math.max(
+      halfWidth + 8,
+      Math.min(rect.left + rect.width / 2, window.innerWidth - halfWidth - 8),
+    );
+    setTooltip({ left, top: below ? rect.bottom + 8 : rect.top - 8, below, maxHeight });
+  };
+
   return (
-    <div className="group relative flex h-12 w-12 items-center justify-center rounded border border-foreground/10 bg-secondary">
+    <div
+      onMouseEnter={(event) => {
+        cancelHide();
+        showTooltip(event);
+      }}
+      onMouseLeave={scheduleHide}
+      className="relative flex h-12 w-12 items-center justify-center rounded border border-foreground/10 bg-secondary"
+    >
       {imgSrc && (
         <img
           src={imgSrc}
@@ -581,10 +640,28 @@ const ItemSlot = ({
         </span>
       )}
 
-      {/* 桌面端悬浮提示 */}
-      <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 hidden max-w-xs min-w-45 -translate-x-1/2 rounded-lg border border-border bg-popover p-2.5 shadow-xl md:group-hover:block">
-        <ItemDetailsContent item={item} showDataComponents={showDataComponents} />
-      </div>
+      {/* 桌面端悬浮提示：挂到 body，避免被个人中心的 stacking context 和固定导航栏盖住 */}
+      {tooltip &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={tooltipRef}
+            role="tooltip"
+            onMouseEnter={cancelHide}
+            onMouseLeave={scheduleHide}
+            style={{
+              left: tooltip.left,
+              top: tooltip.top,
+              maxHeight: tooltip.maxHeight,
+              overflowY: "auto",
+              transform: tooltip.below ? "translate(-50%, 0)" : "translate(-50%, -100%)",
+            }}
+            className="fixed z-100 w-max max-w-[min(20rem,calc(100vw-2rem))] overscroll-contain rounded-lg border border-border bg-popover p-2.5 shadow-xl"
+          >
+            <ItemDetailsContent item={item} showDataComponents={showDataComponents} />
+          </div>,
+          document.body,
+        )}
 
       {/* 手机端点击查看详情：用悬浮窗替代不可用/易误触的 hover 提示 */}
       {onInspect && (
