@@ -109,7 +109,7 @@ async function probeOpenRouterAi(): Promise<{ state: ServiceState; detail: strin
   }
 }
 
-/** 第二个 AI（付费平台）：探测 /v1/models，只读、不消耗模型配额 */
+/** 新疆幻城链路：探测 /v1/models，只读、不消耗模型配额 */
 async function probePaidAi(): Promise<{ state: ServiceState; detail: string }> {
   const base = process.env.PAID_API_BASE_URL?.trim().replace(/\/+$/, "");
   const apiKey = process.env.PAID_API_KEY?.trim();
@@ -122,9 +122,9 @@ async function probePaidAi(): Promise<{ state: ServiceState; detail: string }> {
   });
   await res.body?.cancel();
   if (!res.ok) {
-    return { state: "degraded", detail: `付费平台返回 ${res.status}` };
+    return { state: "degraded", detail: `新疆幻城返回 ${res.status}` };
   }
-  return { state: "ok", detail: "付费平台链路正常" };
+  return { state: "ok", detail: "新疆幻城链路正常" };
 }
 
 /** 服务器性能监控：独立的一台上游，地址走 TARGET_API_URL */
@@ -184,7 +184,7 @@ export async function probeAllServices(): Promise<ServiceProbe[]> {
     },
     {
       key: "ai-paid",
-      name: "AI 对话服务（付费）",
+      name: "AI 对话服务（新疆幻城）",
       description: "新疆幻城付费平台链路",
       href: "/",
       ...paidAi,
