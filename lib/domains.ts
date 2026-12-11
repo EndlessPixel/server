@@ -46,7 +46,7 @@ export const DOMAINS: DomainEntry[] = [
     registrar: "DigitalPlat",
     cost: "免费",
     since: "2026-03-30T00:00:00+08:00",
-    until: "2027-03-30T00:00:00+08:00",
+    until: "2028-03-29T00:00:00+08:00",
   },
 ];
 
