@@ -92,7 +92,7 @@ export function formatRatio(ratio: number | null): string {
 }
 
 /** 与服务探测脚本里的 `SERVICES[].key` 保持一致 */
-const SERVICE_KEYS = ["web", "mc", "ai", "ai-paid", "monitor"] as const;
+const SERVICE_KEYS = ["web", "mc", "openrouter", "huancheng", "monitor"] as const;
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");

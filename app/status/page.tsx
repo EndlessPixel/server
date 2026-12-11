@@ -63,8 +63,8 @@ const STATE_META: Record<ServiceState, { label: string; dot: string; text: strin
 const SERVICE_ICONS: Record<string, React.ElementType> = {
   web: Globe,
   mc: Server,
-  ai: Bot,
-  "ai-paid": Bot,
+  openrouter: Bot,
+  huancheng: Bot,
   monitor: Activity,
 };
 

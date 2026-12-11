@@ -176,14 +176,14 @@ export async function probeAllServices(): Promise<ServiceProbe[]> {
       ...minecraft,
     },
     {
-      key: "ai",
+      key: "openrouter",
       name: "AI 对话服务（OpenRouter）",
       description: "EPBot 指定模型上游",
       href: "/",
       ...openRouterAi,
     },
     {
-      key: "ai-paid",
+      key: "huancheng",
       name: "AI 对话服务（新疆幻城）",
       description: "新疆幻城付费平台链路",
       href: "/",
