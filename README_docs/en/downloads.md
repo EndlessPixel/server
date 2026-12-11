@@ -29,12 +29,13 @@ Fast downloads for Minecraft launchers and mod-packs, with built-in GitHub file-
 
 ### Resource Pack Page
 
-Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The language pack is hosted on the sys domain, not in the repo; the Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site.
+Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The language pack is hosted on the sys domain, not in the repo; the Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download.
 
 | Pack | URL | Notes |
 |---|---|---|
 | EndlessPixel Achievement Language Pack v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | Chinese translations for achievements/advancements; usually auto-delivered, manual install only if it fails |
 | Vane Item Textures v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | Custom item textures, optional, never forced by the server |
+| ViaBackwards Plus v2.7.1 | `https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone` | Item icons/hand models for older clients connecting to newer servers; community project, optional |
 
 ---
 

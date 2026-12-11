@@ -29,12 +29,13 @@
 
 ### 资源包下载页
 
-元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。语言包由 sys 域名提供，不进仓库；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供。
+元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。语言包由 sys 域名提供，不进仓库；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。
 
 | 资源包 | 地址 | 说明 |
 |---|---|---|
 | EndlessPixel 成就语言包 v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | 成就/进度中文翻译，服务器通常自动下发，下载失败时可手动安装 |
 | Vane 物品材质包 v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | 自定义物品贴图，可选安装，服务器不强制 |
+| ViaBackwards Plus 材质包 v2.7.1 | `https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone` | 旧客户端连接新服务器时的物品图标/手持模型兼容贴图，社区项目，可选安装 |
 
 ---
 

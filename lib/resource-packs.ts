@@ -49,4 +49,18 @@ export const RESOURCE_PACKS: ResourcePack[] = [
     format: "69–97",
     serverProvided: false,
   },
+  {
+    id: "viabackwards-plus",
+    name: "ViaBackwards Plus 材质包",
+    version: "2.7.1",
+    role: "旧客户端兼容物品贴图",
+    description:
+      "配合 ViaBackwards 插件使用：旧版本客户端也能连接较新的服务器。该材质包完全基于原版资源包机制重做，不需要安装任何模组，通过组件数据识别新版本物品并匹配模型与贴图（官方支持 1.21.4 至 1.21.11+）。请把它放在资源包列表最底层，这样上层资源包的贴图仍会覆盖它。1.21.4 支持需要 ViaBackwards 与 ViaVersion 5.9.0 或更高版本。这是社区粉丝项目，并非 ViaBackwards 团队官方附加组件；它只更新 2D 物品栏图标和手持 3D 模型，不会改变世界中方块或实体的贴图。",
+    icon: "https://cdn.modrinth.com/data/v7n1ZsFg/24da56a38f0135c3c118f67c9fa6268f0ad8d655.png",
+    file: "https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone",
+    external: true,
+    size: "约 1.1 MB",
+    format: "43–999（当前 98）",
+    serverProvided: false,
+  },
 ];

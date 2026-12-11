@@ -52,6 +52,11 @@ const nextConfig = {
       },
       // 允许你的自定义CDN图片
       {
+        protocol: "https",
+        hostname: "cdn.modrinth.com",
+        pathname: "/**",
+      },
+      {
         protocol: "http",
         hostname: "45.205.31.33",
         port: "8080",

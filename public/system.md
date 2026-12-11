@@ -288,6 +288,7 @@
 - 资源包下载页：https://www.endlesspixel.cn/downloads/resource-packs
 - 成就语言包 v3.0：https://sys.epmc.qzz.io/public/EPALP-3.0.zip （服务器通常自动下发，下载失败时才需手动装）
 - Vane 物品材质包 v1.0：https://www.endlesspixel.cn/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip （可选安装，用于显示自定义物品贴图，服务器不强制）
+- ViaBackwards Plus 材质包 v2.7.1：https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone （可选安装，旧客户端连接新服务器时补齐新版本物品图标与手持模型；社区项目，需放在资源包列表最底层）
 
 ### 整合包支持版本分类
 - 旧版本系列：`1.21.4、1.21.6、1.21.8、1.21.9、1.21.10、1.21.11`
@@ -306,7 +307,7 @@
 | 仓库信息 | `/about/repository` | 官网仓库的开源数据（Star / Fork / 语言构成 / 贡献者 / AGPL-3.0 许可证） |
 | 加入我们 | `/join` | 公益志愿岗位招募说明：开源协作、服务器维护、AI 知识维护与宣传 |
 | 资源下载 | `/downloads` | 整合包、启动器、下载工具与资源包的入口 |
-| 资源包下载 | `/downloads/resource-packs` | 成就语言包与 Vane 物品材质包，按需安装 |
+| 资源包下载 | `/downloads/resource-packs` | 成就语言包、Vane 物品材质包与 ViaBackwards Plus 兼容材质包，按需安装 |
 | 整合包下载 | `/downloads/modpack` | 官方整合包各版本下载与更新日志 |
 | 整合包问题反馈 | `/downloads/modpack/issues` | 整合包 Issue 反馈入口 |
 | 整合包下载工具 | `/downloads/modpack_app` | 整合包下载工具页面 |
