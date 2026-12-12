@@ -24,6 +24,7 @@ type NavLink = {
   href: string;
   label: string;
   external?: boolean;
+  title?: string;
 };
 
 const SocialLinks = ({ links }: { links: SocialLink[] }) => (
