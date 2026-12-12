@@ -30,7 +30,7 @@ const SERVICES: ServiceItem[] = [
 ```
 
 3. Footer "Technical support": open an issue (GitHub), join the QQ group (`https://qm.qq.com/q/sFrax2Ilxe`).
-4. Another external entry is world backups at `https://backup.epmc.qzz.io`, linked from the homepage hardware line and the footer.
+4. Another external entry is world backups at `https://backup.epmc.qzz.io`, linked from the homepage hardware line and the footer. Legacy backup packages remain at `https://github.com/EndlessPixel/EndlessPixel-World-Backup/` but are no longer updated.
 
 > Note: `ServiceItem.status` supports `online | offline | maintenance`, but the **index UI doesn't render that status light** — external services only show an "external service" tag. So the index is a **static navigation page**, not a live status board.
 

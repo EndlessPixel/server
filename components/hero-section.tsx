@@ -346,6 +346,7 @@ export function HeroSection() {
               className="underline underline-offset-2 transition-colors hover:text-foreground"
               target="_blank"
               rel="noopener noreferrer"
+              title="旧版本备份包仍保留在 github.com/EndlessPixel/EndlessPixel-World-Backup，仅不再更新"
             >
               查看存档备份 →
             </Link>

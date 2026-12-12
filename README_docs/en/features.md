@@ -23,6 +23,7 @@ EndlessPixel's website is built around player services. The modules below are al
 /downloads/custom_downloads  Custom GitHub Releases download
 FakePlayer-CE               External: fpce.endlesspixel.cn / EndlesssPixel-Studio/FakePlayer-CE
 View world backups          https://backup.epmc.qzz.io (homepage and footer external link)
+Legacy backup packages      github.com/EndlessPixel/EndlessPixel-World-Backup (retained, no longer updated)
 /status                    Service status index
 /status/mcserverstatus     MC server status detail
 /quiz                      Server quiz (choose 5~100 questions; developer questions mixed in at 1%~50%; score kept locally)
