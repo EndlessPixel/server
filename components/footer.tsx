@@ -58,6 +58,7 @@ const NavLinks = ({ links }: { links: NavLink[] }) => (
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
+              title={link.title}
               className="flex items-center justify-between rounded-lg px-3 py-2 text-white/50 transition-colors duration-200 hover:bg-white/6 hover:text-white"
             >
               <div className="flex items-center gap-2">
