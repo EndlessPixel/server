@@ -16,11 +16,12 @@ EndlessPixel 官网围绕「玩家服务」设计，以下模块均已上线。�
 
 ```
 /                          首页
-/downloads                 下载总览（4 个入口）
+/downloads                 下载总览（6 个入口）
 /downloads/launcher        启动器列表 → /downloads/launcher/[launcher]
 /downloads/modpack         整合包（主分支 / Real 分支）
 /downloads/modpack_app     整合包下载工具
 /downloads/custom_downloads  自定义 GitHub Releases 下载
+FakePlayer-CE              外链：fpce.endlesspixel.cn / EndlesssPixel-Studio/FakePlayer-CE
 /status                    服务状态索引
 /status/mcserverstatus     MC 服务器状态详情
 /quiz                      服务器考试（题量 5~100 可选，开发者试题按 1%~50% 占比混入，成绩存浏览器本地）

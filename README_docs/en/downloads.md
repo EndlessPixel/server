@@ -7,17 +7,18 @@ Fast downloads for Minecraft launchers and mod-packs, with built-in GitHub file-
 ## Page Structure
 
 ```
-/downloads                        Downloads overview (5 entry cards)
+/downloads                        Downloads overview (6 entry cards)
 ├── /downloads/launcher           Launcher list
 │   ├── /downloads/launcher/[launcher]            Single launcher page (generateStaticParams)
 │   └── /downloads/launcher/[launcher]/issues     GitHub issues of that launcher repo
 ├── /downloads/modpack            EndlessPixel mod-pack (main / Real branch)
 ├── /downloads/modpack_app        Mod-pack download tool (APP)
 ├── /downloads/resource-packs     Resource pack download page
-└── /downloads/custom_downloads   Custom GitHub repo download
+├── /downloads/custom_downloads   Custom GitHub repo download
+└── https://fpce.endlesspixel.cn  FakePlayer-CE plugin site (external)
 ```
 
-### The 5 Overview Entries
+### The 6 Overview Entries
 
 | Entry | Path | Description |
 |-------|------|-------------|
@@ -26,14 +27,16 @@ Fast downloads for Minecraft launchers and mod-packs, with built-in GitHub file-
 | EndlessPixel Modpack APP | `/downloads/modpack_app` | Mod-pack download tool |
 | Resource packs | `/downloads/resource-packs` | Achievement language pack and custom item textures |
 | Custom download | `/downloads/custom_downloads` | Paste any GitHub Releases URL to generate downloads |
+| FakePlayer-CE | `https://fpce.endlesspixel.cn` · `EndlesssPixel-Studio/FakePlayer-CE` | Our Minecraft plugin for fake players; the card links to its site and GitHub repo |
 
 ### Resource Pack Page
 
-Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The language pack is hosted on the sys domain, not in the repo; the Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download.
+Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The achievement language pack is hosted on the sys domain and BBE-translations uses GitHub Releases; neither is stored in this site's static files. The Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download. Packs with a `source` field also show a GitHub repo button.
 
 | Pack | URL | Notes |
 |---|---|---|
 | EndlessPixel Achievement Language Pack v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | Chinese translations for achievements/advancements; usually auto-delivered, manual install only if it fails |
+| BBE-translations v1.0.0 | `https://github.com/EndlessPixel/BBE-translations/releases/download/1.0.0/BBE-translations-1.0.0.zip` | Our unofficial translations for BetterBlockEntities in 36 languages; requires the BBE mod; repo `https://github.com/EndlessPixel/BBE-translations` |
 | Vane Item Textures v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | Custom item textures, optional, never forced by the server |
 | ViaBackwards Plus v2.7.1 | `https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone` | Item icons/hand models for older clients connecting to newer servers; community project, optional |
 

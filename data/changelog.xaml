@@ -4,9 +4,10 @@
     <StackPanel Margin="25,40,23,15">
         <local:MyCard Title="2026/12/12" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
             <StackPanel Margin="25,40,23,15">
-                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增了插件AutoViaUpdater ViaChatFixer" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="新增了插件AutoViaUpdater ViaChatFixer ViaRewind-Legacy-Support" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Text="更新了插件WederCheatDetector" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
-                    Text="更新了插件ViaAprilFools ViaBackwards ViaRewind ViaRewind-Legacy-Support ViaVersion，以实现支持Minecraft 26.4~1.7.2版本进入服务器" />
+                    Text="更新了插件ViaAprilFools ViaBackwards ViaRewind ViaVersion，以实现支持Minecraft 26.4~1.7.2版本进入服务器" />
             </StackPanel>
         </local:MyCard>
         <local:MyCard Title="2026/12/5" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">

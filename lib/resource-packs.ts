@@ -10,8 +10,10 @@ export type ResourcePack = {
   description: string;
   icon: string;
   file: string;
-  /** 外部直链（语言包由 sys 域名提供），不显示 download 属性 */
+  /** 外部直链（语言包由 sys 域名或 GitHub Releases 提供），不显示 download 属性 */
   external?: boolean;
+  /** 源码仓库地址，有则显示第二个按钮 */
+  source?: string;
   /** 给人看的文件大小 */
   size: string;
   /** 资源包格式版本，来自 pack.mcmeta */
@@ -35,6 +37,21 @@ export const RESOURCE_PACKS: ResourcePack[] = [
     size: "约 147 KB",
     format: "69+",
     serverProvided: true,
+  },
+  {
+    id: "bbe-translations",
+    name: "BBE-translations 语言包",
+    version: "1.0.0",
+    role: "BetterBlockEntities 非官方多语言翻译",
+    description:
+      "我们自己做的 BBE 翻译资源包：为 Minecraft Java 版模组 BetterBlockEntities 提供 36 种语言的非官方翻译，只包含语言文件，不含模组代码，也不会改动原版文本。需先安装 BBE 模组，再在资源包列表启用本包。",
+    icon: BRAND_ASSETS.iconPng,
+    file: "https://github.com/EndlessPixel/BBE-translations/releases/download/1.0.0/BBE-translations-1.0.0.zip",
+    source: "https://github.com/EndlessPixel/BBE-translations",
+    external: true,
+    size: "约 62 KB",
+    format: "15–104",
+    serverProvided: false,
   },
   {
     id: "vane-items",

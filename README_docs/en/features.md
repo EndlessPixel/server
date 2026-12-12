@@ -16,11 +16,12 @@ EndlessPixel's website is built around player services. The modules below are al
 
 ```
 /                          Home
-/downloads                 Downloads overview (4 entries)
+/downloads                 Downloads overview (6 entries)
 /downloads/launcher        Launcher list → /downloads/launcher/[launcher]
 /downloads/modpack         Mod-pack (main / Real branch)
 /downloads/modpack_app     Mod-pack download tool
 /downloads/custom_downloads  Custom GitHub Releases download
+FakePlayer-CE               External: fpce.endlesspixel.cn / EndlesssPixel-Studio/FakePlayer-CE
 /status                    Service status index
 /status/mcserverstatus     MC server status detail
 /quiz                      Server quiz (choose 5~100 questions; developer questions mixed in at 1%~50%; score kept locally)

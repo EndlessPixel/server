@@ -7,17 +7,18 @@
 ## 页面结构
 
 ```
-/downloads                        下载总览（5 个入口卡片）
+/downloads                        下载总览（6 个入口卡片）
 ├── /downloads/launcher           启动器列表
 │   ├── /downloads/launcher/[launcher]       单个启动器下载页（generateStaticParams 预生成）
 │   └── /downloads/launcher/[launcher]/issues   该启动器仓库的 GitHub Issue
 ├── /downloads/modpack            EndlessPixel 整合包（主分支 / Real 分支）
 ├── /downloads/modpack_app        整合包下载工具（APP）
 ├── /downloads/resource-packs     资源包下载页
-└── /downloads/custom_downloads   自定义 GitHub 仓库下载
+├── /downloads/custom_downloads   自定义 GitHub 仓库下载
+└── https://fpce.endlesspixel.cn   FakePlayer-CE 插件官网（外链）
 ```
 
-### 总览页的 5 个入口
+### 总览页的 6 个入口
 
 | 入口 | 路径 | 说明 |
 |------|------|------|
@@ -26,14 +27,16 @@
 | EndlessPixel Modpack APP | `/downloads/modpack_app` | 模组包下载工具 |
 | 资源包 | `/downloads/resource-packs` | 成就语言包与自定义物品贴图 |
 | 自定义下载 | `/downloads/custom_downloads` | 输入任意 GitHub Releases 地址，一键生成下载 |
+| FakePlayer-CE | `https://fpce.endlesspixel.cn` · `EndlesssPixel-Studio/FakePlayer-CE` | 我们的 Minecraft 插件，提供假人玩家功能；卡片内可直接打开官网与 GitHub 源码 |
 
 ### 资源包下载页
 
-元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。语言包由 sys 域名提供，不进仓库；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。
+元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。成就语言包由 sys 域名提供，BBE-translations 语言包走 GitHub Releases，两者都不进本站静态文件；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。有 `source` 字段的资源包会额外显示 GitHub 仓库按钮。
 
 | 资源包 | 地址 | 说明 |
 |---|---|---|
 | EndlessPixel 成就语言包 v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | 成就/进度中文翻译，服务器通常自动下发，下载失败时可手动安装 |
+| BBE-translations 语言包 v1.0.0 | `https://github.com/EndlessPixel/BBE-translations/releases/download/1.0.0/BBE-translations-1.0.0.zip` | 我们为 BetterBlockEntities 做的非官方多语言翻译，36 种语言，需先安装 BBE 模组；仓库 `https://github.com/EndlessPixel/BBE-translations` |
 | Vane 物品材质包 v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | 自定义物品贴图，可选安装，服务器不强制 |
 | ViaBackwards Plus 材质包 v2.7.1 | `https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone` | 旧客户端连接新服务器时的物品图标/手持模型兼容贴图，社区项目，可选安装 |
 

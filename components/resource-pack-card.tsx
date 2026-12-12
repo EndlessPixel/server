@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,17 +41,27 @@ export function ResourcePackCard({ pack }: { pack: ResourcePack }) {
             {pack.size} · 资源包格式 {pack.format}
             {pack.external ? " · 外部下载" : ""}
           </p>
-          <Button asChild className="mt-4">
-            <a
-              href={pack.file}
-              download={pack.external ? undefined : true}
-              target={pack.external ? "_blank" : undefined}
-              rel={pack.external ? "noopener noreferrer" : undefined}
-            >
-              <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-              {pack.external ? "前往下载" : "下载资源包"}
-            </a>
-          </Button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button asChild>
+              <a
+                href={pack.file}
+                download={pack.external ? undefined : true}
+                target={pack.external ? "_blank" : undefined}
+                rel={pack.external ? "noopener noreferrer" : undefined}
+              >
+                <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+                {pack.external ? "前往下载" : "下载资源包"}
+              </a>
+            </Button>
+            {pack.source && (
+              <Button asChild variant="outline">
+                <a href={pack.source} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
+                  GitHub 仓库
+                </a>
+              </Button>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
