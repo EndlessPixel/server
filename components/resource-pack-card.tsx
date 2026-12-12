@@ -15,6 +15,7 @@ export function ResourcePackCard({ pack }: { pack: ResourcePack }) {
           alt={`${pack.name} 图标`}
           width={80}
           height={80}
+          unoptimized={pack.unoptimizedIcon}
           className="h-20 w-20 shrink-0 rounded-xl border border-foreground/10"
           style={{ imageRendering: "pixelated" }}
         />

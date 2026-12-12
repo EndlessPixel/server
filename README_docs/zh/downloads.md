@@ -31,7 +31,7 @@
 
 ### 资源包下载页
 
-元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。成就语言包由 sys 域名提供，BBE-translations 语言包走 GitHub Releases，两者都不进本站静态文件；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。有 `source` 字段的资源包会额外显示 GitHub 仓库按钮。
+元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。成就语言包由 sys 域名提供，BBE-translations 语言包走 GitHub Releases，两者都不进本站静态文件；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。有 `source` 字段的资源包会额外显示 GitHub 仓库按钮；BBE 图标走 `raw.githubusercontent.com` 直链并关闭 Next 图片优化。
 
 | 资源包 | 地址 | 说明 |
 |---|---|---|

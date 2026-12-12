@@ -31,7 +31,7 @@ Fast downloads for Minecraft launchers and mod-packs, with built-in GitHub file-
 
 ### Resource Pack Page
 
-Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The achievement language pack is hosted on the sys domain and BBE-translations uses GitHub Releases; neither is stored in this site's static files. The Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download. Packs with a `source` field also show a GitHub repo button.
+Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The achievement language pack is hosted on the sys domain and BBE-translations uses GitHub Releases; neither is stored in this site's static files. The Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download. Packs with a `source` field also show a GitHub repo button; the BBE icon uses a `raw.githubusercontent.com` URL with Next image optimization disabled.
 
 | Pack | URL | Notes |
 |---|---|---|
