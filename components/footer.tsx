@@ -205,6 +205,7 @@ export function Footer() {
       href: "https://backup.epmc.qzz.io",
       label: "查看存档备份",
       external: true,
+      title: "旧版本备份包仍保留在 github.com/EndlessPixel/EndlessPixel-World-Backup，仅不再更新",
     },
   ];
 
