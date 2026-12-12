@@ -62,11 +62,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(DOMAIN),
   title: {
-    default: "EndlessPixel - 免费纯净Minecraft Java服务器 | 1.7.2-26.3",
+    default: "EndlessPixel - 免费纯净Minecraft Java服务器 | 1.7.2-26.4",
     template: "%s | EndlessPixel - 免费MC服务器",
   },
   description:
-    "EndlessPixel 是免费纯净的 Minecraft Java 服务器，支持 1.7.2-26.3 版本，用 Purpur 核心运行，不收费、没广告。",
+    "EndlessPixel 是免费纯净的 Minecraft Java 服务器，支持 1.7.2-26.4 版本，用 Purpur 核心运行，不收费、没广告。",
   keywords: [
     "Minecraft",
     "Minecraft服务器",
@@ -77,6 +77,7 @@ export const metadata: Metadata = {
     "EndlessPixel",
     "跨多版本服务器",
     "26.3",
+    "26.4",
     "无尽像素",
   ],
   authors: [{ name: BRAND_NAME }],
@@ -91,9 +92,9 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     url: DOMAIN,
     siteName: "EndlessPixel",
-    title: "EndlessPixel - 免费纯净Minecraft Java服务器 | 1.7.2-26.3",
+    title: "EndlessPixel - 免费纯净Minecraft Java服务器 | 1.7.2-26.4",
     description:
-      "免费Minecraft Java服务器，支持1.7.2-26.3版本，Purpur核心+Discord社区，无付费无广告！",
+      "免费Minecraft Java服务器，支持1.7.2-26.4版本，Purpur核心+Discord社区，无付费无广告！",
     images: [
       {
         url: BANNER_IMAGE,
@@ -105,8 +106,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "EndlessPixel - 免费纯净Minecraft Java服务器 | 1.7.2-26.3",
-    description: "免费MC Java服务器，支持1.7.2-26.3，无付费无广告！",
+    title: "EndlessPixel - 免费纯净Minecraft Java服务器 | 1.7.2-26.4",
+    description: "免费MC Java服务器，支持1.7.2-26.4，无付费无广告！",
     images: [BANNER_IMAGE],
   },
 
