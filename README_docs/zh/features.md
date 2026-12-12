@@ -22,6 +22,7 @@ EndlessPixel 官网围绕「玩家服务」设计，以下模块均已上线。�
 /downloads/modpack_app     整合包下载工具
 /downloads/custom_downloads  自定义 GitHub Releases 下载
 FakePlayer-CE              外链：fpce.endlesspixel.cn / EndlesssPixel-Studio/FakePlayer-CE
+查看存档备份              https://backup.epmc.qzz.io（首页与页脚外链）
 /status                    服务状态索引
 /status/mcserverstatus     MC 服务器状态详情
 /quiz                      服务器考试（题量 5~100 可选，开发者试题按 1%~50% 占比混入，成绩存浏览器本地）

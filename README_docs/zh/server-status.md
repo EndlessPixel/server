@@ -30,6 +30,7 @@ const SERVICES: ServiceItem[] = [
 ```
 
 3. 底部「技术支持」：提交 Issue（GitHub）、加入 QQ 群（`https://qm.qq.com/q/sFrax2Ilxe`）。
+4. 外部服务入口还有存档备份 `https://backup.epmc.qzz.io`，首页硬件信息与页脚均可进入。
 
 > 说明：`ServiceItem.status` 支持 `online | offline | maintenance`，但**索引页 UI 并未渲染该状态灯**，外部服务仅显示「外部服务」标签。因此索引页是**静态入口导航**，不展示实时状态。
 

@@ -340,6 +340,15 @@ export function HeroSection() {
             >
               查看监控 →
             </Link>
+            <span className="mx-1.5 text-muted-foreground/40">·</span>
+            <Link
+              href="https://backup.epmc.qzz.io"
+              className="underline underline-offset-2 transition-colors hover:text-foreground"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              查看存档备份 →
+            </Link>
           </motion.p>
 
           {/* 核心特性 */}

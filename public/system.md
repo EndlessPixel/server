@@ -420,7 +420,7 @@
 - **其他疑难**：重启客户端 → 看服务器公告 → 查客户端根目录 `./logs` 报错日志 → 按问题类型走官方反馈渠道。
 
 ### 官方渠道与服务支持
-- 官方网站：https://www.endlesspixel.cn ｜ 服务器状态页：https://sys.epmc.qzz.io
+- 官方网站：https://www.endlesspixel.cn ｜ 服务器状态页：https://sys.epmc.qzz.io ｜ 存档备份：https://backup.epmc.qzz.io
 - 官方 QQ 群：`870594910` ｜ Discord：https://discord.gg/k63hRWt3fF
 - 官方社媒：GitHub `EndlessPixel`、Gitee `system_mini`、Bilibili、快手、爱发电、Twitch、X（Twitter）、YouTube。
 - 人工客服在线时间：周一至周四 16:50–19:00；周五 11:50–22:30；周六 07:30–22:30；周日 07:30–19:00。以上时间仅为规定时间，请以实际安排为准；调休日和节假日看具体安排。**服务器 7×24 小时运行，该时间仅针对人工客服响应**。

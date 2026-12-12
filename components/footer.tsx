@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import {
+  Archive,
   Server,
   Heart,
   ExternalLink,
@@ -56,7 +57,7 @@ const NavLinks = ({ links }: { links: NavLink[] }) => (
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-white/50 transition-colors duration-200 hover:bg-white/[0.06] hover:text-white"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-white/50 transition-colors duration-200 hover:bg-white/6 hover:text-white"
             >
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 text-white/30" />
@@ -67,7 +68,7 @@ const NavLinks = ({ links }: { links: NavLink[] }) => (
           ) : (
             <Link
               href={link.href}
-              className="group flex items-center justify-between rounded-lg px-3 py-2 text-white/50 transition-colors duration-200 hover:bg-white/[0.06] hover:text-white"
+              className="group flex items-center justify-between rounded-lg px-3 py-2 text-white/50 transition-colors duration-200 hover:bg-white/6 hover:text-white"
             >
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 text-white/30" />
@@ -93,7 +94,7 @@ const BrandFooterIdentity = () => {
 const Copyright = ({ startYear = 2024 }: { startYear?: number }) => {
   const currentYear = new Date().getFullYear();
   return (
-    <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-sm text-white/30 sm:flex-row">
+    <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/6 pt-6 text-sm text-white/30 sm:flex-row">
       <span className="drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
         &copy; {startYear}
         {currentYear > startYear ? `–${currentYear}` : ""} EndlessPixel Studio
@@ -197,6 +198,12 @@ export function Footer() {
       label: "状态监控",
       external: true,
     },
+    {
+      icon: Archive,
+      href: "https://backup.epmc.qzz.io",
+      label: "查看存档备份",
+      external: true,
+    },
   ];
 
   return (
@@ -205,10 +212,10 @@ export function Footer() {
       <PixelFooterSky pixel={4} />
 
       {/* 顶部渐隐：和主页面柔和衔接 */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-black to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-1 h-24 bg-linear-to-b from-black to-transparent" />
 
       {/* 底部暗角：版权/链接区压暗，保证可读 */}
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_50%_100%,transparent_35%,rgba(0,0,0,0.75)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 z-1 bg-[radial-gradient(ellipse_at_50%_100%,transparent_35%,rgba(0,0,0,0.75)_100%)]" />
 
       {/* 内容层，永远在背景与遮罩之上 */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -245,7 +252,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/[0.06] pt-6 text-sm text-white/30">
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/6 pt-6 text-sm text-white/30">
           <Link
             href="/terms"
             className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] transition-colors duration-200 hover:text-white"
