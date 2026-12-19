@@ -31,12 +31,13 @@
 
 ### 资源包下载页
 
-元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。成就语言包由 sys 域名提供，BBE-translations 语言包走 GitHub Releases，两者都不进本站静态文件；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。有 `source` 字段的资源包会额外显示 GitHub 仓库按钮；BBE 图标走 `raw.githubusercontent.com` 直链并关闭 Next 图片优化。
+元数据在 `lib/resource-packs.ts`，卡片组件在 `components/resource-pack-card.tsx`。成就语言包由 sys 域名提供，BBE-translations 与 xaero-lang 语言包走 GitHub Releases，均不进本站静态文件；Vane 贴图包（约 75 KB）放在 `public/resource-packs/`，站点直接提供；ViaBackwards Plus 材质包为 Modrinth 外链。有 `source` 字段的资源包会额外显示 GitHub 仓库按钮；BBE / Xaero 图标走 `raw.githubusercontent.com` 直链并关闭 Next 图片优化。
 
 | 资源包 | 地址 | 说明 |
 |---|---|---|
 | EndlessPixel 成就语言包 v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | 成就/进度中文翻译，服务器通常自动下发，下载失败时可手动安装 |
 | BBE-translations 语言包 v1.0.0 | `https://github.com/EndlessPixel/BBE-translations/releases/download/1.0.0/BBE-translations-1.0.0.zip` | 我们为 BetterBlockEntities 做的非官方多语言翻译，36 种语言，需先安装 BBE 模组；仓库 `https://github.com/EndlessPixel/BBE-translations` |
+| Xaero 地图模组简体中文语言包 v1.0.0 | `https://github.com/EndlessPixel/xaero-lang/releases/download/1.0.0/xaero-lang-1.0.0.zip` | 我们为 Xaero 系列地图模组做的简体中文翻译，覆盖 Minimap、World Map、XaeroPlus、playerposition、XaeroWorldMapEarth；仓库 `https://github.com/EndlessPixel/xaero-lang` |
 | Vane 物品材质包 v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | 自定义物品贴图，可选安装，服务器不强制 |
 | ViaBackwards Plus 材质包 v2.7.1 | `https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone` | 旧客户端连接新服务器时的物品图标/手持模型兼容贴图，社区项目，可选安装 |
 

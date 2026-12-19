@@ -31,12 +31,13 @@ Fast downloads for Minecraft launchers and mod-packs, with built-in GitHub file-
 
 ### Resource Pack Page
 
-Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The achievement language pack is hosted on the sys domain and BBE-translations uses GitHub Releases; neither is stored in this site's static files. The Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download. Packs with a `source` field also show a GitHub repo button; the BBE icon uses a `raw.githubusercontent.com` URL with Next image optimization disabled.
+Metadata is in `lib/resource-packs.ts`, card component in `components/resource-pack-card.tsx`. The achievement language pack is hosted on the sys domain; BBE-translations and xaero-lang use GitHub Releases; none are stored in this site's static files. The Vane pack (about 75 KB) lives in `public/resource-packs/` and is served by the site; ViaBackwards Plus is an external Modrinth download. Packs with a `source` field also show a GitHub repo button; BBE and Xaero icons use `raw.githubusercontent.com` URLs with Next image optimization disabled.
 
 | Pack | URL | Notes |
 |---|---|---|
 | EndlessPixel Achievement Language Pack v3.0 | `https://sys.epmc.qzz.io/public/EPALP-3.0.zip` | Chinese translations for achievements/advancements; usually auto-delivered, manual install only if it fails |
 | BBE-translations v1.0.0 | `https://github.com/EndlessPixel/BBE-translations/releases/download/1.0.0/BBE-translations-1.0.0.zip` | Our unofficial translations for BetterBlockEntities in 36 languages; requires the BBE mod; repo `https://github.com/EndlessPixel/BBE-translations` |
+| Xaero Simplified Chinese Language Pack v1.0.0 | `https://github.com/EndlessPixel/xaero-lang/releases/download/1.0.0/xaero-lang-1.0.0.zip` | Our Simplified Chinese translations for Xaero's Minimap, World Map, XaeroPlus, playerposition and XaeroWorldMapEarth; repo `https://github.com/EndlessPixel/xaero-lang` |
 | Vane Item Textures v1.0 | `/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip` | Custom item textures, optional, never forced by the server |
 | ViaBackwards Plus v2.7.1 | `https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone` | Item icons/hand models for older clients connecting to newer servers; community project, optional |
 

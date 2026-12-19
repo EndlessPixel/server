@@ -53,7 +53,23 @@ export const RESOURCE_PACKS: ResourcePack[] = [
     source: "https://github.com/EndlessPixel/BBE-translations",
     external: true,
     size: "约 62 KB",
-    format: "15–104",
+    format: "15-104",
+    serverProvided: false,
+  },
+  {
+    id: "xaero-lang",
+    name: "Xaero 地图模组简体中文语言包",
+    version: "1.0.0",
+    role: "Xaero 系列模组汉化",
+    description:
+      "我们自己做的 Xaero 系列地图模组简体中文语言包，覆盖 Xaero's Minimap、World Map、XaeroPlus、playerposition 与 XaeroWorldMapEarth 的界面文本。只替换语言文件，不修改模组代码；需先安装对应模组，启用本包后将游戏语言切换为简体中文。",
+    icon: "https://raw.githubusercontent.com/EndlessPixel/xaero-lang/main/resourcepack/pack.png",
+    unoptimizedIcon: true,
+    file: "https://github.com/EndlessPixel/xaero-lang/releases/download/1.0.0/xaero-lang-1.0.0.zip",
+    source: "https://github.com/EndlessPixel/xaero-lang",
+    external: true,
+    size: "约 138 KB",
+    format: "15-104",
     serverProvided: false,
   },
   {
@@ -66,7 +82,7 @@ export const RESOURCE_PACKS: ResourcePack[] = [
     icon: "/resource-packs/vane-item-textures.png",
     file: "/resource-packs/VaneResourcePack-for-EndlessPixel-1.0.zip",
     size: "约 75 KB",
-    format: "69–97",
+    format: "69-97",
     serverProvided: false,
   },
   {
@@ -80,7 +96,7 @@ export const RESOURCE_PACKS: ResourcePack[] = [
     file: "https://cdn.modrinth.com/data/v7n1ZsFg/versions/uKd900hN/ViaBackwards-Plus-v2-7.1.zip?mr_download_reason=standalone",
     external: true,
     size: "约 1.1 MB",
-    format: "43–999（当前 98）",
+    format: "43-999（当前 98）",
     serverProvided: false,
   },
 ];
