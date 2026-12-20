@@ -47,7 +47,7 @@ export const RESOURCE_PACKS: ResourcePack[] = [
     role: "BetterBlockEntities 非官方多语言翻译",
     description:
       "我们自己做的 BBE 翻译资源包：为 Minecraft Java 版模组 BetterBlockEntities 提供 36 种语言的非官方翻译，只包含语言文件，不含模组代码，也不会改动原版文本。需先安装 BBE 模组，再在资源包列表启用本包。",
-    icon: "https://raw.githubusercontent.com/EndlessPixel/BBE-translations/main/pack.png",
+    icon: "https://raw.githubusercontent.com/EndlessPixel/BBE-translations/main/resourcepack/pack.png",
     unoptimizedIcon: true,
     file: "https://github.com/EndlessPixel/BBE-translations/releases/download/1.0.0/BBE-translations-1.0.0.zip",
     source: "https://github.com/EndlessPixel/BBE-translations",
