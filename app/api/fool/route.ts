@@ -373,6 +373,17 @@ const repoList: Repo[] = [
     ],
   },
   {
+    name: "linux-app-store",
+    url: `${GITHUB_REPO_PREFIX}linux-app-store`,
+    prank_tags: [
+      "April Fools: linux-app-store runs on tea power 🫖",
+      "Secret feature: automatically brews coffee ☕️",
+      "Teapot rating: 418/418 🫖",
+      "Warning: may prank you back 😜",
+      "Hidden mode: April Fools-only repository 🎭",
+    ],
+  },
+  {
     name: "MC-AIChat",
     url: `${GITHUB_REPO_PREFIX}MC-AIChat`,
     prank_tags: [
