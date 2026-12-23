@@ -51,7 +51,7 @@
     "@lobehub/icons-static-svg": "^1.107.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.35",
