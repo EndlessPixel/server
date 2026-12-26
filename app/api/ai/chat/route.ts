@@ -408,8 +408,21 @@ export async function POST(req: NextRequest) {
       const reason = err instanceof Error ? err.message : "未知错误";
       return sseError(buildError("config", `模型列表加载失败：${reason}`));
     }
+    let apiBaseUrl: string;
+    let apiKey: string;
+    let upstreamModel: string;
+    try {
+      ({
+        baseUrl: apiBaseUrl,
+        apiKey,
+        model: upstreamModel,
+      } = await upstreamForModel(selectedModel));
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "服务配置错误";
+      return sseError(buildError("config", reason));
+    }
     const openaiBody = {
-      model: selectedModel,
+      model: upstreamModel,
       messages: fullMessages,
       stream: true,
       temperature,
@@ -417,14 +430,6 @@ export async function POST(req: NextRequest) {
       presence_penalty: presencePenalty,
       frequency_penalty: frequencyPenalty,
     };
-    let apiBaseUrl: string;
-    let apiKey: string;
-    try {
-      ({ baseUrl: apiBaseUrl, apiKey } = upstreamForModel(selectedModel));
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : "服务配置错误";
-      return sseError(buildError("config", reason));
-    }
     // 主代理与原付费平台的 baseUrl 不含 /v1；OpenRouter 的 baseUrl 已含 /v1。
     const upstreamUrl = apiBaseUrl.endsWith("/v1")
       ? `${apiBaseUrl}/chat/completions`

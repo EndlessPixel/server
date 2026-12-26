@@ -1,12 +1,12 @@
 /**
  * 本站可用的模型列表。
  *
- * 这里只维护人工指定的模型：不再拉取任何代理的 `/v1/models`，也不再做过滤。
- * `GET /api/ai/models` 与对话白名单都直接使用这份列表。
+ * 幻城 3 个模型人工指定；OpenRouter 动态从 `/v1/models` 拉取所有 `:free` 模型，
+ * 对外 ID 统一去掉 `:free` 后缀。`GET /api/ai/models` 与对话白名单都使用这份列表。
  */
 
-import { resolveModelChannel, type ModelChannelId } from "@/lib/model-channels";
-import { isPaidModel } from "@/lib/paid-upstream";
+import { HCNSEC_MODEL_IDS, isOpenRouterModel, loadOpenRouterFreeIds } from "@/lib/paid-upstream";
+import type { ModelChannelId } from "@/lib/model-channels";
 
 export type AvailableModel = {
   id: string;
@@ -18,47 +18,28 @@ export type AvailableModel = {
   paid: boolean;
 };
 
-const SPECIFIED_MODELS: Omit<AvailableModel, "channel" | "paid">[] = [
+const HCNSEC_MODELS: AvailableModel[] = [
   { id: "Qwen3.8-Flash-Next", object: "model", created: 0, owned_by: "qwen" },
   { id: "step-5", object: "model", created: 0, owned_by: "stepfun" },
   { id: "MiniMax-M3.1-Flash", object: "model", created: 0, owned_by: "minimax" },
-  { id: "recursive/flint-v1.1:free", object: "model", created: 0, owned_by: "recursive" },
-  {
-    id: "baidu/ernie-5.5-flash-preview",
-    object: "model",
-    created: 0,
-    owned_by: "baidu",
-  },
-  { id: "particle-ai/particle-1:free", object: "model", created: 0, owned_by: "particle-ai" },
-  {
-    id: "nvidia/nemotron-3.5-lightning:free",
-    object: "model",
-    created: 0,
-    owned_by: "nvidia",
-  },
-  {
-    id: "nvidia/nemotron-3-ultra-550b-a55b:free",
-    object: "model",
-    created: 0,
-    owned_by: "nvidia",
-  },
-];
-
-export const AVAILABLE_MODELS: AvailableModel[] = SPECIFIED_MODELS.map((model) => ({
-  ...model,
-  paid: isPaidModel(model.id),
-  channel: resolveModelChannel(model.id) as ModelChannelId,
-}));
-
-export const AVAILABLE_MODEL_IDS = new Set(AVAILABLE_MODELS.map((model) => model.id));
+].map((model) => ({ ...model, channel: "huancheng", paid: true }));
 
 export const DEFAULT_MODEL_ID = "Qwen3.8-Flash-Next";
 
 export async function fetchAvailableModels(): Promise<AvailableModel[]> {
-  return AVAILABLE_MODELS;
+  const freeIds = await loadOpenRouterFreeIds();
+  const openrouterModels: AvailableModel[] = freeIds.map((id) => ({
+    id,
+    object: "model",
+    created: 0,
+    owned_by: id.split("/")[0] || id,
+    channel: "openrouter",
+    paid: true,
+  }));
+  return [...HCNSEC_MODELS, ...openrouterModels];
 }
 
-/** 只接受人工指定的模型 ID，杜绝手填 ID 打到其它上游。 */
+/** 只接受白名单内的模型 ID，杜绝手填 ID 打到其它上游。 */
 export async function isModelAllowed(modelId: string): Promise<boolean> {
-  return AVAILABLE_MODEL_IDS.has(modelId);
+  return HCNSEC_MODEL_IDS.has(modelId) || (await isOpenRouterModel(modelId));
 }

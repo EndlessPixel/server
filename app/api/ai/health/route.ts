@@ -25,7 +25,7 @@ export async function GET(request: Request) {
   let upstreamOk = false;
 
   try {
-    const { baseUrl, apiKey } = upstreamForModel(model);
+    const { baseUrl, apiKey } = await upstreamForModel(model);
     const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
     const res = await fetch(modelsUrl, {
       cache: "no-store",

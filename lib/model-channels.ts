@@ -1,4 +1,4 @@
-import { HCNSEC_MODEL_IDS, OPENROUTER_MODEL_IDS } from "@/lib/paid-upstream";
+import { HCNSEC_MODEL_IDS, isOpenRouterModel } from "@/lib/paid-upstream";
 
 export type ModelChannelId = "huancheng" | "openrouter";
 
@@ -23,8 +23,8 @@ export const MODEL_CHANNELS: Record<
 };
 
 /** 按模型 ID 判断实际调用的上游渠道；未归类的模型不显示渠道标签。 */
-export function resolveModelChannel(modelId: string): ModelChannelId | null {
-  if (OPENROUTER_MODEL_IDS.has(modelId)) return "openrouter";
+export async function resolveModelChannel(modelId: string): Promise<ModelChannelId | null> {
   if (HCNSEC_MODEL_IDS.has(modelId)) return "huancheng";
+  if (await isOpenRouterModel(modelId)) return "openrouter";
   return null;
 }

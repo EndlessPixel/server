@@ -9,8 +9,6 @@
  * 也不会把上游地址暴露给浏览器。
  */
 
-import { upstreamForModel } from "@/lib/paid-upstream";
-
 export type ServiceState = "ok" | "degraded" | "down";
 
 export type ServiceProbe = {
@@ -94,7 +92,11 @@ async function probeMinecraft(): Promise<{ state: ServiceState; detail: string }
 /** AI 对话（OpenRouter）：探测 /models，只读、不消耗模型配额 */
 async function probeOpenRouterAi(): Promise<{ state: ServiceState; detail: string }> {
   try {
-    const { baseUrl, apiKey } = upstreamForModel("recursive/flint-v1.1:free");
+    const baseUrl =
+      process.env.OPENROUTER_API_BASE_URL?.trim().replace(/\/+$/, "") ||
+      "https://openrouter.ai/api/v1";
+    const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+    if (!apiKey) throw new Error("OpenRouter 未配置（OPENROUTER_API_KEY）");
     const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
     const res = await probeFetch(modelsUrl, {
       headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },

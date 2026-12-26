@@ -1,41 +1,91 @@
 /**
  * 付费模型的上游路由。
  *
- * 现有模型继续走 `PAID_API_BASE_URL` / `PAID_API_KEY`（原 hcnsec 平台）；
- * OpenRouter 新增模型走独立的 `OPENROUTER_API_KEY`，避免把老模型一起迁走后失效。
+ * 幻城模型继续走 `PAID_API_BASE_URL` / `PAID_API_KEY`（原 hcnsec 平台）；
+ * OpenRouter 只取 `/v1/models` 中带 `:free` 后缀的模型，动态获取并缓存。
+ * 对外（前端列表与本站 /api/ai/chat 的 model 参数）统一去掉 `:free`，
+ * 真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
  */
 
 /** 原付费平台专属模型 ID，大小写需与上游 /v1/models 一致 */
 export const HCNSEC_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "step-5", "MiniMax-M3.1-Flash"]);
 
-/** OpenRouter 上确认可用、且适合客服对话的模型 */
-export const OPENROUTER_MODEL_IDS = new Set([
-  "recursive/flint-v1.1:free",
-  "baidu/ernie-5.5-flash-preview",
-  "particle-ai/particle-1:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-]);
+const OPENROUTER_MODELS_TTL = 5 * 60_000;
+let openrouterFreeIds: string[] = [];
+let openrouterLoadedAt = 0;
+let openrouterLoading: Promise<string[]> | null = null;
 
-export const PAID_MODEL_IDS = new Set([...HCNSEC_MODEL_IDS, ...OPENROUTER_MODEL_IDS]);
-
-export function isPaidModel(modelId: string): boolean {
-  return PAID_MODEL_IDS.has(modelId);
+export function stripFreeSuffix(id: string): string {
+  return id.endsWith(":free") ? id.slice(0, -5) : id;
 }
 
-export type UpstreamCredentials = { baseUrl: string; apiKey: string };
+function openrouterCredentials(): { baseUrl: string; apiKey: string } {
+  const baseUrl =
+    process.env.OPENROUTER_API_BASE_URL?.trim().replace(/\/+$/, "") ||
+    "https://openrouter.ai/api/v1";
+  const apiKey = process.env.OPENROUTER_API_KEY?.trim() || "";
+  return { baseUrl, apiKey };
+}
+
+/** 从 OpenRouter 动态拉取所有 :free 模型，对外 ID 去掉后缀；失败时保留上次缓存 */
+export async function loadOpenRouterFreeIds(): Promise<string[]> {
+  const now = Date.now();
+  if (openrouterLoadedAt && now - openrouterLoadedAt < OPENROUTER_MODELS_TTL) {
+    return openrouterFreeIds;
+  }
+  if (openrouterLoading) return openrouterLoading;
+
+  openrouterLoading = (async () => {
+    const { baseUrl, apiKey } = openrouterCredentials();
+    if (!apiKey) {
+      openrouterLoadedAt = now;
+      return openrouterFreeIds;
+    }
+    try {
+      const res = await fetch(`${baseUrl}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`OpenRouter /models 返回 ${res.status}`);
+      const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
+      const list = Array.isArray(json?.data) ? json.data : [];
+      openrouterFreeIds = list
+        .map((m) => m?.id)
+        .filter((id): id is string => typeof id === "string" && id.endsWith(":free"))
+        .map(stripFreeSuffix);
+      openrouterLoadedAt = Date.now();
+    } catch (err) {
+      // 已有缓存时继续服务，避免上游抖动导致模型列表突然清空
+      if (openrouterFreeIds.length === 0) throw err;
+      openrouterLoadedAt = now;
+    }
+    return openrouterFreeIds;
+  })().finally(() => {
+    openrouterLoading = null;
+  });
+
+  return openrouterLoading;
+}
+
+export async function isOpenRouterModel(modelId: string): Promise<boolean> {
+  const ids = await loadOpenRouterFreeIds();
+  return ids.includes(stripFreeSuffix(modelId));
+}
+
+export async function isPaidModel(modelId: string): Promise<boolean> {
+  return HCNSEC_MODEL_IDS.has(modelId) || (await isOpenRouterModel(modelId));
+}
+
+export type UpstreamCredentials = { baseUrl: string; apiKey: string; model: string };
 
 /** 根据模型选择上游；配置缺失时抛错，由调用方转成 SSE 错误。 */
-export function upstreamForModel(modelId: string): UpstreamCredentials {
-  if (OPENROUTER_MODEL_IDS.has(modelId)) {
-    const baseUrl =
-      process.env.OPENROUTER_API_BASE_URL?.trim().replace(/\/+$/, "") ||
-      "https://openrouter.ai/api/v1";
-    const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+export async function upstreamForModel(modelId: string): Promise<UpstreamCredentials> {
+  if (await isOpenRouterModel(modelId)) {
+    const { baseUrl, apiKey } = openrouterCredentials();
     if (!apiKey) {
       throw new Error("OpenRouter 未配置（OPENROUTER_API_KEY）");
     }
-    return { baseUrl, apiKey };
+    return { baseUrl, apiKey, model: `${stripFreeSuffix(modelId)}:free` };
   }
 
   if (HCNSEC_MODEL_IDS.has(modelId)) {
@@ -44,7 +94,7 @@ export function upstreamForModel(modelId: string): UpstreamCredentials {
     if (!baseUrl || !apiKey) {
       throw new Error("付费平台未配置（PAID_API_BASE_URL / PAID_API_KEY）");
     }
-    return { baseUrl, apiKey };
+    return { baseUrl, apiKey, model: modelId };
   }
 
   throw new Error(`模型 ${modelId} 不在指定上游列表中`);
