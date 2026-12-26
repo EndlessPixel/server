@@ -484,11 +484,34 @@ html {
     border-color: oklch(1 0 0 / 0.15);
   }
   .prose th {
-    font-weight: 600;
-    background: oklch(0 0 0 / 0.04);
+    font-weight: 700;
+    font-size: 0.85em;
+    letter-spacing: 0.03em;
+    background: oklch(0 0 0 / 0.07);
+    color: var(--foreground);
   }
   .dark .prose th {
-    background: oklch(1 0 0 / 0.06);
+    background: oklch(1 0 0 / 0.1);
+  }
+  .prose tbody tr:nth-child(even) {
+    background: oklch(0 0 0 / 0.025);
+  }
+  .dark .prose tbody tr:nth-child(even) {
+    background: oklch(1 0 0 / 0.035);
+  }
+  .prose tbody tr:hover {
+    background: oklch(0 0 0 / 0.06);
+  }
+  .dark .prose tbody tr:hover {
+    background: oklch(1 0 0 / 0.08);
+  }
+  .prose th:last-child,
+  .prose td:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose td:last-child {
+    font-weight: 600;
   }
   .prose hr {
     margin-top: 1em;

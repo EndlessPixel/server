@@ -13,7 +13,6 @@ import {
   Edit2,
   Check,
   X as XIcon,
-  Settings,
   Search,
   AlertCircle,
   ChevronLeft,
@@ -165,6 +164,15 @@ const formatTime = (timestamp: number) => {
   });
 };
 
+const formatSessionTime = (timestamp: number): string => {
+  const d = new Date(timestamp);
+  const now = new Date();
+  const hhmm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return d.toDateString() === now.toDateString()
+    ? hhmm
+    : `${d.getMonth() + 1}/${d.getDate()} ${hhmm}`;
+};
+
 export interface EPBotChatProps {
   isOpen: boolean;
   onClose?: () => void;
@@ -216,11 +224,8 @@ function ChannelBadge({ channel }: { channel?: ModelChannelId | null }) {
   const info = MODEL_CHANNELS[channel];
   return (
     <span
-      title={info.description}
-      className={cn(
-        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs",
-        info.badgeClass,
-      )}
+      title={`供应商：${info.label} · ${info.description}`}
+      className="inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-secondary px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground"
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", info.dotClass)} />
       {info.short}
@@ -668,6 +673,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const [loadingModels, setLoadingModels] = useState(false);
   const [showModelPanel, setShowModelPanel] = useState(false);
   const [modelSearchQuery, setModelSearchQuery] = useState("");
+  const [sessionSearchQuery, setSessionSearchQuery] = useState("");
   const [modelSortBy, setModelSortBy] = useState<"recommended" | "name" | "size">("recommended");
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -676,7 +682,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const loadingRef = useRef(loading);
   const messagesRef = useRef(messages);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const modelPanelRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const mountedRef = useRef(true);
   const sendingRef = useRef(false);
@@ -1424,23 +1429,16 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   }, [input]);
 
   useEffect(() => {
-    if (showModelPanel && searchInputRef.current) {
-      setTimeout(() => searchInputRef.current?.focus(), 100);
-    }
-  }, [showModelPanel]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        showModelPanel &&
-        modelPanelRef.current &&
-        !modelPanelRef.current.contains(event.target as Node)
-      ) {
-        setShowModelPanel(false);
-      }
+    if (!showModelPanel) return;
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 50);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowModelPanel(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [showModelPanel]);
 
   const currentSession = sessions.find((s) => s.id === currentSessionId);
@@ -1499,7 +1497,136 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
         </div>
       )}
 
-      <div className="relative flex h-full w-full overflow-hidden border border-foreground/10 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
+      {showModelPanel && (
+        <div
+          className="fixed inset-0 z-70 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => setShowModelPanel(false)}
+        >
+          <div
+            className="flex max-h-[76vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-foreground/15 bg-popover shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-foreground/10 px-4 py-3">
+              <h4 className="text-sm font-semibold text-foreground">选择模型</h4>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span>共 {filteredModels.length} 个</span>
+                <button
+                  onClick={() => setShowModelPanel(false)}
+                  className="rounded-lg p-1 transition-colors hover:bg-secondary"
+                  title="关闭模型选择"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2 border-b border-foreground/10 px-4 py-3 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="搜索模型名称、ID 或提供商..."
+                  value={modelSearchQuery}
+                  onChange={(e) => setModelSearchQuery(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-foreground/10 bg-card pr-3 pl-9 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
+                />
+              </div>
+              <select
+                value={modelSortBy}
+                onChange={(e) => setModelSortBy(e.target.value as "recommended" | "name" | "size")}
+                className="h-9 rounded-lg border border-foreground/10 bg-card px-2 text-xs text-muted-foreground focus:outline-none"
+              >
+                <option value="recommended">推荐优先</option>
+                <option value="name">按名称</option>
+                <option value="size">按参数量</option>
+              </select>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-2">
+              {loadingModels ? (
+                <div className="py-8 text-center text-xs text-muted-foreground">加载模型中...</div>
+              ) : filteredModels.length === 0 ? (
+                <div className="py-8 text-center">
+                  <p className="text-sm text-muted-foreground">未找到匹配的模型</p>
+                  {modelSearchQuery && (
+                    <button
+                      onClick={() => setModelSearchQuery("")}
+                      className="mt-2 px-3 py-1 text-xs text-foreground/70 hover:text-foreground"
+                    >
+                      清除搜索
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {(["huancheng", "siliconflow", "kmsz", "openrouter"] as ModelChannelId[]).map(
+                    (channel, index) => {
+                      const list = filteredModels.filter((m) => m.channel === channel);
+                      if (list.length === 0) return null;
+                      return (
+                        <section key={channel}>
+                          <div className="flex items-baseline gap-2 px-2 py-1.5">
+                            <span className="font-mono text-[11px] text-primary">0{index + 1}</span>
+                            <h5 className="text-xs font-semibold text-foreground">
+                              {MODEL_CHANNELS[channel].label}
+                            </h5>
+                            <span className="text-[11px] text-muted-foreground">{list.length}</span>
+                          </div>
+                          <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
+                            {list.map((model) => (
+                              <li key={model.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleModelChange(model.id);
+                                    setShowModelPanel(false);
+                                  }}
+                                  className={cn(
+                                    "flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors",
+                                    selectedModel === model.id
+                                      ? "bg-secondary"
+                                      : "hover:bg-secondary/60",
+                                  )}
+                                >
+                                  <ModelIcon modelId={model.id} size={16} />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="truncate text-sm font-medium text-foreground">
+                                        {model.name}
+                                      </span>
+                                      {model.recommended && (
+                                        <span className="text-[10px] text-primary">推荐</span>
+                                      )}
+                                      {model.quotaNote && (
+                                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
+                                          ￥1000 共享额度
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="truncate font-mono text-[11px] text-muted-foreground">
+                                      {model.id}
+                                    </div>
+                                  </div>
+                                  {selectedModel === model.id && (
+                                    <Check className="h-4 w-4 shrink-0 text-foreground" />
+                                  )}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      );
+                    },
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="relative flex h-full w-full overflow-hidden border border-foreground/15 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
         {/* 移动端侧边栏遮罩 */}
         {mobileNavOpen && (
           <div
@@ -1513,7 +1640,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             "flex h-full shrink-0 flex-col bg-card",
             "absolute inset-y-0 left-0 z-40 max-w-[80vw] transition-transform duration-300 md:static md:z-auto md:max-w-none md:translate-x-0 md:transition-none",
             mobileNavOpen ? "translate-x-0" : "-translate-x-full",
-            sidebarCollapsed ? "md:w-12" : "w-72 md:w-72",
+            sidebarCollapsed ? "md:w-12" : "w-52 md:w-52",
           )}
         >
           <div
@@ -1575,11 +1702,32 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             </div>
           )}
 
+          {!sidebarCollapsed && (
+            <div className="shrink-0 px-3 pb-2">
+              <div className="relative">
+                <Search className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={sessionSearchQuery}
+                  onChange={(e) => setSessionSearchQuery(e.target.value)}
+                  placeholder="搜索对话..."
+                  className="h-8 w-full rounded-lg border border-foreground/10 bg-background pr-2 pl-8 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="flex-1 space-y-1 overflow-y-auto p-2">
-            {groupSessions(sessions).map((group) => (
+            {groupSessions(
+              sessionSearchQuery.trim()
+                ? sessions.filter((s) =>
+                    s.title.toLowerCase().includes(sessionSearchQuery.trim().toLowerCase()),
+                  )
+                : sessions,
+            ).map((group) => (
               <div key={group.label} className="space-y-1">
                 {!sidebarCollapsed && (
-                  <div className="px-3 pt-2 pb-1 text-[11px] font-medium text-muted-foreground/70">
+                  <div className="px-2 pt-2 pb-1 text-[11px] font-semibold text-muted-foreground">
                     {group.label}
                   </div>
                 )}
@@ -1587,7 +1735,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   <div
                     key={session.id}
                     className={cn(
-                      "group flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors duration-200",
+                      "group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 transition-colors duration-200",
                       session.id === currentSessionId
                         ? "bg-secondary font-medium"
                         : "hover:bg-secondary/60",
@@ -1602,8 +1750,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       </div>
                     ) : (
                       <>
-                        <div className="flex-1 truncate text-sm text-foreground">
-                          {session.title}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs text-foreground">{session.title}</div>
+                          <div className="mt-0.5 text-[10px] text-muted-foreground">
+                            {formatSessionTime(session.createdAt)}
+                          </div>
                         </div>
                         <button
                           onClick={(e) => {
@@ -1670,7 +1821,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   className={cn(
                     "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-200",
                     aiConsent
-                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25 dark:text-emerald-400"
                       : "text-muted-foreground hover:bg-secondary",
                   )}
                 >
@@ -1683,179 +1834,21 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                         : "授权玩家数据"}
                   </span>
                 </button>
-                <div>
-                  <button
-                    className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors duration-200 hover:bg-secondary"
-                    onClick={() => {
-                      if (!modelsLoaded) loadModels();
-                      setShowModelPanel(!showModelPanel);
-                    }}
-                  >
-                    {selectedModel && <ModelIcon modelId={selectedModel} size={16} />}
-                    <span className="hidden max-w-60 truncate sm:inline">
-                      {currentModel?.name || selectedModel || "选择模型"}
-                    </span>
-                    <ChannelBadge channel={currentModel?.channel} />
-                    <Settings className="h-4 w-4" />
-                  </button>
-
-                  {showModelPanel && (
-                    <div
-                      ref={modelPanelRef}
-                      className="absolute top-full right-0 z-20 mt-2 w-full overflow-hidden rounded-xl border border-foreground/10 bg-popover shadow-lg md:w-140"
-                    >
-                      <div className="flex items-center justify-between border-b border-foreground/10 px-4 py-3">
-                        <h4 className="text-sm font-semibold text-foreground">选择模型</h4>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          <span>共 {filteredModels.length} 个</span>
-                          <button
-                            onClick={() => setShowModelPanel(false)}
-                            className="rounded-lg p-1 transition-colors hover:bg-secondary"
-                            title="关闭模型选择"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-3 border-b border-foreground/10 px-4 py-3">
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                          <div className="relative flex-1">
-                            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <input
-                              ref={searchInputRef}
-                              type="text"
-                              placeholder="搜索模型名称、ID 或提供商..."
-                              value={modelSearchQuery}
-                              onChange={(e) => setModelSearchQuery(e.target.value)}
-                              className="h-9 w-full rounded-lg border border-foreground/10 bg-card pr-3 pl-9 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
-                            />
-                          </div>
-                          <select
-                            value={modelSortBy}
-                            onChange={(e) =>
-                              setModelSortBy(e.target.value as "recommended" | "name" | "size")
-                            }
-                            className="h-9 rounded-lg border border-foreground/10 bg-card px-2 text-xs text-muted-foreground focus:outline-none"
-                          >
-                            <option value="recommended">推荐优先</option>
-                            <option value="name">按名称</option>
-                            <option value="size">按参数量</option>
-                          </select>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-                          <label className="inline-flex cursor-pointer items-center gap-1.5">
-                            <input
-                              type="checkbox"
-                              checked={deepThinking}
-                              onChange={(e) => {
-                                setDeepThinking(e.target.checked);
-                                localStorage.setItem(DEEP_THINKING_KEY, String(e.target.checked));
-                              }}
-                              className="rounded"
-                            />
-                            深度思考
-                          </label>
-                        </div>
-                      </div>
-
-                      <p className="border-b border-foreground/10 bg-secondary/30 px-4 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                        所有模型均消耗付费额度，请节省使用；标「￥1000
-                        共享额度」的模型全站共享、限流更严格。
-                      </p>
-
-                      <div className="max-h-100 overflow-y-auto p-2">
-                        {loadingModels ? (
-                          <div className="py-8 text-center text-xs text-muted-foreground">
-                            加载模型中...
-                          </div>
-                        ) : filteredModels.length === 0 ? (
-                          <div className="py-8 text-center">
-                            <p className="text-sm text-muted-foreground">未找到匹配的模型</p>
-                            {modelSearchQuery && (
-                              <button
-                                onClick={() => setModelSearchQuery("")}
-                                className="mt-2 px-3 py-1 text-xs text-foreground/70 hover:text-foreground"
-                              >
-                                清除搜索
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="space-y-3">
-                            {(
-                              ["huancheng", "siliconflow", "kmsz", "openrouter"] as ModelChannelId[]
-                            ).map((channel, index) => {
-                              const list = filteredModels.filter((m) => m.channel === channel);
-                              if (list.length === 0) return null;
-                              return (
-                                <section key={channel}>
-                                  <div className="flex items-baseline gap-2 px-2 py-1.5">
-                                    <span className="font-mono text-[11px] text-primary">
-                                      0{index + 1}
-                                    </span>
-                                    <h5 className="text-xs font-semibold text-foreground">
-                                      {MODEL_CHANNELS[channel].label}
-                                    </h5>
-                                    <span className="text-[11px] text-muted-foreground">
-                                      {list.length}
-                                    </span>
-                                  </div>
-                                  <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
-                                    {list.map((model) => (
-                                      <li key={model.id}>
-                                        <button
-                                          type="button"
-                                          onClick={() => handleModelChange(model.id)}
-                                          className={cn(
-                                            "flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors",
-                                            selectedModel === model.id
-                                              ? "bg-secondary"
-                                              : "hover:bg-secondary/60",
-                                          )}
-                                        >
-                                          <ModelIcon modelId={model.id} size={16} />
-                                          <div className="min-w-0 flex-1">
-                                            <div className="flex flex-wrap items-center gap-1.5">
-                                              <span className="truncate text-sm font-medium text-foreground">
-                                                {model.name}
-                                              </span>
-                                              {model.recommended && (
-                                                <span className="text-[10px] text-primary">
-                                                  推荐
-                                                </span>
-                                              )}
-                                              {model.paid && (
-                                                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
-                                                  付费
-                                                </span>
-                                              )}
-                                              {model.quotaNote && (
-                                                <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] text-destructive">
-                                                  ￥1000 共享额度
-                                                </span>
-                                              )}
-                                            </div>
-                                            <div className="truncate font-mono text-[11px] text-muted-foreground">
-                                              {model.id}
-                                            </div>
-                                          </div>
-                                          {selectedModel === model.id && (
-                                            <Check className="h-4 w-4 shrink-0 text-foreground" />
-                                          )}
-                                        </button>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </section>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <button
+                  className="flex shrink-0 items-center gap-1.5 rounded-lg border border-foreground/10 bg-secondary/60 px-2.5 py-1.5 text-sm transition-colors duration-200 hover:bg-secondary"
+                  title="切换模型"
+                  onClick={() => {
+                    if (!modelsLoaded) loadModels();
+                    setShowModelPanel(!showModelPanel);
+                  }}
+                >
+                  {selectedModel && <ModelIcon modelId={selectedModel} size={16} />}
+                  <span className="hidden max-w-48 truncate sm:inline">
+                    {currentModel?.name || selectedModel || "选择模型"}
+                  </span>
+                  <ChannelBadge channel={currentModel?.channel} />
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
                 <button
                   onClick={onClose}
                   className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
@@ -1954,15 +1947,15 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   <div key={i} className="flex flex-col items-start gap-1">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{m.senderName}</span>
-                      <span>{formatTime(m.timestamp)}</span>
-                      {typeof m.waitMs === "number" && (
-                        <span
-                          className="text-muted-foreground/80"
-                          title="从发送消息到 AI 开始回复的等待时长"
-                        >
-                          等待 {(m.waitMs / 1000).toFixed(1)} 秒
-                        </span>
-                      )}
+                      <span
+                        title={
+                          typeof m.waitMs === "number"
+                            ? `首字等待 ${(m.waitMs / 1000).toFixed(1)} 秒（${m.waitMs} ms）`
+                            : undefined
+                        }
+                      >
+                        {formatTime(m.timestamp)}
+                      </span>
                       {m.failed && i === messages.length - 1 && (
                         <button
                           onClick={retryLast}
@@ -2113,7 +2106,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 onCompositionEnd={() => {
                   composingRef.current = false;
                 }}
-                placeholder="发消息或输入问题...（Shift+Enter 换行）"
+                placeholder="问我背包里有什么、有哪些成就、整合包怎么选…（Shift+Enter 换行）"
                 disabled={loading}
                 rows={1}
               />
@@ -2151,10 +2144,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </button>
               </div>
             </div>
-          </div>
-
-          <div className="flex shrink-0 justify-end bg-background px-4 py-1.5 text-[11px] text-muted-foreground">
-            {currentModel && <span className="max-w-72 truncate">{currentModel.name}</span>}
           </div>
         </div>
       </div>
