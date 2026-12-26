@@ -27,6 +27,7 @@ import {
   Square,
   Download,
   Upload,
+  ShieldCheck,
 } from "lucide-react";
 import { ModelIcon } from "@/components/model-icon";
 import { MODEL_CHANNELS, type ModelChannelId } from "@/lib/model-channels";
@@ -559,6 +560,8 @@ const AiHealthBoard = ({ model }: { model?: string }) => {
 
 export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const [sessions, setSessions] = useState<Session[]>([]);
+  /** null = 未登录；true/false = 已登录且已/未授权 AI 读取玩家数据 */
+  const [aiConsent, setAiConsent] = useState<boolean | null>(null);
   const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -1248,7 +1251,29 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
     if (savedModel) setSelectedModel(savedModel);
     const savedDeepThinking = localStorage.getItem(DEEP_THINKING_KEY);
     if (savedDeepThinking !== null) setDeepThinking(savedDeepThinking === "true");
+
+    fetch("/api/ai/consent")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setAiConsent(typeof data?.granted === "boolean" ? data.granted : null))
+      .catch(() => setAiConsent(null));
   }, []);
+
+  const toggleAiConsent = async () => {
+    if (aiConsent === null) return;
+    const next = !aiConsent;
+    try {
+      const res = await fetch("/api/ai/consent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ granted: next }),
+      });
+      if (!res.ok) throw new Error();
+      setAiConsent(next);
+      showToast(next ? "✅ 已允许 AI 读取你的玩家数据" : "✅ 已关闭 AI 玩家数据授权");
+    } catch {
+      showToast("❌ 授权状态更新失败，请重试");
+    }
+  };
 
   // Cleanup on unmount: abort requests and clear timers
   useEffect(() => {
@@ -1477,6 +1502,27 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </h3>
               </div>
               <div className="flex items-center gap-2">
+                {aiConsent !== null && (
+                  <button
+                    onClick={toggleAiConsent}
+                    title={
+                      aiConsent
+                        ? "已允许 AI 读取你的玩家数据（背包/账号状态），点击关闭"
+                        : "允许 AI 读取你的玩家数据（背包/账号状态），点击开启"
+                    }
+                    className={cn(
+                      "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-200",
+                      aiConsent
+                        ? "bg-primary/15 text-primary hover:bg-primary/25"
+                        : "text-muted-foreground hover:bg-secondary",
+                    )}
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span className="hidden sm:inline">
+                      {aiConsent ? "玩家数据已授权" : "授权玩家数据"}
+                    </span>
+                  </button>
+                )}
                 <div>
                   <button
                     className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors duration-200 hover:bg-secondary"

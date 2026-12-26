@@ -158,6 +158,12 @@ function getClientIP(req: NextRequest): string | null {
 // （例如「你上次登录是…」「你的账号目前状态正常」）。
 // 任何异常都静默降级：拿不到资料就当作未登录，不影响正常对话。
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{1,32}$/;
+// 玩家资料接口返回完整 NBT（约 740 KB），实测 4.5～30s 才返回，
+// 原 2s 超时几乎必然失败；放宽到 20s 并按玩家名缓存 2 分钟，减少重复慢请求。
+const PLAYER_INFO_TIMEOUT_MS = 20_000;
+const PLAYER_CACHE_TTL_MS = 2 * 60_000;
+const playerCache = new Map<string, { data: Record<string, unknown>; until: number }>();
+
 async function getPlayerContextBlock(req: NextRequest): Promise<string> {
   try {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
@@ -177,22 +183,30 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
       return "";
     }
 
-    const upstream = await fetch(`${PLAYER_INFO_API_URL}?name=${encodeURIComponent(name)}`, {
-      cache: "no-store",
-      // 玩家资料只是增强上下文，拿不到就降级。超时压到 2s：
-      // 这个 await 在上游 AI 请求之前，慢一点会直接推迟首字节到达。
-      signal: AbortSignal.timeout(2000),
-    });
-    if (!upstream.ok) {
-      console.warn(`[ai/player] 注入玩家数据失败：玩家接口返回 ${upstream.status}`);
-      return "";
-    }
-    // 该接口返回的是**扁平**的玩家资料对象（name / uuid / ban / lastActive / nbt …），
-    // 不是 { success, data } 包裹体 —— 前端 /api/users/info 也是原样透传给 profile 页的。
-    const u = (await upstream.json()) as Record<string, unknown> | null;
-    if (!u || typeof u !== "object") {
-      console.warn("[ai/player] 注入玩家数据失败：玩家接口返回非对象");
-      return "";
+    const hit = playerCache.get(name);
+    let u: Record<string, unknown> | null = hit && hit.until > Date.now() ? hit.data : null;
+    if (!u) {
+      const upstream = await fetch(`${PLAYER_INFO_API_URL}?name=${encodeURIComponent(name)}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(PLAYER_INFO_TIMEOUT_MS),
+      });
+      if (!upstream.ok) {
+        console.warn(`[ai/player] 注入玩家数据失败：玩家接口返回 ${upstream.status}`);
+        return "";
+      }
+      // 该接口返回的是**扁平**的玩家资料对象（name / uuid / ban / lastActive / nbt …），
+      // 不是 { success, data } 包裹体 —— 前端 /api/users/info 也是原样透传给 profile 页的。
+      u = (await upstream.json()) as Record<string, unknown> | null;
+      if (!u || typeof u !== "object") {
+        console.warn("[ai/player] 注入玩家数据失败：玩家接口返回非对象");
+        return "";
+      }
+      playerCache.set(name, { data: u, until: Date.now() + PLAYER_CACHE_TTL_MS });
+      if (playerCache.size > 200) {
+        for (const [key, value] of playerCache.entries()) {
+          if (value.until <= Date.now()) playerCache.delete(key);
+        }
+      }
     }
 
     const banned = u.ban ? "已被封禁" : "正常";
@@ -262,7 +276,10 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
 
     lines.push("【结束玩家数据块】");
     return lines.join("\n");
-  } catch {
+  } catch (err) {
+    console.warn(
+      `[ai/player] 注入玩家数据异常：${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`,
+    );
     return "";
   }
 }
@@ -458,7 +475,7 @@ export async function POST(req: NextRequest) {
       systemParts.push(playerCtx);
     } else {
       systemParts.push(
-        "【玩家数据状态】本次未获取到玩家数据（未登录、未授权或数据服务暂不可用）。回答本人数据相关问题时如实说明，不要笼统说『没有权限』，也不要编造。",
+        "【玩家数据状态】本次未获取到玩家数据（未登录、未授权或数据服务暂不可用）。若玩家已登录，可提示其在 EPBot 顶部点击「授权玩家数据」开启；回答本人数据相关问题时如实说明，不要笼统说『没有权限』，也不要编造。",
       );
     }
     const systemContent = systemParts.join("\n\n");
