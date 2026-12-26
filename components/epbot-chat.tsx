@@ -1482,13 +1482,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
               {!sidebarCollapsed && (
                 <>
                   <button
-                    onClick={createNewSession}
-                    className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
-                    title="新建对话"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                  <button
                     onClick={handleExport}
                     className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
                     title="导出对话数据"
@@ -1528,6 +1521,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             <div className="shrink-0 px-3 pb-2">
               <button
                 onClick={createNewSession}
+                title="开启新对话"
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-foreground px-3 py-2 text-xs font-medium text-background transition-colors hover:bg-foreground/90"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -1594,17 +1588,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     {aiConsent === null ? "未登录" : "已登录 · EndlessPixel"}
                   </div>
                   <div className="truncate text-[11px] text-muted-foreground">
-                    {aiConsent ? "玩家数据已授权" : "点击顶部按钮授权"}
+                    {aiConsent ? "玩家数据已授权" : "点击顶部「登录并授权」"}
                   </div>
                 </div>
-                {aiConsent === null && (
-                  <a
-                    href="/login"
-                    className="shrink-0 rounded-md px-2 py-1 text-[11px] text-primary hover:bg-primary/10"
-                  >
-                    登录
-                  </a>
-                )}
               </div>
             </div>
           )}
@@ -1680,7 +1666,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                           <button
                             onClick={() => setShowModelPanel(false)}
                             className="rounded-lg p-1 transition-colors hover:bg-secondary"
-                            title="关闭"
+                            title="关闭模型选择"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -1837,7 +1823,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 <button
                   onClick={onClose}
                   className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
-                  title="关闭"
+                  title="关闭聊天"
                 >
                   <Minimize2 className="h-5 w-5" />
                 </button>
@@ -1875,27 +1861,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     </button>
                   ))}
                 </div>
-                <div className="mt-6 flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-xl border border-foreground/10 bg-secondary/30 px-4 py-2.5">
-                  <span className="text-[11px] text-muted-foreground">
-                    想让 AI 查你的背包、账号状态？先授权读取
-                  </span>
-                  <button
-                    onClick={handleConsentClick}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors",
-                      aiConsent
-                        ? "bg-primary/15 text-primary hover:bg-primary/25"
-                        : "bg-foreground text-background hover:bg-foreground/90",
-                    )}
-                  >
-                    <ShieldCheck className="h-3 w-3" />
-                    {aiConsent
-                      ? "已授权（点击关闭）"
-                      : aiConsent === null
-                        ? "登录并授权"
-                        : "允许 AI 读取玩家数据"}
-                  </button>
-                </div>
+                <p className="mt-6 text-[11px] text-muted-foreground/80">
+                  {aiConsent
+                    ? "已授权 AI 读取你的玩家数据（背包、账号状态）"
+                    : "想查个人背包 / 账号状态？点顶部「登录并授权」开启"}
+                </p>
               </div>
             ) : (
               messages.map((m, i) =>
