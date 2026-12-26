@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Server } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const SERVER_IPS = ["epmc.top", "mc.endlesspixel.cn", "epmc.qzz.io", "epmc.cc.cd"];
 const ROTATE_MS = 3000;
 
-export default function ServerIpBox() {
+export default function ServerIpBox({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -33,7 +34,7 @@ export default function ServerIpBox() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-2.5">
+    <div className={cn("flex flex-col items-center gap-2.5", className)}>
       <button
         type="button"
         onClick={copy}
