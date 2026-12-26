@@ -17,7 +17,9 @@ export default function TermsPage() {
         <section>
           <h2 className="mb-2 text-base font-semibold text-foreground">一、账号注册与管理</h2>
           <p className="mb-2">
-            本服务器暂不支持网页单独注册，您需先在游戏内加入服务器，使用指定注册指令创建账号。账号一经创建，即视为您同意本协议。
+            游戏账号需先在游戏内加入服务器，使用指定注册指令创建；网站支持使用已绑定的账号密码或
+            GitHub OAuth 登录，用于查看个人数据、参与社区功能与使用
+            EPBot。登录或创建账号即视为您同意本协议。
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
@@ -64,7 +66,16 @@ export default function TermsPage() {
               <strong>禁止滥用机制：</strong>
               利用游戏漏洞或设计缺陷获取利益，或使用大量实体造成服务器卡顿（恶意卡服）。
             </li>
+            <li>
+              <strong>禁止滥用 AI 助手：</strong>
+              不得通过脚本、批量请求等方式绕过 EPBot 的限流（普通 10 次/分钟且两次至少间隔 5
+              秒；共享额度模型 2 次/分钟且间隔 20 秒），不得利用对话接口探测或攻击第三方模型上游。
+            </li>
           </ul>
+          <p className="mt-2">
+            EPBot 的回复由第三方 AI
+            模型生成，仅供参考，不代表官方规则或公告；因上游服务波动导致的回复延迟、中断或内容偏差，以本站与游戏内正式公告为准。
+          </p>
           <p className="mt-2">
             运营团队有权根据实际情况制定补充细则，并在网站或游戏内公告，您有义务及时了解并遵守。
           </p>
@@ -96,8 +107,9 @@ export default function TermsPage() {
               服务器内的虚拟货币、道具、权限等均为游戏内虚拟财产，仅用于娱乐目的，不具备现实货币价值。运营团队不承认任何现实货币交易（RMT），若玩家私下交易产生纠纷，由玩家自行负责，运营团队概不介入。
             </li>
             <li>
-              <strong>捐赠与赞助：</strong>
-              本服务器为非营利爱好者项目，可能接受玩家自愿捐赠以维持运营成本。捐赠行为纯属自愿，一旦完成，除非因服务器永久关闭或法律要求，原则上不予退还。运营团队可能会向捐赠者提供游戏内非影响平衡的感谢性奖励（如称号、皮肤等），但奖励并非捐赠的对价商品。
+              <strong>免费与运营成本：</strong>
+              本服务器及网站均为免费的非营利爱好者项目，不设付费内容或捐赠入口。EPBot
+              所用模型上游可能产生共享额度消耗，因此设有必要的防刷限流；该限流不构成向玩家收费的服务对价。
             </li>
           </ul>
         </section>
@@ -164,7 +176,8 @@ export default function TermsPage() {
           <h2 className="mb-2 text-base font-semibold text-foreground">八、实名制与未成年人保护</h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              根据中国法律法规，您可能需要在游戏内实名登记（如绑定手机号）才能正常游戏，具体以届时政策为准。您应确保提供的信息真实有效。
+              本服为离线模式，不强制实名登记；如您使用网站登录或第三方 OAuth
+              功能，请确保提供的账号信息真实有效，并遵守相关法律法规。
             </li>
             <li>
               若您未满18周岁，请在监护人陪同和指导下使用本服务，并遵守国家关于未成年人游戏时长（如每日限制、宵禁）的规定。运营团队有权根据法律法规要求对未成年账号采取相应的防沉迷措施。
@@ -206,7 +219,7 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <p>本隐私政策最终解释权归 EndlessPixel Studio 所有。 最后更新：2026/08/29</p>
+        <p>本用户协议最终解释权归 EndlessPixel Studio 所有。 最后更新：2026/12/26</p>
       </div>
     </ContentContainer>
   );

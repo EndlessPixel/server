@@ -20,8 +20,9 @@ export default function PrivacyPage() {
           <p className="mb-2">我们仅在提供服务和保障安全所必需的范围内收集您的个人信息，包括：</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>登录凭证：</strong>您输入的用户名与密码。密码在传输前会使用约定的加密算法（如
-              bcrypt）进行哈希处理，服务器仅保存加密后的结果，我们无法获知您的明文密码。
+              <strong>登录凭证：</strong>您输入的用户名与密码，或通过 GitHub OAuth
+              授权获得的基本身份信息。密码经 HTTPS
+              传输至登录服务后以哈希方式保存，我们不以明文存储密码。
             </li>
             <li>
               <strong>游戏与账户数据：</strong>为提供联机功能，我们会记录您的游戏内 ID、登录 IP
@@ -34,6 +35,11 @@ export default function PrivacyPage() {
             <li>
               <strong>设备与日志信息：</strong>
               当您访问网站或连接服务器时，我们可能自动记录您的浏览器类型、操作系统版本、访问时间、请求来源以及操作日志，用于排查故障和防范恶意攻击。
+            </li>
+            <li>
+              <strong>浏览器本地对话数据：</strong>
+              EPBot
+              的会话记录仅保存在您浏览器的本地存储（localStorage）中，不会上传至本站服务器保存；您可通过界面导出、导入或清除浏览器数据自行管理。
             </li>
           </ul>
         </section>
@@ -69,6 +75,15 @@ export default function PrivacyPage() {
               <strong>经您明确同意：</strong>事先获得您的单独授权；
             </li>
             <li>
+              <strong>AI 模型上游：</strong>
+              当您使用 EPBot
+              时，您的对话内容会发送至所选的第三方模型服务（如幻城、硅基流动、OpenRouter、DemorApi
+              等）以生成回复；仅在您主动点击「登录并授权」后，才会将本人游戏
+              ID、账号状态、背包等玩家资料提供给 AI
+              上游用于回答本人相关问题。未授权时不会提供任何玩家数据，您可随时在 EPBot
+              顶部关闭授权。
+            </li>
+            <li>
               <strong>匿名化数据：</strong>
               经过匿名化处理且无法识别特定个人的统计数据，可用于公开报告或合作研究。
             </li>
@@ -79,13 +94,19 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-2 text-base font-semibold text-foreground">四、Cookie 与会话管理</h2>
           <p className="mb-2">
-            登录后我们会在您的浏览器写入一个会话 Cookie（HttpOnly
-            属性，无法被网页脚本读取），用于保持您的登录状态。该 Cookie
-            仅在会话期间有效，当您关闭浏览器或主动清除该 Cookie 时，即视为退出登录。
+            登录后我们会写入带服务端签名的会话 Cookie（<code>ep_session</code>，HttpOnly + Secure +
+            SameSite=Lax，有效期 7 天），用于保持登录状态；另有一个仅用于前端显示昵称的
+            <code> mc_user </code>Cookie。主动退出登录或清除 Cookie 即终止当前会话。
+          </p>
+          <p className="mb-2">
+            若您授权 AI 读取玩家数据，我们会写入签名授权 Cookie（<code>ep_ai_consent</code>，有效期
+            90 天，仅绑定当前账号）。您可以随时在 EPBot 顶部关闭授权，或使用浏览器设置清除
+            Cookie；禁用 Cookie 可能导致登录与授权功能无法使用。
           </p>
           <p>
-            我们不会使用 Cookie 追踪您在其他网站的浏览行为，也不会利用 Cookie
-            投放针对性广告。您可以通过浏览器设置禁用 Cookie，但可能导致部分功能无法正常使用。
+            站点可能使用 Vercel
+            提供的匿名访问统计以了解页面性能与流量来源，并保存主题等本地偏好设置。我们不会利用
+            Cookie 投放针对性广告或追踪您在其他网站的浏览行为。
           </p>
         </section>
 
@@ -116,7 +137,14 @@ export default function PrivacyPage() {
               账户信息（用户名、加密密码、游戏数据）在您主动注销账户后，我们将予以删除或匿名化，但法律法规另有要求的除外；
             </li>
             <li>操作日志和 IP 访问记录一般保留不超过 180 天，用于安全审计和故障排查；</li>
-            <li>Cookie 会话信息在您退出登录或会话超时后即失效。</li>
+            <li>
+              会话 Cookie 有效期 7 天，AI 玩家数据授权 Cookie 有效期 90
+              天，退出登录、关闭授权或超时后即失效；
+            </li>
+            <li>
+              EPBot
+              对话记录保存在您本地浏览器中，本站服务器不留存；删除浏览器数据或清除站点存储即可移除。
+            </li>
           </ul>
           <p className="mt-2">
             当您注销账户或提出删除请求后，我们会在合理期限内（通常为 30
@@ -155,7 +183,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-2 text-base font-semibold text-foreground">八、第三方服务与链接</h2>
           <p>
-            我们的网站或服务器可能包含指向第三方平台（如支付渠道、社交媒体、外部工具）的链接，这些平台拥有独立的隐私政策。我们对这些外部网站的信息处理行为不承担任何责任，请您在使用前仔细阅读其隐私声明。我们不会主动将您的个人信息提供给这些第三方，除非您自行操作或明确授权。
+            本站依赖或链接到若干第三方服务，包括部署与统计平台（Vercel）、安全与加速服务（Cloudflare）、代码托管
+            （GitHub）、社区平台（QQ、Discord）、登录与玩家数据服务，以及 EPBot
+            所选的模型上游（见第三节）。这些平台拥有各自的隐私政策，我们对其信息处理行为不承担任何责任，请您在使用前仔细阅读。除您主动使用相关功能或明确授权外，我们不会主动向第三方提供您的个人可识别信息；AI
+            回复中的站外链接会先经本站 <code>/ai_link</code> 安全中转页提示后再跳转。
           </p>
         </section>
 
@@ -170,7 +201,9 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-2 text-base font-semibold text-foreground">十、国际数据传输</h2>
           <p>
-            我们的服务器位于中国境内，所有收集的个人信息将存储于境内的服务器。若您从境外访问本服务，请注意您的数据可能会被传输至中国，而中国的数据保护法律可能与您所在地区不同。当您使用本服务，即表示您知晓并同意此类传输。我们承诺采取充分措施确保数据安全，并遵循适用的跨境数据流动法规。
+            本站部署于 Vercel 等云平台，游戏与登录数据由相应服务承载，EPBot 所调用的 AI
+            模型上游也可能位于境外。因此您在使用服务（尤其是发起 AI
+            对话）时，相关对话内容与经授权的玩家资料可能跨境传输至第三方服务，并适用其所在地区的法律与隐私政策。我们承诺仅在必要范围内提供数据，并采取合理措施保护您的信息安全。
           </p>
         </section>
 
@@ -188,7 +221,7 @@ export default function PrivacyPage() {
             Discord、QQ 群或邮件）与我们联系。我们的运营团队会在 15 个工作日内对您的请求做出响应。
           </p>
         </section>
-        <p>本隐私政策最终解释权归 EndlessPixel Studio 所有。 最后更新：2026/08/29</p>
+        <p>本隐私政策最终解释权归 EndlessPixel Studio 所有。 最后更新：2026/12/26</p>
       </div>
     </ContentContainer>
   );
