@@ -5,7 +5,12 @@
  * 对外 ID 统一去掉 `:free` 后缀。`GET /api/ai/models` 与对话白名单都使用这份列表。
  */
 
-import { HCNSEC_MODEL_IDS, isOpenRouterModel, loadOpenRouterFreeIds } from "@/lib/paid-upstream";
+import {
+  HCNSEC_MODEL_IDS,
+  HCNSEC_PAID_QUOTA_NOTE,
+  isOpenRouterModel,
+  loadOpenRouterFreeIds,
+} from "@/lib/paid-upstream";
 import type { ModelChannelId } from "@/lib/model-channels";
 
 export type AvailableModel = {
@@ -16,11 +21,34 @@ export type AvailableModel = {
   /** 实际调用的模型渠道 */
   channel: ModelChannelId;
   paid: boolean;
+  /** 付费共享额度提示（仅付费模型有） */
+  quotaNote?: string;
 };
 
 const HCNSEC_MODELS: AvailableModel[] = [
   { id: "Qwen3.8-Flash-Next", object: "model", created: 0, owned_by: "qwen" },
   { id: "MiniMax-M3.1-Flash", object: "model", created: 0, owned_by: "minimax" },
+  {
+    id: "DeepSeek-V4.1-Flash",
+    object: "model",
+    created: 0,
+    owned_by: "deepseek",
+    quotaNote: HCNSEC_PAID_QUOTA_NOTE,
+  },
+  {
+    id: "glm-5.3-flash",
+    object: "model",
+    created: 0,
+    owned_by: "zhipu",
+    quotaNote: HCNSEC_PAID_QUOTA_NOTE,
+  },
+  {
+    id: "step-5",
+    object: "model",
+    created: 0,
+    owned_by: "stepfun",
+    quotaNote: HCNSEC_PAID_QUOTA_NOTE,
+  },
 ].map((model) => ({ ...model, channel: "huancheng", paid: true }));
 
 export const DEFAULT_MODEL_ID = "Qwen3.8-Flash-Next";

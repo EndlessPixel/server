@@ -7,8 +7,19 @@
  * 真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
  */
 
-/** 原付费平台专属模型 ID，大小写需与上游 /v1/models 一致 */
-export const HCNSEC_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash"]);
+/** 幻城免费额度模型 ID，大小写需与上游 /v1/models 一致 */
+export const HCNSEC_FREE_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash"]);
+
+/** 幻城付费模型：仅 ￥1000 全站共享额度，需节省使用并走更严格限流 */
+export const HCNSEC_PAID_MODEL_IDS = new Set(["DeepSeek-V4.1-Flash", "glm-5.3-flash", "step-5"]);
+
+export const HCNSEC_PAID_QUOTA_NOTE = "仅￥1000全站共享额度，请节省使用";
+
+export const HCNSEC_MODEL_IDS = new Set([...HCNSEC_FREE_MODEL_IDS, ...HCNSEC_PAID_MODEL_IDS]);
+
+export function isHcnsecPaidModel(modelId: string): boolean {
+  return HCNSEC_PAID_MODEL_IDS.has(modelId);
+}
 
 const OPENROUTER_MODELS_TTL = 5 * 60_000;
 let openrouterFreeIds: string[] = [];

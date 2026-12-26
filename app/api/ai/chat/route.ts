@@ -5,7 +5,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { CONSENT_COOKIE, checkAiDataConsent } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
 import { DEFAULT_MODEL_ID, isModelAllowed } from "@/lib/available-models";
-import { upstreamForModel } from "@/lib/paid-upstream";
+import { isHcnsecPaidModel, upstreamForModel } from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,6 +42,32 @@ function isRateLimited(ip: string | null): boolean {
   }
   return false;
 }
+
+/** 付费模型仅 ￥1000 全站共享额度：每 IP 每分钟最多 2 次、两次至少间隔 20 秒 */
+const paidIpRequestMap = new Map<string, { times: number[]; last: number }>();
+const PAID_RATE_WINDOW_MS = 60 * 1000;
+const PAID_RATE_MAX_REQUESTS = 2;
+const PAID_RATE_MIN_INTERVAL_MS = 20 * 1000;
+
+function isPaidRateLimited(ip: string | null): boolean {
+  if (!ip) return false;
+  const now = Date.now();
+  const entry = paidIpRequestMap.get(ip);
+  const recent = (entry?.times ?? []).filter((t) => now - t < PAID_RATE_WINDOW_MS);
+  if (recent.length >= PAID_RATE_MAX_REQUESTS) return true;
+  if (entry && now - entry.last < PAID_RATE_MIN_INTERVAL_MS) return true;
+
+  paidIpRequestMap.set(ip, { times: [...recent, now], last: now });
+  if (paidIpRequestMap.size > 1000) {
+    for (const [key, value] of paidIpRequestMap.entries()) {
+      if (value.times.every((t) => now - t > PAID_RATE_WINDOW_MS)) {
+        paidIpRequestMap.delete(key);
+      }
+    }
+  }
+  return false;
+}
+
 let systemPromptCache: string | null = null;
 async function getSystemPrompt(): Promise<string> {
   if (systemPromptCache) return systemPromptCache;
@@ -409,6 +435,13 @@ export async function POST(req: NextRequest) {
     } catch (err) {
       const reason = err instanceof Error ? err.message : "未知错误";
       return sseError(buildError("config", `模型列表加载失败：${reason}`));
+    }
+    if (isHcnsecPaidModel(selectedModel) && isPaidRateLimited(ip)) {
+      return sseError(
+        buildError("rate_limited", "付费模型共享额度有限，请至少间隔 20 秒再试", {
+          serverSide: false,
+        }),
+      );
     }
     let apiBaseUrl: string;
     let apiKey: string;

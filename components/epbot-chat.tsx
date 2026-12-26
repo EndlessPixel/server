@@ -204,6 +204,8 @@ interface Model {
   size?: string;
   /** 付费平台模型，列表里显示「付费」标识 */
   paid?: boolean;
+  /** 付费共享额度提示 */
+  quotaNote?: string;
   /** 实际调用渠道 */
   channel?: ModelChannelId | null;
 }
@@ -549,7 +551,8 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       const modelList = data.data || [];
       if (Array.isArray(modelList)) {
         const processedModels: Model[] = modelList.map((model) => {
-          const rank = getModelRank(model.id);
+          const isPaidQuota = !!model.quotaNote;
+          const rank = isPaidQuota ? -1 : getModelRank(model.id);
           return {
             id: model.id,
             name: model.id.split("/").pop() || model.id,
@@ -560,6 +563,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             rank,
             size: extractModelSize(model.id),
             paid: model.paid === true,
+            quotaNote: model.quotaNote,
             channel: model.channel,
           };
         });
@@ -1353,6 +1357,10 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                           ))}
                         </div>
 
+                        <p className="mb-3 text-xs text-muted-foreground">
+                          付费模型仅￥1000全站共享额度，请节省使用。
+                        </p>
+
                         <label className="mb-3 flex cursor-pointer items-center justify-between rounded-xl bg-muted/50 p-2.5">
                           <span className="flex items-center gap-2 text-sm text-foreground">
                             <Brain className="h-4 w-4 text-muted-foreground" />
@@ -1458,6 +1466,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                                       </span>
                                     )}
                                     <ChannelBadge channel={model.channel} />
+                                    {model.quotaNote && (
+                                      <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] text-amber-600 dark:text-amber-400">
+                                        付费
+                                      </span>
+                                    )}
                                     {model.size && (
                                       <span className="rounded-md bg-foreground/5 px-1.5 py-0.5 text-xs text-muted-foreground">
                                         {model.size}
