@@ -772,7 +772,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           }
         },
         onmessage(ev) {
-          if (ev.data === "[DONE]") return;
+          if (!ev.data || ev.data === "[DONE]") return;
           try {
             const j = JSON.parse(ev.data);
 

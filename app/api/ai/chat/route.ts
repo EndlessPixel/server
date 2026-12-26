@@ -248,9 +248,9 @@ export type AiErrorPayload = {
  * 早前的做法是把含 API_KEY / fetch failed 的信息整条替换成「配置错误」之类的固定文案，
  * 代价是原始原因全丢了 —— 排查时只能看到一句套话。现在保留原文，仅对凭证打码。
  */
-function redactSecrets(text: string, secret?: string): string {
-  let out = text;
-  if (secret && secret.length >= 8) out = out.split(secret).join("***");
+function redactSecrets(text: unknown, secret?: string): string {
+  let out = typeof text === "string" ? text : String(text ?? "");
+  if (typeof secret === "string" && secret.length >= 8) out = out.split(secret).join("***");
   return out
     .replace(/(bearer\s+)[A-Za-z0-9._~+/-]{8,}=*/gi, "$1***")
     .replace(/(api[_ -]?key\s*[:=]\s*)("?)[^\s",}]+\2/gi, "$1***")
@@ -535,14 +535,16 @@ export async function POST(req: NextRequest) {
         try {
           const parsed = JSON.parse(errorBody);
           const errObj = parsed?.error;
+          const asText = (v: unknown) =>
+            typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
           upstreamMsg =
-            (typeof errObj === "string" ? errObj : errObj?.message) ||
-            parsed?.message ||
-            parsed?.detail ||
+            asText(typeof errObj === "string" ? errObj : errObj?.message) ||
+            asText(parsed?.message) ||
+            asText(parsed?.detail) ||
             "";
           upstreamCode =
-            (typeof errObj === "object" && errObj ? errObj.code || errObj.type : "") ||
-            parsed?.code ||
+            asText(typeof errObj === "object" && errObj ? errObj.code || errObj.type : "") ||
+            asText(parsed?.code) ||
             "";
         } catch {}
 

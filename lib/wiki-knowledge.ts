@@ -6,8 +6,11 @@
  * 49 个知识块、每块约 1.7KB，提问时只把最相关的 2~3 块注入 system prompt。
  *
  * 数据由 `public/data/wiki-knowledge.json` 提供，构建时从 Wiki 仓库生成，
- * 经 fetch 加载并模块级缓存，不进 JS bundle（仅服务端对话路由使用）。
+ * 由服务端直接读文件并模块级缓存，不进 JS bundle（仅服务端对话路由使用）。
  */
+
+import fs from "node:fs/promises";
+import path from "node:path";
 
 export type WikiChunk = {
   path: string;
@@ -33,11 +36,10 @@ let cache: Promise<WikiKnowledge> | null = null;
 
 function loadKnowledge(): Promise<WikiKnowledge> {
   if (!cache) {
-    cache = fetch("/data/wiki-knowledge.json")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<WikiKnowledge>;
-      })
+    const file = path.join(process.cwd(), "public", "data", "wiki-knowledge.json");
+    cache = fs
+      .readFile(file, "utf-8")
+      .then((raw) => JSON.parse(raw) as WikiKnowledge)
       .catch((error) => {
         cache = null;
         console.error("[wiki-knowledge] 加载失败:", error);
