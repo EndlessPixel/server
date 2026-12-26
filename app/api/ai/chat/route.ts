@@ -501,7 +501,8 @@ export async function POST(req: NextRequest) {
     }
     const selectedModel =
       model && typeof model === "string" && model.trim() ? model.trim() : defaultModel;
-    if (selectedModel.length > 100 || !/^[a-zA-Z0-9_\-\/\.\:]+$/.test(selectedModel)) {
+    // OpenRouter 的部分免费模型别名以 ~ 开头（如 ~recursive/flint-latest），需允许 ~
+    if (selectedModel.length > 100 || !/^[a-zA-Z0-9_\-\/\.\:~]+$/.test(selectedModel)) {
       return sseError(buildError("invalid_model", "无效的模型参数", { serverSide: false }));
     }
     // 只接受 /api/ai/models 里列出的模型，拒绝手填 ID 打到其他上游盗刷额度
