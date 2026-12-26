@@ -3,20 +3,15 @@ import { RunningDuration } from "@/components/running-duration";
 import { AboutMcStatus } from "@/components/about-mc-status";
 import ServerIpBox from "@/components/server-ip-box";
 import { GithubIcon } from "@/components/icons";
-import { BRAND_NAME } from "@/lib/brand";
 import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  Blocks,
   Camera,
   Clock,
-  Cpu,
   FileText,
   Mail,
   MapPin,
-  Server,
-  ShieldCheck,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,43 +31,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const COVER_URL =
-  "https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/MC-Downloadables_Image-0_15th-Anniversary_1110x624.jpg";
-
 const QQ_GROUP_URL = "https://qm.qq.com/cgi-bin/qm/qr?k=870594910";
-
-const AT_A_GLANCE = [
-  { value: "2024.09.16", label: "开服日期", hint: "玩家自发组织，持续运营" },
-  { value: "1.7.2–26.3", label: "Java 版兼容", hint: "离线模式，无需正版账号" },
-  { value: "0 元", label: "永久免费", hint: "无付费内容、无广告" },
-  { value: "1800+", label: "特色内容", hint: "300+ 新结构 / 1000+ 成就" },
-  { value: "96.9%", label: "稳定运行", hint: "硬件与负载全公开" },
-  { value: "AGPL-3.0", label: "开源协议", hint: "官网源码完全公开" },
-];
-
-const HIGHLIGHTS = [
-  {
-    icon: Cpu,
-    title: "全版本，零门槛",
-    body: "Java 1.7.2 到 26.3 都能连；离线模式不用正版账号，下载客户端就能进服。",
-    href: "/downloads",
-    link: "下载客户端",
-  },
-  {
-    icon: Blocks,
-    title: "内容一点点攒出来",
-    body: "300+ 新结构、1000+ 成就、500+ 切石机配方；每次更新同步写在 PCL2 首页。",
-    href: "/changelog",
-    link: "查看更新日志",
-  },
-  {
-    icon: ShieldCheck,
-    title: "能公开的都公开",
-    body: "Ryzen 9 9950X 硬件、服务器状态、存档备份与官网源码都可以直接查。",
-    href: "/status",
-    link: "查看服务器状态",
-  },
-];
 
 const TRUST = [
   {
@@ -280,130 +239,86 @@ export default function AboutPage() {
     <div className="min-h-screen bg-background">
       <main className="py-12 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* -------------- 定位与封面 -------------- */}
-          <section>
-            <div className="text-center">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary/80 px-4 py-2 text-sm font-medium text-foreground/70">
-                <span className="h-2 w-2 rounded-full bg-primary" />
-                Est. 2024.09.16 · 免费 Minecraft Java 社区
-              </div>
-              <h1 className="mt-0 text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
-                {BRAND_NAME} <span className="text-primary">|</span> 关于我们
-              </h1>
-              <p className="mx-auto mt-5 max-w-3xl text-lg font-light text-muted-foreground sm:text-xl">
-                一个玩家自发组织的 Minecraft 社区服务器。
-                <span className="font-semibold text-foreground">不用正版、不收费、无广告</span>
-                ，1.7.2–26.3 随时上线就能玩。
-              </p>
-              <div className="mt-8">
-                <ServerIpBox />
-              </div>
-              <div className="mx-auto mt-8 flex flex-wrap justify-center gap-3">
-                <Button asChild size="lg" className="h-11 rounded-xl px-5">
-                  <a href={QQ_GROUP_URL} target="_blank" rel="noopener noreferrer">
-                    加入 QQ 群 <ArrowUpRight />
-                  </a>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-11 rounded-xl px-5">
-                  <Link href="/status">
-                    <Server /> 服务器状态
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-11 rounded-xl px-5">
-                  <Link href="/gallery">
-                    <Camera /> 玩家截图册
-                  </Link>
-                </Button>
-              </div>
-            </div>
+          <header className="mb-12 border-b border-foreground/10 pb-6">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              关于我们
+            </h1>
+          </header>
 
-            <div className="relative mt-12 overflow-hidden rounded-3xl border border-foreground/10 bg-black shadow-sm">
-              <div className="relative aspect-[16/9] max-h-[460px] w-full">
-                <Image
-                  src={COVER_URL}
-                  alt="Minecraft 15 周年官方角色群像"
-                  fill
-                  priority
-                  unoptimized
-                  sizes="(max-width: 1280px) 100vw, 1280px"
-                  className="object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
-                <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 text-white sm:p-7">
-                  <div>
-                    <p className="text-[11px] font-medium tracking-[0.2em] text-white/70 uppercase">
-                      Minecraft 15th Anniversary
-                    </p>
-                    <p className="mt-1 text-base font-medium">
-                      官方 15 周年群像 · 致所有还在方块世界里的人
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-white/25 bg-black/30 px-3 py-1 text-xs backdrop-blur-sm">
-                    Est. 2024.09.16
-                  </span>
-                </div>
+          {/* -------------- 01 背后这几个人 -------------- */}
+          <section id="team" className="scroll-mt-24">
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className={SECTION_LABEL}>01 / The people</p>
+                <h2 className={SECTION_TITLE}>背后这几个人</h2>
               </div>
+              <Link
+                href="/join"
+                className="inline-flex items-center gap-1 text-sm font-medium text-foreground/80 hover:text-foreground"
+              >
+                想一起维护？查看招募岗位 <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-          </section>
-
-          {/* -------------- 01 这是一个什么服 -------------- */}
-          <section className="mt-16 md:mt-24" aria-label="这是一个什么服">
-            <div className="mb-8">
-              <p className={SECTION_LABEL}>01 / What it is</p>
-              <h2 className={SECTION_TITLE}>这是一个什么服</h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-foreground/10 py-5 text-sm">
-              {AT_A_GLANCE.map((item, index) => (
-                <div key={item.label} className="flex items-baseline gap-2">
-                  {index > 0 && (
-                    <span className="mr-3 text-foreground/20" aria-hidden="true">
-                      /
-                    </span>
-                  )}
-                  <span className="font-mono font-semibold text-foreground tabular-nums">
-                    {item.value}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{item.label}</span>
-                </div>
-              ))}
-            </div>
-
-            <ol className="divide-y divide-foreground/10">
-              {HIGHLIGHTS.map((item, index) => {
-                const Icon = item.icon;
-                return (
-                  <li
-                    key={item.title}
-                    className="grid gap-3 py-6 sm:grid-cols-[2.5rem_2.5rem_1fr_auto] sm:items-center sm:gap-5"
-                  >
-                    <span className="font-mono text-xs text-primary">0{index + 1}</span>
-                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-secondary">
-                      <Icon className="h-5 w-5 text-foreground/75" />
+            <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
+              {TEAM.map((member) => (
+                <li
+                  key={member.name}
+                  className="flex flex-wrap items-center gap-4 py-4 sm:flex-nowrap"
+                >
+                  <Image
+                    src={member.avatar}
+                    alt={`${member.name} 的 QQ 头像`}
+                    width={56}
+                    height={56}
+                    unoptimized
+                    className="h-14 w-14 shrink-0 rounded-2xl border border-foreground/10 object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold text-foreground">{member.name}</h3>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">
+                        {member.role}
+                      </span>
                     </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
+                    {member.duty && (
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {item.body}
+                        {member.duty}
                       </p>
+                    )}
+                    {member.qq && (
+                      <p className="mt-1 font-mono text-[11px] text-muted-foreground/80">
+                        QQ {member.qq}
+                      </p>
+                    )}
+                  </div>
+                  {member.links.length > 0 && (
+                    <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-1">
+                      {member.links.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-foreground/75 hover:text-foreground"
+                        >
+                          {link.label} <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      ))}
                     </div>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-foreground/80 hover:text-foreground"
-                    >
-                      {item.link} <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">
+              头像取自 Wiki 团队页公示的 QQ 头像及成员 QQ 号。
+            </p>
           </section>
 
           {/* -------------- 02 服务与运行状态 -------------- */}
           <section className="mt-16 md:mt-20">
             <div className="mb-8">
-              <p className={SECTION_LABEL}>02 / Where it runs</p>
-              <h2 className={SECTION_TITLE}>服务与运行状态</h2>
+              <p className={SECTION_LABEL}>02 / How we keep it running</p>
+              <h2 className={SECTION_TITLE}>我们怎么把服开下去</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 主服状态实时读取，其余节点只列必要信息；技术细节可按需展开。
               </p>
@@ -576,107 +491,39 @@ export default function AboutPage() {
             </div>
           </section>
 
-          {/* -------------- 03 团队与联系 -------------- */}
-          <section id="team" className="mt-16 scroll-mt-24 md:mt-24">
+          {/* -------------- 03 怎么找到我们 -------------- */}
+          <section id="contact" className="mt-16 scroll-mt-24 md:mt-24">
             <div className="mb-8">
-              <p className={SECTION_LABEL}>03 / People &amp; contact</p>
-              <h2 className={SECTION_TITLE}>谁在做，怎么找到我们</h2>
+              <p className={SECTION_LABEL}>03 / Contact</p>
+              <h2 className={SECTION_TITLE}>怎么找到我们</h2>
             </div>
-
-            <div className="grid gap-10 lg:grid-cols-12">
-              {/* 左：团队名录 */}
+            <div className="grid gap-8 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <h3 className="text-sm font-semibold text-foreground">核心团队</h3>
-                <ul className="mt-4 divide-y divide-foreground/10 border-y border-foreground/10">
-                  {TEAM.map((member) => (
-                    <li key={member.name} className="flex items-center gap-4 py-4">
-                      <Image
-                        src={member.avatar}
-                        alt={`${member.name} 的 QQ 头像`}
-                        width={48}
-                        height={48}
-                        unoptimized
-                        className="h-12 w-12 shrink-0 rounded-xl border border-foreground/10 object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h4 className="text-sm font-semibold text-foreground">{member.name}</h4>
-                          <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">
-                            {member.role}
-                          </span>
-                        </div>
-                        {member.duty && (
-                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                            {member.duty}
-                          </p>
-                        )}
-                        {member.qq && (
-                          <p className="mt-1 font-mono text-[11px] text-muted-foreground/80">
-                            QQ {member.qq}
-                          </p>
-                        )}
-                      </div>
-                      {member.links.length > 0 && (
-                        <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-1">
-                          {member.links.map((link) => (
-                            <a
-                              key={link.label}
-                              href={link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-foreground/75 hover:text-foreground"
-                            >
-                              {link.label} <ArrowUpRight className="h-3 w-3" />
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>头像取自 Wiki 团队页公示的 QQ 头像。</span>
-                  <Link
-                    href="/join"
-                    className="inline-flex items-center gap-1 text-foreground/80 hover:text-foreground"
-                  >
-                    查看招募岗位 <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* 右：联系方式、支持时间与公开依据 */}
-              <div className="space-y-6 lg:col-span-5">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">联系方式</h3>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {CONTACT_METHODS.map((method) => {
-                      const Icon = method.icon;
-                      return (
-                        <a
-                          key={method.name}
-                          href={method.href}
-                          target={method.external ? "_blank" : undefined}
-                          rel={method.external ? "noopener noreferrer" : undefined}
-                          className="group flex items-center gap-3 rounded-xl bg-secondary/50 px-3.5 py-3 transition-colors hover:bg-secondary"
-                        >
-                          <Icon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-semibold text-foreground">
-                              {method.name}
-                            </div>
-                            <div className="truncate font-mono text-[11px] text-muted-foreground">
-                              {method.value}
-                            </div>
+                <h3 className="text-sm font-semibold text-foreground">联系方式</h3>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {CONTACT_METHODS.map((method) => {
+                    const Icon = method.icon;
+                    return (
+                      <a
+                        key={method.name}
+                        href={method.href}
+                        target={method.external ? "_blank" : undefined}
+                        rel={method.external ? "noopener noreferrer" : undefined}
+                        className="group flex items-center gap-3 rounded-xl bg-secondary/50 px-3.5 py-3 transition-colors hover:bg-secondary"
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-foreground">{method.name}</div>
+                          <div className="truncate font-mono text-[11px] text-muted-foreground">
+                            {method.value}
                           </div>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
-                        </a>
-                      );
-                    })}
-                  </div>
+                        </div>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      </a>
+                    );
+                  })}
                 </div>
-
-                <div className="border-t border-foreground/10 pt-5">
+                <div className="mt-6 border-t border-foreground/10 pt-5">
                   <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     <Clock className="h-4 w-4 text-primary" />
                     支持时间
@@ -692,71 +539,67 @@ export default function AboutPage() {
                     <RunningDuration format="normal" size="sm" className="text-foreground" />
                   </div>
                 </div>
-
-                <div className="border-t border-foreground/10 pt-5">
-                  <h3 className="text-sm font-semibold text-foreground">公开可查的依据</h3>
-                  <ul className="mt-3 space-y-2.5">
-                    {TRUST.map((item) => {
-                      const Icon = item.icon;
-                      const cls =
-                        "group flex items-center gap-3 text-xs transition-colors hover:text-foreground";
-                      const content = (
-                        <>
-                          <Icon className="h-4 w-4 shrink-0 text-primary/80" />
-                          <span className="font-medium text-foreground">{item.title}</span>
-                          <span className="ml-auto text-right text-muted-foreground">
-                            {item.detail}
-                          </span>
-                          <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground group-hover:text-foreground" />
-                        </>
-                      );
-                      return (
-                        <li key={item.title}>
-                          {item.external ? (
-                            <a
-                              href={item.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={cls}
-                            >
-                              {content}
-                            </a>
-                          ) : (
-                            <Link href={item.href} className={cls}>
-                              {content}
-                            </Link>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+              </div>
+              <div className="lg:col-span-5">
+                <h3 className="text-sm font-semibold text-foreground">公开可查的依据</h3>
+                <ul className="mt-3 divide-y divide-foreground/10 border-y border-foreground/10">
+                  {TRUST.map((item) => {
+                    const Icon = item.icon;
+                    const cls =
+                      "group flex items-center gap-3 py-3 text-xs transition-colors hover:text-foreground";
+                    const content = (
+                      <>
+                        <Icon className="h-4 w-4 shrink-0 text-primary/80" />
+                        <span className="font-medium text-foreground">{item.title}</span>
+                        <span className="ml-auto text-right text-muted-foreground">
+                          {item.detail}
+                        </span>
+                        <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      </>
+                    );
+                    return (
+                      <li key={item.title}>
+                        {item.external ? (
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cls}
+                          >
+                            {content}
+                          </a>
+                        ) : (
+                          <Link href={item.href} className={cls}>
+                            {content}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
           </section>
 
           {/* -------------- 最终 CTA -------------- */}
-          <section className="mt-16 md:mt-20">
-            <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-accent/20 p-8 shadow-sm md:p-12">
+          <section className="mt-16 md:mt-24">
+            <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-accent/20 p-8 text-center shadow-sm md:p-12">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-32 -right-16 h-80 w-80 rounded-full bg-primary/12 blur-[90px]"
               />
-              <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <p className={SECTION_LABEL}>Join the world</p>
-                  <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                    想来玩，现在就能进<span className="text-primary">.</span>
-                  </h2>
-                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                    把{" "}
-                    <code className="rounded bg-card/80 px-1.5 py-0.5 font-mono text-foreground">
-                      mc.endlesspixel.cn
-                    </code>{" "}
-                    填进 Minecraft「添加服务器」，或者加群找人一起开荒。
-                  </p>
+              <div className="relative">
+                <p className={SECTION_LABEL}>Join the world</p>
+                <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  想来玩，现在就能进<span className="text-primary">.</span>
+                </h2>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                  复制服务器地址填进 Minecraft「添加服务器」，或者加群找人一起开荒。
+                </p>
+                <div className="mt-6 flex justify-center">
+                  <ServerIpBox />
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Button asChild size="lg" className="h-11 rounded-xl px-5">
                     <a href={QQ_GROUP_URL} target="_blank" rel="noopener noreferrer">
                       加入 QQ 群 <ArrowUpRight />
