@@ -223,7 +223,7 @@ const _fetchCache = new Map<string, { expires: number; ok: boolean; json: unknow
 | 持久化 | `localStorage`，key：`epbot_sessions` / `epbot_current_session_id` / `epbot_selected_model` |
 | 上下文上限 | 发送时取最近 `MAX_CONTEXT_MESSAGES = 25` 条 |
 | 存储保护 | 用量达 **90%** 时提示"存储空间即将用尽"并停止写入 |
-| 模型选择 | 推荐优先 / 按名称 / 按参数量排序；可"仅显示推荐" |
+| 模型选择 | 推荐优先 / 按名称 / 按参数量排序；自动隐藏未知供应商模型（按 `owned_by` 或模型 ID 匹配已知供应商白名单） |
 | 消息操作 | 复制、朗读（TTS）、编辑重发、删除后续、重试失败请求 |
 | 中断 | 生成中可点击停止，`AbortController` 取消 |
 

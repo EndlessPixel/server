@@ -228,7 +228,7 @@ const _fetchCache = new Map<string, { expires: number; ok: boolean; json: unknow
 | Persistence | `localStorage`: `epbot_sessions`, `epbot_current_session_id`, `epbot_selected_model` |
 | Context limit | Sends the last `MAX_CONTEXT_MESSAGES = 25` messages |
 | Storage guard | At **90%** usage it warns and stops writing |
-| Model picker | Sort by recommended / name / size; toggle "recommended only" |
+| Model picker | Sort by recommended / name / size; hides models from unknown vendors (matched by `owned_by` or model ID against a known-vendor allowlist) |
 | Message actions | Copy, TTS read-aloud, edit & resend, delete onward, retry failed |
 | Abort | Click stop while generating; cancels via `AbortController` |
 

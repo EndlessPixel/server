@@ -290,6 +290,51 @@ const getModelRank = (modelId: string): number => {
   return RECOMMENDED_PATTERNS.findIndex((re) => re.test(modelId));
 };
 
+/**
+ * 已知供应商 / 模型家族白名单。
+ * 判定标准：/api/ai/models 返回的 owned_by（去除 OpenRouter 别名前缀 ~）或模型 ID
+ * 命中下列任一已知供应商/家族标识，视为「已知供应商」；否则为「未知供应商」。
+ * 适用范围：仅 EPBot 前端模型选择面板（加载与筛选阶段隐藏），
+ * 不影响服务端 /api/ai/models 列表与 /api/ai/chat 的模型白名单校验。
+ */
+const KNOWN_VENDOR_PATTERNS: RegExp[] = [
+  /qwen|通义/i,
+  /deepseek/i,
+  /minimax/i,
+  /zhipu|glm|thudm|z-ai/i,
+  /stepfun|step-5/i,
+  /agnes/i,
+  /prime-intellect|intellect/i,
+  /recursive|flint/i,
+  /scaledown|toolcall/i,
+  /liquid|lfm-/i,
+  /particle-ai|particle/i,
+  /nvidia|nemotron/i,
+  /google|gemma|gemini/i,
+  /openai|gpt-oss|gpt-\d/i,
+  /x-ai|xai|grok/i,
+  /meta|llama/i,
+  /mistral|mixtral/i,
+  /moonshot|kimi/i,
+  /01-ai|yi-large/i,
+  /sensenova|spark|iflytek/i,
+  /tencent|hunyuan/i,
+  /baichuan|internlm/i,
+  /amazon|nova-/i,
+  /anthropic|claude/i,
+  /cohere|command/i,
+  /microsoft|phi-\d/i,
+  /ibm|granite/i,
+  /perplexity|sonar/i,
+  /xingchenagi|xing4/i,
+];
+
+const isKnownVendor = (model: { id?: string; owned_by?: string }): boolean => {
+  const vendor = (model.owned_by || "").trim().replace(/^~/, "").toLowerCase();
+  const id = (model.id || "").trim().replace(/^~/, "").toLowerCase();
+  return KNOWN_VENDOR_PATTERNS.some((re) => re.test(vendor) || re.test(id));
+};
+
 const BACKUP_FORMAT = "epbot-chat-backup";
 const BACKUP_VERSION = 1;
 const MAX_IMPORT_SESSIONS = 500;
@@ -623,7 +668,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const [loadingModels, setLoadingModels] = useState(false);
   const [showModelPanel, setShowModelPanel] = useState(false);
   const [modelSearchQuery, setModelSearchQuery] = useState("");
-  const [showRecommendedOnly, setShowRecommendedOnly] = useState(true);
   const [modelSortBy, setModelSortBy] = useState<"recommended" | "name" | "size">("recommended");
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -670,7 +714,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       const data = await response.json();
       const modelList = data.data || [];
       if (Array.isArray(modelList)) {
-        const processedModels: Model[] = modelList.map((model) => {
+        // 隐藏未知供应商模型：在加载阶段就过滤，确保列表、默认模型与已存模型回退口径一致
+        const knownModels = modelList.filter((model: { id?: string; owned_by?: string }) =>
+          isKnownVendor(model),
+        );
+        const processedModels: Model[] = knownModels.map((model) => {
           const isPaidQuota = !!model.quotaNote;
           const rank = isPaidQuota ? -1 : getModelRank(model.id);
           return {
@@ -726,9 +774,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           model.owned_by.toLowerCase().includes(query),
       );
     }
-    if (showRecommendedOnly) {
-      filtered = filtered.filter((model) => model.recommended);
-    }
     if (modelSortBy === "recommended") {
       // 推荐模型按家族优先级排（rank 越小越靠前）；同优先级再按参数量、名字。
       const rankOf = (m: Model) => (m.recommended ? (m.rank ?? 0) : Number.MAX_SAFE_INTEGER);
@@ -747,7 +792,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       filtered.sort((a, b) => (parseFloat(b.size ?? "") || 0) - (parseFloat(a.size ?? "") || 0));
     }
     setFilteredModels(filtered);
-  }, [models, modelSearchQuery, showRecommendedOnly, modelSortBy]);
+  }, [models, modelSearchQuery, modelSortBy]);
 
   const handleModelChange = (modelId: string) => {
     setSelectedModel(modelId);
@@ -1699,15 +1744,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                           </select>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-                          <label className="inline-flex cursor-pointer items-center gap-1.5">
-                            <input
-                              type="checkbox"
-                              checked={showRecommendedOnly}
-                              onChange={(e) => setShowRecommendedOnly(e.target.checked)}
-                              className="rounded"
-                            />
-                            仅显示推荐
-                          </label>
                           <label className="inline-flex cursor-pointer items-center gap-1.5">
                             <input
                               type="checkbox"
