@@ -150,6 +150,17 @@ const TEAM: {
   },
 ];
 
+const PROVIDERS = [
+  { name: "ChmlFrp", services: ["网站"] },
+  { name: "Vercel", services: ["网站"] },
+  { name: "GitHub", services: ["网站", "资源分发", "开源托管"] },
+  { name: "Modrinth", services: ["资源分发"] },
+  { name: "DigitalPlat", services: ["域名"] },
+  { name: "DNSHE", services: ["域名"] },
+  { name: "Rainyun", services: ["域名"] },
+  { name: "Tencent Cloud", services: ["域名"] },
+];
+
 const CONTACT_METHODS = [
   { name: "QQ 群", value: "870594910", href: QQ_GROUP_URL, external: true, icon: MapPin },
   {
@@ -533,6 +544,35 @@ export default function AboutPage() {
                   </details>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-10 border-t border-foreground/10 pt-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">为我们提供服务的服务商</h3>
+                <p className="text-xs text-muted-foreground">网站、资源分发与域名支持</p>
+              </div>
+              <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+                {PROVIDERS.map((provider) => (
+                  <li
+                    key={provider.name}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-foreground/10 py-2.5 text-xs"
+                  >
+                    <span className="w-32 shrink-0 font-medium text-foreground">
+                      {provider.name}
+                    </span>
+                    <span className="flex flex-wrap gap-1.5">
+                      {provider.services.map((service) => (
+                        <span
+                          key={service}
+                          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground"
+                        >
+                          {service}
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
