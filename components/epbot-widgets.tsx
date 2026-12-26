@@ -240,6 +240,157 @@ function ServerUptimeWidget({ founded }: { founded?: string }) {
   );
 }
 
+const JAVA_OS_LABELS: Record<string, string> = {
+  windows: "Windows",
+  linux: "Linux",
+  macos: "macOS",
+};
+
+/** 架构别名 → Azul API 的 arch / hw_bitness / abi */
+const JAVA_ARCH_MAP: Record<string, { arch: string; bits: number; abi?: string; label: string }> = {
+  x64: { arch: "x86", bits: 64, label: "x64" },
+  "x86-64-bit": { arch: "x86", bits: 64, label: "x64" },
+  x86: { arch: "x86", bits: 32, label: "x86" },
+  "x86-32-bit": { arch: "x86", bits: 32, label: "x86" },
+  arm64: { arch: "arm", bits: 64, label: "arm64" },
+  "arm-64-bit": { arch: "arm", bits: 64, label: "arm64" },
+  "arm32-hf": { arch: "arm", bits: 32, abi: "hf", label: "arm32-hf" },
+  "arm-32-bit-hf": { arch: "arm", bits: 32, abi: "hf", label: "arm32-hf" },
+  "arm32-sf": { arch: "arm", bits: 32, abi: "sf", label: "arm32-sf" },
+  "arm-32-bit-sf": { arch: "arm", bits: 32, abi: "sf", label: "arm32-sf" },
+  "arm-32-bit=sf": { arch: "arm", bits: 32, abi: "sf", label: "arm32-sf" },
+  ppc64: { arch: "ppc", bits: 64, label: "ppc64" },
+  "ppc-64-bit": { arch: "ppc", bits: 64, label: "ppc64" },
+  sparc64: { arch: "sparc", bits: 64, label: "sparc64" },
+  "sparc-64-bit": { arch: "sparc", bits: 64, label: "sparc64" },
+};
+
+/** 各系统优先推荐的安装包格式（与 linux-app-store 的 zulu_source.py 一致，优先 deb） */
+const JAVA_PACKAGE_PRIORITY: Record<string, string[]> = {
+  windows: ["msi", "exe", "zip"],
+  macos: ["dmg", "zip", "tar.gz"],
+  linux: ["deb", "rpm", "tar.gz"],
+};
+
+type ZuluPackage = {
+  name?: string;
+  java_version?: number[];
+  archive_type?: string;
+  size?: number;
+  download_url?: string;
+  javafx_bundled?: boolean;
+  crac_supported?: boolean;
+};
+
+/** Zulu JDK 下载卡片：按系统/版本/架构从 Azul 官方元数据定位具体安装包 */
+function JavaDownloadWidget({
+  os,
+  version,
+  arch,
+  pkg: preferredPkg,
+}: {
+  os: string;
+  version: string;
+  arch: string;
+  pkg?: string;
+}) {
+  const [pkg, setPkg] = useState<ZuluPackage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const archSpec = JAVA_ARCH_MAP[arch.toLowerCase()];
+  const osKey = JAVA_OS_LABELS[os.toLowerCase()] ? os.toLowerCase() : "windows";
+  const packageKey = preferredPkg?.toLowerCase();
+  const label = `${JAVA_OS_LABELS[osKey]} · Java ${version}${archSpec ? ` · ${archSpec.label}` : ""}`;
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setPkg(null);
+
+    const params = new URLSearchParams({
+      java_version: version,
+      java_package_type: "jdk",
+      os: osKey,
+      release_status: "ga",
+      availability_types: "ca",
+      latest: "true",
+      page_size: "100",
+      include_fields: "javafx_bundled,crac_supported,size,archive_type,java_version",
+    });
+    if (archSpec) {
+      params.set("arch", archSpec.arch);
+      params.set("hw_bitness", String(archSpec.bits));
+      if (archSpec.abi) params.set("abi", archSpec.abi);
+    }
+
+    fetchCached(`https://api.azul.com/metadata/v1/zulu/packages?${params}`)
+      .then(({ ok, json }) => {
+        if (!alive) return;
+        const list = Array.isArray(json) ? (json as ZuluPackage[]) : [];
+        const plain = ok
+          ? list.filter(
+              (p) =>
+                p.download_url &&
+                !p.javafx_bundled &&
+                !p.crac_supported &&
+                !/-(fx|crac)-/.test(p.name ?? ""),
+            )
+          : [];
+        const score = (p: ZuluPackage) =>
+          (p.java_version ?? []).reduce((acc, n) => acc * 1000 + n, 0);
+        plain.sort((a, b) => score(b) - score(a));
+
+        const priorities = packageKey
+          ? [packageKey, ...(JAVA_PACKAGE_PRIORITY[osKey] ?? [])]
+          : (JAVA_PACKAGE_PRIORITY[osKey] ?? []);
+        let picked: ZuluPackage | null = null;
+        for (const ext of priorities) {
+          picked = plain.find((p) => p.archive_type === ext) ?? null;
+          if (picked) break;
+        }
+        setPkg(picked ?? plain[0] ?? null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [osKey, version, archSpec, packageKey]);
+
+  return (
+    <WidgetShell icon={<Download className="h-4 w-4" />} title={`Zulu JDK 下载 · ${label}`}>
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+      ) : pkg?.download_url ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="truncate font-mono text-xs text-foreground" title={pkg.name}>
+              {pkg.name}
+            </div>
+            <div className="mt-0.5 text-xs text-muted-foreground">
+              {(pkg.java_version ?? []).join(".")}
+              {pkg.size ? ` · ${formatSize(pkg.size)}` : ""}
+              {pkg.archive_type ? ` · ${pkg.archive_type}` : ""}
+            </div>
+          </div>
+          <a
+            href={pkg.download_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background"
+          >
+            下载 <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+      ) : (
+        <span className="text-xs text-muted-foreground">未找到对应的 Zulu JDK 安装包</span>
+      )}
+    </WidgetShell>
+  );
+}
+
 /** 根据 widget 描述渲染对应卡片 */
 export function WidgetBlock({ widget }: { widget: WidgetDescriptor }) {
   switch (widget.name) {
@@ -261,6 +412,15 @@ export function WidgetBlock({ widget }: { widget: WidgetDescriptor }) {
       );
     case "discord":
       return <DiscordWidget />;
+    case "java_download":
+      return (
+        <JavaDownloadWidget
+          os={widget.attrs.os || "windows"}
+          version={widget.attrs.version || "21"}
+          arch={widget.attrs.arch || "x64"}
+          pkg={widget.attrs.package}
+        />
+      );
     default:
       return null;
   }
