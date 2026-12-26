@@ -88,8 +88,8 @@ function WidgetShell({
   return (
     <div
       className={cn(
-        "my-2 rounded-xl border border-border/60 bg-secondary/40 p-3",
-        "flex items-start gap-3 backdrop-blur-sm",
+        "my-2 rounded-xl border border-foreground/10 bg-secondary/30 p-3",
+        "flex items-start gap-3",
       )}
     >
       <div

@@ -1113,10 +1113,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   };
 
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
-    }
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const maxHeight = 144;
+    el.style.height = `${input ? Math.min(el.scrollHeight, maxHeight) : 42}px`;
   }, [input]);
 
   useEffect(() => {
@@ -1151,12 +1152,12 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       )}
     >
       {toast && (
-        <div className="fixed top-4 left-1/2 z-60 -translate-x-1/2 rounded-lg bg-foreground/90 px-5 py-2 text-sm whitespace-nowrap text-background shadow-lg backdrop-blur-lg">
+        <div className="fixed top-4 left-1/2 z-60 -translate-x-1/2 rounded-lg border border-foreground/10 bg-popover px-4 py-2 text-xs whitespace-nowrap text-foreground shadow-lg">
           {toast}
         </div>
       )}
 
-      <div className="relative flex h-full w-full overflow-hidden bg-background shadow-2xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-2xl">
+      <div className="relative flex h-full w-full overflow-hidden border border-foreground/10 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
         {/* 移动端侧边栏遮罩 */}
         {mobileNavOpen && (
           <div
@@ -1247,21 +1248,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </div>
               ))}
           </div>
-
-          <div
-            className={cn(
-              "shrink-0 p-3 text-xs text-muted-foreground",
-              sidebarCollapsed && "text-center",
-            )}
-          >
-            {!sidebarCollapsed ? (
-              <>
-                <div>存储用量：{Math.round(getStorageUsagePercent() * 100)}%</div>
-              </>
-            ) : (
-              <div className="text-xs">{Math.round(getStorageUsagePercent() * 100)}%</div>
-            )}
-          </div>
         </div>
 
         {/* 右侧主内容区 */}
@@ -1300,7 +1286,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   {showModelPanel && (
                     <div
                       ref={modelPanelRef}
-                      className="absolute top-full right-0 z-20 mt-2 w-full overflow-hidden rounded-2xl bg-popover/98 shadow-xl ring-1 ring-foreground/5 backdrop-blur-xl md:w-120"
+                      className="absolute top-full right-0 z-20 mt-2 w-full overflow-hidden rounded-xl border border-foreground/10 bg-popover shadow-lg md:w-120"
                     >
                       <div className="p-3">
                         <div className="mb-3 flex items-center justify-between">
@@ -1313,28 +1299,16 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                           </button>
                         </div>
 
-                        <div className="mb-3 rounded-xl bg-muted p-2">
-                          <div className="flex items-start gap-2">
-                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                            <div className="text-xs text-muted-foreground">
-                              并非所有模型都适合用对话，随意选择可能影响回复质量。
-                            </div>
-                          </div>
-                        </div>
-
                         <div className="mb-3 flex flex-wrap items-center gap-1.5">
                           {(Object.keys(MODEL_CHANNELS) as ModelChannelId[]).map((channel) => (
                             <ChannelBadge key={channel} channel={channel} />
                           ))}
                         </div>
 
-                        <label className="mb-3 flex cursor-pointer items-center justify-between rounded-xl bg-muted p-2.5">
+                        <label className="mb-3 flex cursor-pointer items-center justify-between rounded-xl bg-muted/50 p-2.5">
                           <span className="flex items-center gap-2 text-sm text-foreground">
                             <Brain className="h-4 w-4 text-muted-foreground" />
                             深度思考
-                            <span className="text-xs text-muted-foreground">
-                              （回复前先推理，稍慢但更稳）
-                            </span>
                           </span>
                           <input
                             type="checkbox"
@@ -1483,7 +1457,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
               messages.map((m, i) =>
                 m.role === "user" ? (
                   <div key={i} className="flex flex-col items-end gap-1">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground/60">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{m.senderName}</span>
                       <span>{formatTime(m.timestamp)}</span>
                       <button
@@ -1500,7 +1474,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       </button>
                     </div>
                     {editId === i ? (
-                      <div className="flex max-w-[80%] items-center gap-2 rounded-2xl bg-secondary px-3 py-2">
+                      <div className="flex max-w-[80%] items-center gap-2 rounded-xl bg-secondary px-3 py-2">
                         <textarea
                           autoFocus
                           value={editContent}
@@ -1521,14 +1495,14 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                         </button>
                       </div>
                     ) : (
-                      <div className="max-w-[80%] rounded-2xl bg-muted px-4 py-3 text-sm wrap-break-word text-foreground">
+                      <div className="max-w-[80%] rounded-xl bg-secondary/60 px-3.5 py-2.5 text-sm wrap-break-word text-foreground">
                         {m.content}
                       </div>
                     )}
                   </div>
                 ) : (
                   <div key={i} className="flex flex-col items-start gap-1">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground/60">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{m.senderName}</span>
                       <span>{formatTime(m.timestamp)}</span>
                       {typeof m.waitMs === "number" && (
@@ -1614,7 +1588,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       </button>
                     </div>
                     <div
-                      className="prose prose-sm max-w-[85%] rounded-2xl bg-secondary px-4 py-3 wrap-break-word text-foreground"
+                      className="prose prose-sm max-w-[85%] rounded-xl bg-secondary/40 px-4 py-3 wrap-break-word text-foreground"
                       // 流式输出中（有内容时）：给气泡挂上打字光标（见 globals.css）
                       data-streaming={
                         loading && i === messages.length - 1 && m.content !== ""
@@ -1665,7 +1639,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           <div className="flex shrink-0 items-end gap-3 bg-background p-4">
             <textarea
               ref={textareaRef}
-              className="max-h-36 min-h-10.5 flex-1 resize-none overflow-y-auto rounded-xl bg-secondary px-4 py-3 text-sm text-foreground transition-colors duration-200 placeholder:text-muted-foreground/50 focus:bg-background focus:ring-2 focus:ring-ring/30 focus:outline-none"
+              className="max-h-36 min-h-10.5 flex-1 resize-none overflow-y-auto rounded-xl border border-foreground/10 bg-card px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -1683,23 +1657,17 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
               onClick={loading ? cancelCurrentRequest : send}
               disabled={loading ? false : !input.trim()}
               aria-label={loading ? "停止生成" : "发送"}
-              className="flex items-center justify-center rounded-xl bg-foreground p-3 text-background shadow-sm transition-all duration-200 hover:bg-foreground/90 active:scale-[0.97] disabled:opacity-40"
+              className="flex items-center justify-center rounded-xl bg-foreground p-3 text-background transition-colors hover:bg-foreground/85 disabled:opacity-40"
             >
               {loading ? <Square className="h-5 w-5" /> : <Send className="h-5 w-5" />}
             </button>
           </div>
 
-          <div className="shrink-0 bg-background px-4 py-2 text-xs text-muted-foreground/50">
-            <div className="flex justify-between">
-              <span>
-                注意：AI 模型回复可能包含错误信息，请注意辨别，不要过度依赖 AI 模型的回复内容。
-              </span>
-              {currentModel && (
-                <span className="hidden max-w-64 truncate sm:inline">
-                  当前模型：{currentModel.name}
-                </span>
-              )}
-            </div>
+          <div className="flex shrink-0 justify-between gap-4 border-t border-foreground/10 bg-background px-4 py-2 text-[11px] text-muted-foreground">
+            <span>AI 回复仅供参考</span>
+            {currentModel && (
+              <span className="hidden max-w-64 truncate sm:inline">{currentModel.name}</span>
+            )}
           </div>
         </div>
       </div>

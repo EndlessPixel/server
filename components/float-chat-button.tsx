@@ -30,10 +30,8 @@ export function FloatChatButton() {
         )}
       </AnimatePresence>
 
-      <motion.button
+      <button
         onClick={() => setOpen(!open)}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
         className={cn(
           "flex h-14 w-14 items-center justify-center rounded-full shadow-lg",
           "bg-foreground text-background hover:bg-foreground/85",
@@ -43,7 +41,7 @@ export function FloatChatButton() {
         aria-label={open ? "关闭聊天" : "打开聊天"}
       >
         <MessageCircle className="h-6 w-6" />
-      </motion.button>
+      </button>
     </div>
   );
 }
