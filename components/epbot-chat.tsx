@@ -25,6 +25,8 @@ import {
   Copy,
   Volume2,
   Square,
+  Download,
+  Upload,
 } from "lucide-react";
 import { ModelIcon } from "@/components/model-icon";
 import { MODEL_CHANNELS, type ModelChannelId } from "@/lib/model-channels";
@@ -287,6 +289,80 @@ const getModelRank = (modelId: string): number => {
   return RECOMMENDED_PATTERNS.findIndex((re) => re.test(modelId));
 };
 
+const BACKUP_FORMAT = "epbot-chat-backup";
+const BACKUP_VERSION = 1;
+const MAX_IMPORT_SESSIONS = 500;
+const MAX_IMPORT_BYTES = 4 * 1024 * 1024;
+
+/** 导出全部非空对话为 JSON 文件 */
+function downloadChatBackup(sessions: Session[]): void {
+  const payload = {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    sessions,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const d = new Date();
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  a.href = url;
+  a.download = `epbot-chat-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** 解析并清洗导入的对话文件，接受本工具导出格式或纯 Session[] */
+function parseChatBackup(text: string): Session[] {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error("文件不是有效的 JSON");
+  }
+  const rawSessions = Array.isArray(json)
+    ? json
+    : json && typeof json === "object" && Array.isArray((json as { sessions?: unknown }).sessions)
+      ? (json as { sessions: unknown[] }).sessions
+      : null;
+  if (!rawSessions) throw new Error("未找到对话数据（sessions）");
+  if (rawSessions.length > MAX_IMPORT_SESSIONS) {
+    throw new Error(`对话数量超过 ${MAX_IMPORT_SESSIONS} 个`);
+  }
+
+  return rawSessions.map((item, idx) => {
+    if (!item || typeof item !== "object") throw new Error(`第 ${idx + 1} 个对话格式错误`);
+    const s = item as Record<string, unknown>;
+    const rawMessages = Array.isArray(s.messages) ? s.messages : [];
+    const messages: Message[] = rawMessages
+      .map((m) => {
+        if (!m || typeof m !== "object") return null;
+        const msg = m as Record<string, unknown>;
+        if ((msg.role !== "user" && msg.role !== "assistant") || typeof msg.content !== "string") {
+          return null;
+        }
+        return {
+          role: msg.role,
+          content: msg.content,
+          timestamp: typeof msg.timestamp === "number" ? msg.timestamp : Date.now(),
+          senderName: typeof msg.senderName === "string" ? msg.senderName : "",
+          ...(typeof msg.waitMs === "number" ? { waitMs: msg.waitMs } : {}),
+          ...(typeof msg.model === "string" ? { model: msg.model } : {}),
+        };
+      })
+      .filter((m): m is Message => m !== null);
+    return {
+      id: typeof s.id === "string" && s.id ? s.id : crypto.randomUUID(),
+      title: typeof s.title === "string" && s.title ? s.title : "导入的对话",
+      messages,
+      createdAt: typeof s.createdAt === "number" ? s.createdAt : Date.now(),
+    };
+  });
+}
+
 const getStorageUsagePercent = (): number => {
   try {
     let total = 0;
@@ -512,6 +588,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const messagesRef = useRef(messages);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const modelPanelRef = useRef<HTMLDivElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
   const mountedRef = useRef(true);
   const sendingRef = useRef(false);
   const composingRef = useRef(false);
@@ -1073,6 +1150,66 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
     setMobileNavOpen(false);
   };
 
+  const handleExport = () => {
+    if (loadingRef.current || sendingRef.current) {
+      showToast("⚠️ 请等待当前回复结束后再导出");
+      return;
+    }
+    const valid = sessions.filter((s) => s.messages.length > 0);
+    if (valid.length === 0) {
+      showToast("⚠️ 暂无可导出的对话内容");
+      return;
+    }
+    try {
+      downloadChatBackup(valid);
+      showToast(`✅ 已导出 ${valid.length} 个对话`);
+    } catch {
+      showToast("❌ 导出失败");
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (loadingRef.current || sendingRef.current) {
+      showToast("⚠️ 请等待当前回复结束后再导入");
+      return;
+    }
+    if (file.size > MAX_IMPORT_BYTES) {
+      showToast("⚠️ 文件过大，请分批导入");
+      return;
+    }
+    try {
+      const imported = parseChatBackup(await file.text());
+      if (imported.length === 0) {
+        showToast("⚠️ 文件中没有对话数据");
+        return;
+      }
+      const existingIds = new Set(sessions.map((s) => s.id));
+      const fresh = imported.filter((s) => !existingIds.has(s.id));
+      const skipped = imported.length - fresh.length;
+      if (fresh.length === 0) {
+        showToast(`✅ 已存在，跳过 ${skipped} 个重复对话`);
+        return;
+      }
+      const merged = [...fresh, ...sessions];
+      if (new Blob([JSON.stringify(merged)]).size > MAX_IMPORT_BYTES) {
+        showToast("⚠️ 导入后超出浏览器存储上限，请清理旧对话后重试");
+        return;
+      }
+      setSessions(merged);
+      const current = sessions.find((s) => s.id === currentSessionId);
+      if (!current || (current.messages.length === 0 && fresh[0].messages.length > 0)) {
+        setCurrentSessionId(fresh[0].id);
+        setMessages(fresh[0].messages);
+      }
+      showToast(`✅ 已导入 ${fresh.length} 个对话${skipped ? `（跳过 ${skipped} 个重复）` : ""}`);
+    } catch (err) {
+      showToast(`❌ ${err instanceof Error ? err.message : "导入失败"}`);
+    }
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !composingRef.current) {
       e.preventDefault();
@@ -1206,6 +1343,13 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           {toast}
         </div>
       )}
+      <input
+        ref={importInputRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={handleImportFile}
+      />
 
       <div className="relative flex h-full w-full overflow-hidden border border-foreground/10 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
         {/* 移动端侧边栏遮罩 */}
@@ -1233,13 +1377,29 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             {!sidebarCollapsed && <h4 className="text-sm font-medium text-foreground">对话历史</h4>}
             <div className="flex gap-1">
               {!sidebarCollapsed && (
-                <button
-                  onClick={createNewSession}
-                  className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
-                  title="新建对话"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
+                <>
+                  <button
+                    onClick={createNewSession}
+                    className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
+                    title="新建对话"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={handleExport}
+                    className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
+                    title="导出对话数据"
+                  >
+                    <Download className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => importInputRef.current?.click()}
+                    className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
+                    title="导入对话数据"
+                  >
+                    <Upload className="h-4 w-4" />
+                  </button>
+                </>
               )}
               <button
                 onClick={() => {
