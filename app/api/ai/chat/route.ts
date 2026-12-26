@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
-import { CONSENT_COOKIE, isAiDataAllowed } from "@/lib/ai-data-consent";
+import { CONSENT_COOKIE, checkAiDataConsent } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
 import { DEFAULT_MODEL_ID, isModelAllowed } from "@/lib/available-models";
 import { upstreamForModel } from "@/lib/paid-upstream";
@@ -100,16 +100,18 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
   try {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
     const name = verifySessionToken(token);
-    if (!name) {
-      console.warn("[ai/player] 注入玩家数据失败：无有效 ep_session");
-      return "";
-    }
+    // 未登录属正常状态，不注入也不告警
+    if (!name) return "";
 
     // 用户没授权 AI 读自己的数据时，连基础身份都不给 —— 默认关闭。
     // 授权 cookie 用 SESSION_SECRET 签名，且必须绑定当前会话账号。
-    const allowed = isAiDataAllowed(req.cookies.get(CONSENT_COOKIE)?.value, name);
-    if (!allowed) {
-      console.warn("[ai/player] 注入玩家数据失败：未授权或授权与会话账号不匹配");
+    const consent = checkAiDataConsent(req.cookies.get(CONSENT_COOKIE)?.value, name);
+    if (!consent.allowed) {
+      if (consent.reason === "mismatch") {
+        console.warn("[ai/player] 授权账号与当前会话不一致，跳过玩家数据注入");
+      } else if (consent.reason === "invalid") {
+        console.warn("[ai/player] 授权凭证无效或已过期，跳过玩家数据注入");
+      }
       return "";
     }
 

@@ -53,11 +53,27 @@ export function verifyConsentToken(token: string | undefined): Consent | null {
   return { granted: grantedRaw === "1", name, expires };
 }
 
+export type ConsentCheck =
+  { allowed: true } | { allowed: false; reason: "unauthorized" | "mismatch" | "invalid" };
+
 /**
  * 只有授权人本人且 granted 才生效。
  * 防止 A 的授权 cookie 被复制到 B 的浏览器后仍然生效。
  */
-export function isAiDataAllowed(token: string | undefined, sessionName: string): boolean {
+export function checkAiDataConsent(token: string | undefined, sessionName: string): ConsentCheck {
   const consent = verifyConsentToken(token);
-  return !!consent && consent.granted && consent.name === sessionName;
+  if (!consent) {
+    return { allowed: false, reason: token ? "invalid" : "unauthorized" };
+  }
+  if (!consent.granted) {
+    return { allowed: false, reason: "unauthorized" };
+  }
+  if (consent.name !== sessionName) {
+    return { allowed: false, reason: "mismatch" };
+  }
+  return { allowed: true };
+}
+
+export function isAiDataAllowed(token: string | undefined, sessionName: string): boolean {
+  return checkAiDataConsent(token, sessionName).allowed;
 }
