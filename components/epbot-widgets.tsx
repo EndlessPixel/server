@@ -16,6 +16,8 @@ import {
   Tag,
   Download,
   ShieldCheck,
+  HelpCircle,
+  ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RunningDuration } from "@/components/running-duration";
@@ -60,7 +62,9 @@ export type WidgetDescriptor = {
  * 的属性直接映射成 WidgetDescriptor 并渲染为对应卡片。
  * HTML 属性经 rehype-raw 传递后保留原始小写名称（name/host/repo/...）。
  */
-export const WidgetTag = memo(function WidgetTag(props: HTMLAttributes<HTMLElement>) {
+export const WidgetTag = memo(function WidgetTag(
+  props: HTMLAttributes<HTMLElement> & { onClarification?: (payload: string) => void },
+) {
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries(props)) {
     if (typeof v === "string" && k !== "node" && k !== "children" && k !== "ref") {
@@ -69,7 +73,10 @@ export const WidgetTag = memo(function WidgetTag(props: HTMLAttributes<HTMLEleme
   }
   return (
     <div data-widget-card>
-      <WidgetBlock widget={{ name: attrs.name ?? "", attrs }} />
+      <WidgetBlock
+        widget={{ name: attrs.name ?? "", attrs }}
+        onClarification={props.onClarification}
+      />
     </div>
   );
 });
@@ -391,8 +398,81 @@ function JavaDownloadWidget({
   );
 }
 
+/** 无法理解用户问题时输出的追问卡片：回答以 JSON 提交并续接原对话 */
+function AskWidget({
+  options,
+  onSubmit,
+}: {
+  options?: string;
+  onSubmit?: (payload: string) => void;
+}) {
+  const [answer, setAnswer] = useState("");
+  const choices = (options ?? "")
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const submit = (value: string) => {
+    const text = value.trim();
+    if (!text || !onSubmit) return;
+    onSubmit(JSON.stringify({ type: "clarification", answer: text }));
+    setAnswer("");
+  };
+
+  return (
+    <div className="my-2 rounded-xl border border-primary/30 bg-secondary/30 p-3">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <HelpCircle className="h-4 w-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-medium text-muted-foreground">请补充说明</div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {choices.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                onClick={() => submit(choice)}
+                className="rounded-lg border border-foreground/10 bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:border-primary/50"
+              >
+                {choice}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              type="text"
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) submit(answer);
+              }}
+              placeholder="输入你的回答..."
+              className="h-9 min-w-0 flex-1 rounded-lg border border-foreground/10 bg-card px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => submit(answer)}
+              disabled={!answer.trim()}
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-foreground px-3 text-xs font-medium text-background disabled:opacity-40"
+            >
+              发送 <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** 根据 widget 描述渲染对应卡片 */
-export function WidgetBlock({ widget }: { widget: WidgetDescriptor }) {
+export function WidgetBlock({
+  widget,
+  onClarification,
+}: {
+  widget: WidgetDescriptor;
+  onClarification?: (payload: string) => void;
+}) {
   switch (widget.name) {
     case "clock":
       return <ClockWidget />;
@@ -421,6 +501,8 @@ export function WidgetBlock({ widget }: { widget: WidgetDescriptor }) {
           pkg={widget.attrs.package}
         />
       );
+    case "ask":
+      return <AskWidget options={widget.attrs.options} onSubmit={onClarification} />;
     default:
       return null;
   }

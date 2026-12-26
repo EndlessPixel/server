@@ -54,7 +54,13 @@ import { WidgetTag } from "@/components/epbot-widgets";
  * token 就会漏成裸文字 \u0000WIDGET0\u0000。分段法彻底消除这个风险：
  * widget 根本不进入 markdown，也就不可能漏出占位符。
  */
-const WidgetsWithText = memo(function WidgetsWithText({ text }: { text: string }) {
+const WidgetsWithText = memo(function WidgetsWithText({
+  text,
+  onClarification,
+}: {
+  text: string;
+  onClarification?: (payload: string) => void;
+}) {
   const segments = useMemo(() => {
     const out: { type: "md" | "widget"; value: string }[] = [];
     // 匹配独占一行或内联的自闭合 widget 标签（允许前后空白/换行）。
@@ -78,7 +84,11 @@ const WidgetsWithText = memo(function WidgetsWithText({ text }: { text: string }
     <>
       {segments.map((seg, i) =>
         seg.type === "widget" ? (
-          <WidgetTag key={`w-${i}`} {...parseWidgetAttrs(seg.value)} />
+          <WidgetTag
+            key={`w-${i}`}
+            {...parseWidgetAttrs(seg.value)}
+            onClarification={onClarification}
+          />
         ) : (
           <ReactMarkdown
             key={`md-${i}`}
@@ -118,6 +128,15 @@ function parseWidgetAttrs(tag: string): Record<string, string> {
     attrs[mm[1]] = mm[2];
   }
   return attrs;
+}
+
+/** 询问卡片标签：必须位于回复最后，其后任何文本都不渲染 */
+const ASK_TAG_RE = /<widget\b[^>]*\bname=["']ask["'][^>]*\/>/i;
+
+function splitAtAskTag(text: string): { before: string; askTag?: string } {
+  const m = ASK_TAG_RE.exec(text);
+  if (!m) return { before: text };
+  return { before: text.slice(0, m.index), askTag: m[0] };
 }
 
 /**
@@ -665,7 +684,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
     );
   };
 
-  const sendMessage = async (text: string, historyOverride?: Message[]) => {
+  const sendMessage = async (
+    text: string,
+    historyOverride?: Message[],
+    mode: "append" | "replaceLast" = "append",
+  ) => {
     if (!text.trim() || sendingRef.current) return;
 
     sendingRef.current = true;
@@ -677,6 +700,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       abortControllerRef.current = null;
     }
 
+    const base = historyOverride ?? messagesRef.current;
     const userMsg: Message = {
       role: "user",
       content: text,
@@ -684,20 +708,32 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       senderName: getSenderName(),
     };
 
-    const newHistory = [
-      ...(historyOverride ?? messagesRef.current).slice(-MAX_CONTEXT_MESSAGES),
-      userMsg,
-    ];
+    const newHistory = [...base.slice(-MAX_CONTEXT_MESSAGES), userMsg];
 
-    const withPlaceholder: Message[] = [
-      ...newHistory,
-      {
-        role: "assistant",
-        content: "",
-        timestamp: Date.now(),
-        senderName: "EPBot",
-      },
-    ];
+    // replaceLast：用户通过询问卡片回答后，API 上下文里追加 JSON 回答，
+    // 但 UI 只清空并续写原来那条助理消息，不新增任何气泡。
+    let withPlaceholder: Message[];
+    if (mode === "replaceLast") {
+      const last = base[base.length - 1];
+      if (last?.role === "assistant") {
+        withPlaceholder = [
+          ...base.slice(0, -1),
+          { ...last, content: "", failed: false, serverSideFailed: false, waitMs: undefined },
+        ];
+      } else {
+        withPlaceholder = [...base, userMsg];
+      }
+    } else {
+      withPlaceholder = [
+        ...newHistory,
+        {
+          role: "assistant",
+          content: "",
+          timestamp: Date.now(),
+          senderName: "EPBot",
+        },
+      ];
+    }
     updateCurrentMessages(withPlaceholder);
     setInput("");
     setLoading(true);
@@ -915,6 +951,15 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
 
   const send = () => {
     if (input.trim() && !sendingRef.current) sendMessage(input.trim());
+  };
+
+  // 询问卡片回答：JSON 只进入 API 上下文，回复续写在同一条助理消息内
+  const handleClarification = (payload: string) => {
+    if (sendingRef.current) return;
+    const msgs = messagesRef.current;
+    const last = msgs[msgs.length - 1];
+    if (last?.role !== "assistant" || !ASK_TAG_RE.test(last.content)) return;
+    void sendMessage(payload, msgs, "replaceLast");
   };
 
   // Retry the last request: drop the trailing failed assistant message and
@@ -1142,6 +1187,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
 
   const currentSession = sessions.find((s) => s.id === currentSessionId);
   const currentModel = models.find((m) => m.id === selectedModel);
+  const lastMessage = messages[messages.length - 1];
+  const askCard =
+    lastMessage?.role === "assistant" ? splitAtAskTag(lastMessage.content).askTag : undefined;
   if (!isOpen) return null;
 
   return (
@@ -1602,6 +1650,8 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                           return <TypingIndicator />;
                         }
                         const parsed = parseThinking(m.content);
+                        // 询问卡片之后不渲染任何文本；卡片本体由列表底部固定呈现
+                        const visibleAnswer = splitAtAskTag(parsed.answer).before;
                         return (
                           <>
                             {(parsed.thinking || !parsed.thinkingDone) && (
@@ -1610,16 +1660,22 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                                 streaming={!parsed.thinkingDone && isStreamingLast}
                               />
                             )}
-                            {parsed.answer ? (
+                            {visibleAnswer.trim() ? (
                               // During streaming, <widget> tags are often incomplete
                               // (only `<widget name="server_` has arrived). A complete
                               // widget is rendered immediately (WidgetTag is memoized,
                               // so later tokens won't remount it / re-fire fetches).
                               // Incomplete trailing widget tags are hidden until done.
                               isStreamingLast ? (
-                                <WidgetsWithText text={hideIncompleteWidget(parsed.answer)} />
+                                <WidgetsWithText
+                                  text={hideIncompleteWidget(visibleAnswer)}
+                                  onClarification={handleClarification}
+                                />
                               ) : (
-                                <WidgetsWithText text={parsed.answer} />
+                                <WidgetsWithText
+                                  text={visibleAnswer}
+                                  onClarification={handleClarification}
+                                />
                               )
                             ) : isStreamingLast ? (
                               <TypingIndicator />
@@ -1632,6 +1688,11 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   </div>
                 ),
               )
+            )}
+            {askCard && (
+              <div className="sticky bottom-2 z-10">
+                <WidgetTag {...parseWidgetAttrs(askCard)} onClarification={handleClarification} />
+              </div>
             )}
             <div ref={bottomRef} />
           </div>
