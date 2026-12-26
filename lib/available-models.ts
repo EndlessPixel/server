@@ -69,10 +69,19 @@ function toModels(ids: string[], channel: ModelChannelId): AvailableModel[] {
   }));
 }
 
+async function safeCall<T>(name: string, fallback: T, load: () => Promise<T>): Promise<T> {
+  try {
+    return await load();
+  } catch (err) {
+    console.warn(`[models] ${name} 降级：${err instanceof Error ? err.message : String(err)}`);
+    return fallback;
+  }
+}
+
 export async function fetchAvailableModels(): Promise<AvailableModel[]> {
   const [kmszIds, openrouterIds] = await Promise.all([
-    getAvailableKmszIds(),
-    getAvailableOpenRouterIds(),
+    safeCall("DemorApi 模型列表", [], getAvailableKmszIds),
+    safeCall("OpenRouter 模型列表", [], getAvailableOpenRouterIds),
   ]);
   return [
     ...HCNSEC_MODELS,
@@ -84,10 +93,10 @@ export async function fetchAvailableModels(): Promise<AvailableModel[]> {
 
 /** 只接受白名单内的模型 ID，杜绝手填 ID 打到其它上游。 */
 export async function isModelAllowed(modelId: string): Promise<boolean> {
-  return (
-    HCNSEC_MODEL_IDS.has(modelId) ||
-    isSiliconFlowModel(modelId) ||
-    (await isKmszModel(modelId)) ||
-    (await isOpenRouterModel(modelId))
-  );
+  if (HCNSEC_MODEL_IDS.has(modelId) || isSiliconFlowModel(modelId)) return true;
+  const [kmszOk, openrouterOk] = await Promise.all([
+    safeCall("DemorApi 模型校验", false, () => isKmszModel(modelId)),
+    safeCall("OpenRouter 模型校验", false, () => isOpenRouterModel(modelId)),
+  ]);
+  return kmszOk || openrouterOk;
 }

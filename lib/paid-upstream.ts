@@ -54,14 +54,16 @@ export function isSiliconFlowModel(modelId: string): boolean {
 /** DemorApi 里已确认只是 agnes-3.0-flash 别名的条目，不重复展示 */
 const KMSZ_IGNORE_MODEL_IDS = new Set(["demo-1.0-flash"]);
 
-const KMSZ_MODELS_TTL = 5 * 60_000;
+const DYNAMIC_MODELS_TTL = 5 * 60_000;
+/** 上游 /models 抖动时不要每次请求都重试，30 秒后再探测一次 */
+const DYNAMIC_MODELS_RETRY_TTL = 30_000;
+
 let kmszModelIds: string[] = [];
-let kmszLoadedAt = 0;
+let kmszRefreshAt = 0;
 let kmszLoading: Promise<string[]> | null = null;
 
-const OPENROUTER_MODELS_TTL = 5 * 60_000;
 let openrouterFreeIds: string[] = [];
-let openrouterLoadedAt = 0;
+let openrouterRefreshAt = 0;
 let openrouterLoading: Promise<string[]> | null = null;
 
 /** 实测不可用的模型：404/401/402/403 拉黑 30 分钟，429 拉黑 5 分钟 */
@@ -113,16 +115,16 @@ function kmszCredentials(): { baseUrl: string; apiKey: string } {
   return { baseUrl, apiKey };
 }
 
-/** 从 DemorApi 动态拉取可用模型；失败时保留上次缓存 */
+/** 从 DemorApi 动态拉取可用模型；失败时保留上次缓存并降级为空列表，绝不拖垮整站模型列表 */
 export async function loadKmszModelIds(): Promise<string[]> {
   const now = Date.now();
-  if (kmszLoadedAt && now - kmszLoadedAt < KMSZ_MODELS_TTL) return kmszModelIds;
+  if (now < kmszRefreshAt) return kmszModelIds;
   if (kmszLoading) return kmszLoading;
 
   kmszLoading = (async () => {
     const { baseUrl, apiKey } = kmszCredentials();
     if (!apiKey) {
-      kmszLoadedAt = now;
+      kmszRefreshAt = now + DYNAMIC_MODELS_TTL;
       return kmszModelIds;
     }
     try {
@@ -136,10 +138,12 @@ export async function loadKmszModelIds(): Promise<string[]> {
       kmszModelIds = list
         .map((m) => m?.id)
         .filter((id): id is string => typeof id === "string" && !KMSZ_IGNORE_MODEL_IDS.has(id));
-      kmszLoadedAt = Date.now();
+      kmszRefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
     } catch (err) {
-      if (kmszModelIds.length === 0) throw err;
-      kmszLoadedAt = now;
+      console.warn(
+        `[models] DemorApi 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
+      );
+      kmszRefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
     }
     return kmszModelIds;
   })().finally(() => {
@@ -159,18 +163,16 @@ export async function getAvailableKmszIds(): Promise<string[]> {
   return ids.filter((id) => !isModelTemporarilyUnavailable(id));
 }
 
-/** 从 OpenRouter 动态拉取所有 :free 模型，对外 ID 去掉后缀；失败时保留上次缓存 */
+/** 从 OpenRouter 动态拉取所有 :free 模型，对外 ID 去掉后缀；失败时保留上次缓存并降级 */
 export async function loadOpenRouterFreeIds(): Promise<string[]> {
   const now = Date.now();
-  if (openrouterLoadedAt && now - openrouterLoadedAt < OPENROUTER_MODELS_TTL) {
-    return openrouterFreeIds;
-  }
+  if (now < openrouterRefreshAt) return openrouterFreeIds;
   if (openrouterLoading) return openrouterLoading;
 
   openrouterLoading = (async () => {
     const { baseUrl, apiKey } = openrouterCredentials();
     if (!apiKey) {
-      openrouterLoadedAt = now;
+      openrouterRefreshAt = now + DYNAMIC_MODELS_TTL;
       return openrouterFreeIds;
     }
     try {
@@ -185,11 +187,12 @@ export async function loadOpenRouterFreeIds(): Promise<string[]> {
         .map((m) => m?.id)
         .filter((id): id is string => typeof id === "string" && id.endsWith(":free"))
         .map(stripFreeSuffix);
-      openrouterLoadedAt = Date.now();
+      openrouterRefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
     } catch (err) {
-      // 已有缓存时继续服务，避免上游抖动导致模型列表突然清空
-      if (openrouterFreeIds.length === 0) throw err;
-      openrouterLoadedAt = now;
+      console.warn(
+        `[models] OpenRouter 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
+      );
+      openrouterRefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
     }
     return openrouterFreeIds;
   })().finally(() => {
