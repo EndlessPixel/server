@@ -364,7 +364,7 @@ export default function AboutPage() {
                 </details>
               </div>
 
-              <ServiceNodeMap nodes={SERVICE_NODES} />
+              <ServiceNodeMap nodes={SERVICE_NODES} className="lg:col-span-5" />
             </div>
 
             {/* 其余节点：弱化、等宽紧凑，技术细节默认收起 */}
