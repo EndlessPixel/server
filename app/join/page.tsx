@@ -4,18 +4,14 @@ import {
   AlertCircle,
   BrainCircuit,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   ExternalLink,
-  HeartHandshake,
   Megaphone,
-  MessageCircle,
   Server,
-  Wallet,
 } from "lucide-react";
-import { GithubIcon } from "@/components/icons";
 import { SimpleIcon, type FallbackName } from "@/components/simple-icon";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RecruitmentRepos } from "@/components/recruitment-repos";
 import {
   RECRUITMENT_GENERAL_REQUIREMENTS,
@@ -23,8 +19,8 @@ import {
   RECRUITMENT_NOTICE,
   RECRUITMENT_ROLES,
   RECRUITMENT_TECH,
-  type TechKey,
   type RecruitmentRole,
+  type TechKey,
 } from "@/lib/recruitment";
 
 export const metadata: Metadata = {
@@ -48,19 +44,14 @@ const ROLE_ICONS = {
   media: Megaphone,
 } as const;
 
-function TechChip({ techKey }: { techKey: TechKey }) {
-  const tech = RECRUITMENT_TECH[techKey];
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-foreground/10 bg-secondary/40 px-2 py-1 text-xs text-foreground/80">
-      <SimpleIcon
-        slug={tech.slug}
-        color={tech.color}
-        fallback={(tech.fallback ?? "code") as FallbackName}
-      />
-      {tech.label}
-    </span>
-  );
-}
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
+const NOTICES = [
+  { title: "岗位性质", text: RECRUITMENT_NOTICE.volunteer },
+  { title: "费用说明", text: RECRUITMENT_NOTICE.fees },
+  { title: "归属与认证", text: RECRUITMENT_NOTICE.ownership },
+];
 
 const HIGHLIGHT_TERMS = [
   "无任何薪资报酬",
@@ -91,6 +82,96 @@ const HIGHLIGHT_RE = new RegExp(
     .join("|")})`,
   "g",
 );
+
+function renderHighlighted(text: string) {
+  return text.split(HIGHLIGHT_RE).map((part, index) =>
+    HIGHLIGHT_TERMS.includes(part as (typeof HIGHLIGHT_TERMS)[number]) ? (
+      <strong key={index} className="font-semibold text-foreground">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
+function TechChip({ techKey }: { techKey: TechKey }) {
+  const tech = RECRUITMENT_TECH[techKey];
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-lg bg-secondary/60 px-2 py-1 text-xs text-foreground/80">
+      <SimpleIcon
+        slug={tech.slug}
+        color={tech.color}
+        fallback={(tech.fallback ?? "code") as FallbackName}
+      />
+      {tech.label}
+    </span>
+  );
+}
+
+function RoleDetails({ role, index }: { role: RecruitmentRole; index: number }) {
+  const Icon = ROLE_ICONS[role.icon];
+  const number = String(index + 1).padStart(2, "0");
+  return (
+    <details className="group" open={index === 0}>
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 py-5 [&::-webkit-details-marker]:hidden">
+        <span className="font-mono text-xs text-primary">{number}</span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary">
+          <Icon className="h-4.5 w-4.5 text-foreground/70" />
+        </span>
+        <span className="text-base font-semibold text-foreground">{role.title}</span>
+        <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground group-open:hidden">
+          展开要求 <ChevronDown className="h-4 w-4" />
+        </span>
+        <span className="ml-auto hidden items-center gap-1 text-xs text-muted-foreground group-open:inline-flex">
+          收起 <ChevronUp className="h-4 w-4" />
+        </span>
+      </summary>
+
+      <div className="pb-6 sm:pl-[4.25rem]">
+        {role.tech && role.tech.length > 0 && (
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {role.tech.map((techKey) => (
+              <TechChip key={techKey} techKey={techKey} />
+            ))}
+          </div>
+        )}
+        {role.id === "media" && (
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {RECRUITMENT_MEDIA_TOOLS.map((tool) => (
+              <span
+                key={tool.label}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-secondary/60 px-2 py-1 text-xs text-foreground/80"
+              >
+                <SimpleIcon
+                  slug={tool.slug}
+                  color={tool.color}
+                  fallback={(tool.fallback ?? "film") as FallbackName}
+                />
+                {tool.label}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          {role.sections.map((section) => (
+            <div key={section.title}>
+              <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
+              <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+                {section.items.map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/40" />
+                    <span>{renderHighlighted(item)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </details>
+  );
+}
 
 const CONTACT_APPS = [
   {
@@ -127,232 +208,138 @@ const CONTACT_APPS = [
   },
 ] as const;
 
-function renderHighlighted(text: string) {
-  return text.split(HIGHLIGHT_RE).map((part, index) =>
-    HIGHLIGHT_TERMS.includes(part as (typeof HIGHLIGHT_TERMS)[number]) ? (
-      <strong key={index} className="font-semibold text-foreground">
-        {part}
-      </strong>
-    ) : (
-      part
-    ),
-  );
-}
-
-function RoleCard({ role, index }: { role: RecruitmentRole; index: number }) {
-  const Icon = ROLE_ICONS[role.icon];
-  return (
-    <Card
-      style={{ animationDelay: `${index * 70}ms` }}
-      className="animate-in border border-foreground/10 transition-all duration-500 fade-in-0 fill-mode-both slide-in-from-bottom-3 hover:-translate-y-0.5 hover:shadow-md"
-    >
-      <CardHeader className="gap-4">
-        <div className="flex items-start gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary">
-            <Icon className="h-5 w-5 text-foreground/70" />
-          </span>
-          <div className="space-y-2">
-            <CardTitle className="text-xl">{role.title}</CardTitle>
-            <Badge variant="secondary" className="w-fit">
-              公益志愿
-            </Badge>
-          </div>
-        </div>
-      </CardHeader>
-      {role.tech && role.tech.length > 0 && (
-        <div className="px-6 pb-4">
-          <p className="mb-2 text-xs text-muted-foreground">相关技术</p>
-          <div className="flex flex-wrap gap-2">
-            {role.tech.map((techKey) => (
-              <TechChip key={techKey} techKey={techKey} />
-            ))}
-          </div>
-        </div>
-      )}
-      {role.id === "media" && (
-        <div className="px-6 pb-4">
-          <p className="mb-2 text-xs text-muted-foreground">常用工具</p>
-          <div className="flex flex-wrap gap-2">
-            {RECRUITMENT_MEDIA_TOOLS.map((tool) => (
-              <span
-                key={tool.label}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-foreground/10 bg-secondary/40 px-2 py-1 text-xs text-foreground/80"
-              >
-                <SimpleIcon
-                  slug={tool.slug}
-                  color={tool.color}
-                  fallback={(tool.fallback ?? "film") as FallbackName}
-                />
-                {tool.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      <CardContent className="space-y-5">
-        {role.sections.map((section) => (
-          <section key={section.title} className="space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
-            <ul className="space-y-1.5 text-sm leading-relaxed text-muted-foreground">
-              {section.items.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/40" />
-                  <span>{renderHighlighted(item)}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
 export default function JoinPage() {
   return (
     <div className="min-h-screen bg-background">
-      <main className="py-8">
-        <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
-          <section className="group text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 animate-in items-center justify-center rounded-2xl bg-secondary duration-500 fade-in-0 zoom-in-95">
-              <HeartHandshake className="h-7 w-7 text-foreground/70 transition-transform duration-300 group-hover:rotate-6" />
-            </div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-5xl">
+      <main className="py-12 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <header className="mb-12 border-b border-foreground/10 pb-6">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               加入我们
             </h1>
-            <p className="mx-auto mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
               {renderHighlighted(
                 "这里列出的都是公益志愿岗位。没有竞争、没有排名，下面的要求更多是协作约定，不是考核条款；有变化提前说一声就好。",
               )}
             </p>
-          </section>
+          </header>
 
-          <section className="grid gap-4 md:grid-cols-3">
-            {[
-              { title: "岗位性质", icon: HeartHandshake, text: RECRUITMENT_NOTICE.volunteer },
-              { title: "费用说明", icon: Wallet, text: RECRUITMENT_NOTICE.fees },
-              { title: "归属与认证", icon: GithubIcon, text: RECRUITMENT_NOTICE.ownership },
-            ].map((notice, index) => {
-              const Icon = notice.icon;
-              return (
-                <Card
+          {/* -------------- 01 先说清楚 -------------- */}
+          <section className="mb-16">
+            <p className={SECTION_LABEL}>01 / Before you start</p>
+            <h2 className={SECTION_TITLE}>先说清楚</h2>
+            <dl className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+              {NOTICES.map((notice) => (
+                <div
                   key={notice.title}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                  className="animate-in border border-foreground/10 transition-all duration-500 fade-in-0 fill-mode-both slide-in-from-bottom-3 hover:-translate-y-0.5 hover:shadow-md"
+                  className="grid gap-2 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6"
                 >
-                  <CardHeader className="gap-2">
-                    <Icon className="h-5 w-5 text-foreground/60" />
-                    <CardTitle className="text-base">{notice.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-sm leading-relaxed text-muted-foreground">
+                  <dt className="text-sm font-semibold text-foreground">{notice.title}</dt>
+                  <dd className="text-sm leading-relaxed text-muted-foreground">
                     {renderHighlighted(notice.text)}
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
-          <Card className="border border-foreground/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <CheckCircle2 className="h-5 w-5 text-foreground/60" />
-                通用协作约定
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ol className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                {RECRUITMENT_GENERAL_REQUIREMENTS.map((requirement, index) => (
-                  <li key={requirement} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-foreground/70">
-                      {index + 1}
-                    </span>
-                    <span>{renderHighlighted(requirement)}</span>
-                  </li>
-                ))}
-              </ol>
-            </CardContent>
-          </Card>
+          {/* -------------- 02 通用协作约定 -------------- */}
+          <section className="mb-16">
+            <p className={SECTION_LABEL}>02 / How we work</p>
+            <h2 className={SECTION_TITLE}>通用协作约定</h2>
+            <ol className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+              {RECRUITMENT_GENERAL_REQUIREMENTS.map((requirement, index) => (
+                <li
+                  key={requirement}
+                  className="flex gap-4 py-4 text-sm leading-relaxed text-muted-foreground"
+                >
+                  <span className="font-mono text-xs text-primary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{renderHighlighted(requirement)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-          <section className="space-y-5">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-foreground md:text-3xl">岗位说明</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                以下岗位均来自管理组提供的招募说明。
-              </p>
-            </div>
-            <div className="grid gap-5 lg:grid-cols-2">
+          {/* -------------- 03 开放岗位 -------------- */}
+          <section className="mb-16">
+            <p className={SECTION_LABEL}>03 / Open roles</p>
+            <h2 className={SECTION_TITLE}>开放岗位</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              以下岗位均来自管理组提供的招募说明，点击展开查看要求。
+            </p>
+            <div className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
               {RECRUITMENT_ROLES.map((role, index) => (
-                <RoleCard key={role.id} role={role} index={index} />
+                <RoleDetails key={role.id} role={role} index={index} />
               ))}
             </div>
           </section>
 
-          <RecruitmentRepos />
+          {/* -------------- 04 相关项目仓库 -------------- */}
+          <section className="mb-16">
+            <p className={SECTION_LABEL}>04 / Projects</p>
+            <h2 className={SECTION_TITLE}>相关项目仓库</h2>
+            <RecruitmentRepos />
+          </section>
 
-          <Card className="border border-foreground/10">
-            <CardHeader className="gap-2">
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <MessageCircle className="h-5 w-5 text-foreground/60" />
-                怎么申请
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-              <p>可通过以下官方渠道咨询与申请。</p>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {CONTACT_APPS.map((app) => (
-                  <a
-                    key={app.slug}
-                    href={app.href}
-                    target={app.href.startsWith("http") ? "_blank" : undefined}
-                    rel={app.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="group flex items-center gap-3 rounded-xl border border-foreground/10 bg-secondary/30 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
-                  >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-background">
-                      <SimpleIcon
-                        slug={app.slug}
-                        color={app.color}
-                        fallback={app.fallback as FallbackName}
-                        size={20}
-                      />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium text-foreground">{app.label}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {app.value}
-                      </span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-4 pt-1">
+          {/* -------------- 05 怎么申请 -------------- */}
+          <section id="apply" className="mb-12">
+            <p className={SECTION_LABEL}>05 / Apply</p>
+            <h2 className={SECTION_TITLE}>怎么申请</h2>
+            <p className="mt-2 text-sm text-muted-foreground">可通过以下官方渠道咨询与申请。</p>
+            <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {CONTACT_APPS.map((app) => (
                 <a
-                  href="https://github.com/EndlessPixel"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-foreground/70 hover:text-foreground"
+                  key={app.slug}
+                  href={app.href}
+                  target={app.href.startsWith("http") ? "_blank" : undefined}
+                  rel={app.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="group flex items-center gap-3 rounded-xl border border-foreground/10 bg-card px-3.5 py-3 transition-colors hover:border-primary/30"
                 >
-                  GitHub 账号 EndlessPixel <ExternalLink className="h-3.5 w-3.5" />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-secondary">
+                    <SimpleIcon
+                      slug={app.slug}
+                      color={app.color}
+                      fallback={app.fallback as FallbackName}
+                      size={18}
+                    />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-foreground">{app.label}</span>
+                    <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                      {app.value}
+                    </span>
+                  </span>
+                  <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
                 </a>
-                <a
-                  href="https://github.com/EndlessPixel-Studio"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-foreground/70 hover:text-foreground"
-                >
-                  GitHub 组织 EndlessPixel-Studio <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </CardContent>
-          </Card>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+              <a
+                href="https://github.com/EndlessPixel"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground"
+              >
+                GitHub 账号 EndlessPixel <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href="https://github.com/EndlessPixel-Studio"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground"
+              >
+                GitHub 组织 EndlessPixel-Studio <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </section>
 
-          <div className="flex items-start gap-3 rounded-xl border border-foreground/10 bg-secondary/30 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+          <div className="flex items-start gap-3 border-t border-foreground/10 pt-5 text-xs leading-relaxed text-muted-foreground">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               本页内容依据管理组提供的招募说明整理，没有虚构岗位、待遇或联系方式。岗位与要求如有调整，以官方公告为准。
-              <Link
-                href="/about"
-                className="ml-1 text-foreground/70 underline-offset-4 hover:underline"
-              >
+              <Link href="/about" className="ml-1 text-foreground/80 hover:underline">
                 了解我们
               </Link>
             </p>

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, GitFork, Star } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCount } from "@/lib/format";
 import { RECRUITMENT_REPOS } from "@/lib/recruitment";
 
@@ -58,61 +57,44 @@ export function RecruitmentRepos() {
   }, []);
 
   return (
-    <section className="space-y-5">
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-foreground md:text-3xl">相关项目仓库</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          这些数据来自 GitHub API，方便你先看项目再决定方向。
-        </p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {RECRUITMENT_REPOS.map((repo, index) => {
-          const stat = stats[repo.id];
-          return (
-            <Card
-              key={repo.id}
-              style={{ animationDelay: `${index * 70}ms` }}
-              className="animate-in border border-foreground/10 transition-all duration-500 fade-in-0 fill-mode-both slide-in-from-bottom-3 hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <CardHeader className="gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
-                    <GithubIcon className="h-5 w-5 text-foreground/70" />
-                  </span>
-                  <a
-                    href={`https://github.com/${repo.fullName}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    打开仓库 <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-                <div className="space-y-1">
-                  <CardTitle className="text-lg">{repo.label}</CardTitle>
-                  <p className="font-mono text-[11px] text-muted-foreground">{repo.fullName}</p>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm leading-relaxed text-muted-foreground">{repo.description}</p>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5" />
-                    {loading ? "…" : stat?.stars !== undefined ? formatCount(stat.stars) : "—"}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <GitFork className="h-3.5 w-3.5" />
-                    {loading ? "…" : stat?.forks !== undefined ? formatCount(stat.forks) : "—"}
-                  </span>
-                  {stat?.language && (
-                    <span className="rounded-full bg-secondary px-2 py-0.5">{stat.language}</span>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-    </section>
+    <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+      {RECRUITMENT_REPOS.map((repo) => {
+        const stat = stats[repo.id];
+        return (
+          <li key={repo.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+            <GithubIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-sm font-semibold text-foreground">{repo.label}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{repo.fullName}</span>
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">{repo.description}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3.5 w-3.5" />
+                {loading ? "…" : stat?.stars !== undefined ? formatCount(stat.stars) : "—"}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <GitFork className="h-3.5 w-3.5" />
+                {loading ? "…" : stat?.forks !== undefined ? formatCount(stat.forks) : "—"}
+              </span>
+              {stat?.language && (
+                <span className="rounded-full bg-secondary px-2 py-0.5">{stat.language}</span>
+              )}
+              <a
+                href={`https://github.com/${repo.fullName}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`打开仓库 ${repo.fullName}`}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
