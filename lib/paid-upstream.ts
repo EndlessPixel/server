@@ -7,6 +7,8 @@
  *   真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
  * - 硅基流动：0 元模型清单（其 `/v1/models` 不返回价格，无法动态筛免费），
  *   仅在配置 SILICONFLOW_API_KEY 时启用，作为国内直连的稳定备用线路。
+ * - DemorApi（朋友的中转）：配置 KMSZ_API_KEY 时动态拉取 `/v1/models`，
+ *   过滤掉已确认的别名模型，作为可选渠道与回退候选。
  *
  * `markModelUnavailable` 记录实测不可用的模型，避免把 404 的目录条目继续推给玩家。
  */
@@ -49,6 +51,14 @@ export function isSiliconFlowModel(modelId: string): boolean {
   return hasSiliconFlowKey() && (SILICONFLOW_FREE_MODEL_IDS as readonly string[]).includes(modelId);
 }
 
+/** DemorApi 里已确认只是 agnes-3.0-flash 别名的条目，不重复展示 */
+const KMSZ_IGNORE_MODEL_IDS = new Set(["demo-1.0-flash"]);
+
+const KMSZ_MODELS_TTL = 5 * 60_000;
+let kmszModelIds: string[] = [];
+let kmszLoadedAt = 0;
+let kmszLoading: Promise<string[]> | null = null;
+
 const OPENROUTER_MODELS_TTL = 5 * 60_000;
 let openrouterFreeIds: string[] = [];
 let openrouterLoadedAt = 0;
@@ -90,6 +100,63 @@ function siliconFlowCredentials(): { baseUrl: string; apiKey: string } {
     "https://api.siliconflow.cn/v1";
   const apiKey = process.env.SILICONFLOW_API_KEY?.trim() || "";
   return { baseUrl, apiKey };
+}
+
+export function hasKmszKey(): boolean {
+  return Boolean(process.env.KMSZ_API_KEY?.trim());
+}
+
+function kmszCredentials(): { baseUrl: string; apiKey: string } {
+  const baseUrl =
+    process.env.KMSZ_API_BASE_URL?.trim().replace(/\/+$/, "") || "http://ai.kmsz.club/v1";
+  const apiKey = process.env.KMSZ_API_KEY?.trim() || "";
+  return { baseUrl, apiKey };
+}
+
+/** 从 DemorApi 动态拉取可用模型；失败时保留上次缓存 */
+export async function loadKmszModelIds(): Promise<string[]> {
+  const now = Date.now();
+  if (kmszLoadedAt && now - kmszLoadedAt < KMSZ_MODELS_TTL) return kmszModelIds;
+  if (kmszLoading) return kmszLoading;
+
+  kmszLoading = (async () => {
+    const { baseUrl, apiKey } = kmszCredentials();
+    if (!apiKey) {
+      kmszLoadedAt = now;
+      return kmszModelIds;
+    }
+    try {
+      const res = await fetch(`${baseUrl}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`DemorApi /models 返回 ${res.status}`);
+      const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
+      const list = Array.isArray(json?.data) ? json.data : [];
+      kmszModelIds = list
+        .map((m) => m?.id)
+        .filter((id): id is string => typeof id === "string" && !KMSZ_IGNORE_MODEL_IDS.has(id));
+      kmszLoadedAt = Date.now();
+    } catch (err) {
+      if (kmszModelIds.length === 0) throw err;
+      kmszLoadedAt = now;
+    }
+    return kmszModelIds;
+  })().finally(() => {
+    kmszLoading = null;
+  });
+
+  return kmszLoading;
+}
+
+export async function isKmszModel(modelId: string): Promise<boolean> {
+  if (!hasKmszKey()) return false;
+  return (await loadKmszModelIds()).includes(modelId);
+}
+
+export async function getAvailableKmszIds(): Promise<string[]> {
+  const ids = await loadKmszModelIds();
+  return ids.filter((id) => !isModelTemporarilyUnavailable(id));
 }
 
 /** 从 OpenRouter 动态拉取所有 :free 模型，对外 ID 去掉后缀；失败时保留上次缓存 */
@@ -152,19 +219,26 @@ export async function isOpenRouterModel(modelId: string): Promise<boolean> {
 }
 
 export async function isPaidModel(modelId: string): Promise<boolean> {
-  return HCNSEC_MODEL_IDS.has(modelId) || (await isOpenRouterModel(modelId));
+  return (
+    HCNSEC_MODEL_IDS.has(modelId) ||
+    (await isKmszModel(modelId)) ||
+    (await isOpenRouterModel(modelId))
+  );
 }
 
-/** 免费（非共享额度付费）模型才允许自动回退，避免烧掉 ￥1000 共享额度 */
+/** 免费/非共享额度模型才允许自动回退，避免烧掉 ￥1000 共享额度 */
 export async function isFreeChannelModel(modelId: string): Promise<boolean> {
   return (
-    isHcnsecFreeModel(modelId) || isSiliconFlowModel(modelId) || (await isOpenRouterModel(modelId))
+    isHcnsecFreeModel(modelId) ||
+    isSiliconFlowModel(modelId) ||
+    (await isKmszModel(modelId)) ||
+    (await isOpenRouterModel(modelId))
   );
 }
 
 /**
- * 为免费模型挑选最多 2 个回退候选：优先硅基流动（国内直连、额度宽松），
- * 再补一个当前可用的 OpenRouter 免费模型；绝不回退到幻城付费模型。
+ * 为免费模型挑选最多 2 个回退候选：优先硅基流动（国内直连、额度宽松）与幻城免费，
+ * 其次 DemorApi，再补当前可用的 OpenRouter 免费模型；绝不回退到幻城付费模型。
  */
 export async function fallbackModelIdsFor(selectedModel: string): Promise<string[]> {
   if (!(await isFreeChannelModel(selectedModel))) return [];
@@ -175,6 +249,7 @@ export async function fallbackModelIdsFor(selectedModel: string): Promise<string
 
   for (const id of getAvailableSiliconFlowIds()) add(id);
   if (!isModelTemporarilyUnavailable("Qwen3.8-Flash-Next")) add("Qwen3.8-Flash-Next");
+  for (const id of await getAvailableKmszIds()) add(id);
 
   for (const id of await getAvailableOpenRouterIds()) {
     if (candidates.length >= 2) break;
@@ -197,6 +272,11 @@ export async function upstreamForModel(modelId: string): Promise<UpstreamCredent
 
   if (isSiliconFlowModel(modelId)) {
     const { baseUrl, apiKey } = siliconFlowCredentials();
+    return { baseUrl, apiKey, model: modelId };
+  }
+
+  if (await isKmszModel(modelId)) {
+    const { baseUrl, apiKey } = kmszCredentials();
     return { baseUrl, apiKey, model: modelId };
   }
 

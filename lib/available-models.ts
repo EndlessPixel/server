@@ -2,15 +2,17 @@
  * 本站可用的模型列表。
  *
  * 幻城 5 个模型人工指定；硅基流动 0 元模型人工维护清单（仅配置 Key 时启用）；
- * OpenRouter 动态从 `/v1/models` 拉取所有 `:free` 模型并剔除实测不可用的条目。
+ * DemorApi 与 OpenRouter 动态从 `/v1/models` 拉取并剔除实测不可用的条目。
  * 对外 ID 统一去掉 `:free` 后缀。`GET /api/ai/models` 与对话白名单都使用这份列表。
  */
 
 import {
   HCNSEC_MODEL_IDS,
   HCNSEC_PAID_QUOTA_NOTE,
+  getAvailableKmszIds,
   getAvailableOpenRouterIds,
   getAvailableSiliconFlowIds,
+  isKmszModel,
   isOpenRouterModel,
   isSiliconFlowModel,
 } from "@/lib/paid-upstream";
@@ -68,10 +70,14 @@ function toModels(ids: string[], channel: ModelChannelId): AvailableModel[] {
 }
 
 export async function fetchAvailableModels(): Promise<AvailableModel[]> {
-  const openrouterIds = await getAvailableOpenRouterIds();
+  const [kmszIds, openrouterIds] = await Promise.all([
+    getAvailableKmszIds(),
+    getAvailableOpenRouterIds(),
+  ]);
   return [
     ...HCNSEC_MODELS,
     ...toModels(getAvailableSiliconFlowIds(), "siliconflow"),
+    ...toModels(kmszIds, "kmsz"),
     ...toModels(openrouterIds, "openrouter"),
   ];
 }
@@ -81,6 +87,7 @@ export async function isModelAllowed(modelId: string): Promise<boolean> {
   return (
     HCNSEC_MODEL_IDS.has(modelId) ||
     isSiliconFlowModel(modelId) ||
+    (await isKmszModel(modelId)) ||
     (await isOpenRouterModel(modelId))
   );
 }

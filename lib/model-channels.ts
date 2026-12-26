@@ -1,6 +1,11 @@
-import { HCNSEC_MODEL_IDS, isOpenRouterModel, isSiliconFlowModel } from "@/lib/paid-upstream";
+import {
+  HCNSEC_MODEL_IDS,
+  isKmszModel,
+  isOpenRouterModel,
+  isSiliconFlowModel,
+} from "@/lib/paid-upstream";
 
-export type ModelChannelId = "huancheng" | "siliconflow" | "openrouter";
+export type ModelChannelId = "huancheng" | "siliconflow" | "kmsz" | "openrouter";
 
 export const MODEL_CHANNELS: Record<
   ModelChannelId,
@@ -20,6 +25,13 @@ export const MODEL_CHANNELS: Record<
     badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     dotClass: "bg-emerald-500",
   },
+  kmsz: {
+    label: "DemorApi",
+    short: "DemorApi",
+    description: "备用中转，动态获取可用模型",
+    badgeClass: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    dotClass: "bg-rose-500",
+  },
   openrouter: {
     label: "OpenRouter",
     short: "OpenRouter",
@@ -33,6 +45,7 @@ export const MODEL_CHANNELS: Record<
 export async function resolveModelChannel(modelId: string): Promise<ModelChannelId | null> {
   if (HCNSEC_MODEL_IDS.has(modelId)) return "huancheng";
   if (isSiliconFlowModel(modelId)) return "siliconflow";
+  if (await isKmszModel(modelId)) return "kmsz";
   if (await isOpenRouterModel(modelId)) return "openrouter";
   return null;
 }
