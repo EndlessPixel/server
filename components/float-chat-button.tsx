@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,9 @@ export function FloatChatButton() {
             transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
             className="mb-4"
           >
-            <EPBotChat isOpen={open} onClose={handleClose} />
+            {typeof document !== "undefined"
+              ? createPortal(<EPBotChat isOpen={open} onClose={handleClose} />, document.body)
+              : null}
           </motion.div>
         )}
       </AnimatePresence>

@@ -381,6 +381,47 @@ const getStorageUsagePercent = (): number => {
   }
 };
 
+/** 侧边栏会话按时间分组（DeepSeek / 豆包风格） */
+const SESSION_GROUP_LABELS = ["今天", "昨天", "7 天内", "30 天内", "更早"] as const;
+type SessionGroupLabel = (typeof SESSION_GROUP_LABELS)[number];
+function groupSessions(sessions: Session[]): { label: SessionGroupLabel; items: Session[] }[] {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const startOfYesterday = startOfToday.getTime() - day;
+  const buckets = new Map<SessionGroupLabel, Session[]>();
+  for (const s of [...sessions].sort((a, b) => b.createdAt - a.createdAt)) {
+    const label: SessionGroupLabel =
+      s.createdAt >= startOfToday.getTime()
+        ? "今天"
+        : s.createdAt >= startOfYesterday
+          ? "昨天"
+          : now - s.createdAt < 7 * day
+            ? "7 天内"
+            : now - s.createdAt < 30 * day
+              ? "30 天内"
+              : "更早";
+    const list = buckets.get(label) ?? [];
+    list.push(s);
+    buckets.set(label, list);
+  }
+  return SESSION_GROUP_LABELS.filter((label) => buckets.has(label)).map((label) => ({
+    label,
+    items: buckets.get(label)!,
+  }));
+}
+
+/** 空对话欢迎页的快捷提问（元宝风格） */
+const QUICK_PROMPTS = [
+  { label: "服务器怎么进？", prompt: "服务器地址是什么？怎么进服？" },
+  { label: "推荐哪个整合包？", prompt: "推荐哪个版本的官方整合包？", highlight: true },
+  { label: "我的背包里有什么？", prompt: "我的背包里有什么？" },
+  { label: "需要哪个 Java 版本？", prompt: "下载客户端需要哪个 Java 版本？" },
+  { label: "服务器在线人数", prompt: "服务器现在有多少人在线？" },
+  { label: "客服支持时间", prompt: "客服支持时间是什么时候？" },
+];
+
 const generateTitle = (messages: Message[]): string => {
   const firstUserMsg = messages.find((m) => m.role === "user")?.content || "";
   return firstUserMsg.slice(0, 20) + (firstUserMsg.length > 20 ? "…" : "") || "新对话";
@@ -1483,43 +1524,90 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             </div>
           </div>
 
+          {!sidebarCollapsed && (
+            <div className="shrink-0 px-3 pb-2">
+              <button
+                onClick={createNewSession}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-foreground px-3 py-2 text-xs font-medium text-background transition-colors hover:bg-foreground/90"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                开启新对话
+              </button>
+            </div>
+          )}
+
           <div className="flex-1 space-y-1 overflow-y-auto p-2">
-            {sessions
-              .sort((a, b) => b.createdAt - a.createdAt)
-              .map((session) => (
-                <div
-                  key={session.id}
-                  className={cn(
-                    "group flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors duration-200",
-                    session.id === currentSessionId
-                      ? "bg-secondary font-medium"
-                      : "hover:bg-secondary/60",
-                    sidebarCollapsed && "justify-center px-2",
-                  )}
-                  onClick={() => switchSession(session.id)}
-                  title={sidebarCollapsed ? session.title : undefined}
-                >
-                  {sidebarCollapsed ? (
-                    <div className="flex h-5 w-5 items-center justify-center rounded bg-foreground/10 text-xs font-medium text-foreground/60">
-                      {session.title.charAt(0)}
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex-1 truncate text-sm text-foreground">{session.title}</div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteSession(session.id);
-                        }}
-                        className="rounded p-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              ))}
+            {groupSessions(sessions).map((group) => (
+              <div key={group.label} className="space-y-1">
+                {!sidebarCollapsed && (
+                  <div className="px-3 pt-2 pb-1 text-[11px] font-medium text-muted-foreground/70">
+                    {group.label}
+                  </div>
+                )}
+                {group.items.map((session) => (
+                  <div
+                    key={session.id}
+                    className={cn(
+                      "group flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 transition-colors duration-200",
+                      session.id === currentSessionId
+                        ? "bg-secondary font-medium"
+                        : "hover:bg-secondary/60",
+                      sidebarCollapsed && "justify-center px-2",
+                    )}
+                    onClick={() => switchSession(session.id)}
+                    title={sidebarCollapsed ? session.title : undefined}
+                  >
+                    {sidebarCollapsed ? (
+                      <div className="flex h-5 w-5 items-center justify-center rounded bg-foreground/10 text-xs font-medium text-foreground/60">
+                        {session.title.charAt(0)}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex-1 truncate text-sm text-foreground">
+                          {session.title}
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteSession(session.id);
+                          }}
+                          className="rounded p-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
+
+          {!sidebarCollapsed && (
+            <div className="shrink-0 border-t border-foreground/10 p-3">
+              <div className="flex items-center gap-2 rounded-xl bg-secondary/40 px-2.5 py-2">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                  {aiConsent ? "玩" : "EP"}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-medium text-foreground">
+                    {aiConsent === null ? "未登录" : "已登录 · EndlessPixel"}
+                  </div>
+                  <div className="truncate text-[11px] text-muted-foreground">
+                    {aiConsent ? "玩家数据已授权" : "点击顶部按钮授权"}
+                  </div>
+                </div>
+                {aiConsent === null && (
+                  <a
+                    href="/login"
+                    className="shrink-0 rounded-md px-2 py-1 text-[11px] text-primary hover:bg-primary/10"
+                  >
+                    登录
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 右侧主内容区 */}
@@ -1764,28 +1852,48 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           >
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-                <MessageCircle className="mb-4 h-16 w-16 opacity-30" />
-                <p className="text-lg font-medium">EPBot 客服助手</p>
-                <p className="mt-2 text-sm">有什么我可以帮助你的吗？</p>
-                <div className="mt-6 flex max-w-sm flex-col items-center gap-2 rounded-xl border border-foreground/10 bg-secondary/40 px-4 py-3">
-                  <p className="text-xs leading-relaxed">
-                    想让 AI 查你的背包、账号状态等个人数据？需要先授权读取。
-                  </p>
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                  <MessageCircle className="h-7 w-7" />
+                </div>
+                <p className="text-xl font-semibold text-foreground">有什么我能帮你的吗？</p>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  EndlessPixel 服务器 · EPBot 客服助手
+                </p>
+                <div className="mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+                  {QUICK_PROMPTS.map((item) => (
+                    <button
+                      key={item.label}
+                      onClick={() => void sendMessage(item.prompt)}
+                      className={cn(
+                        "rounded-full border px-3.5 py-1.5 text-xs transition-colors",
+                        item.highlight
+                          ? "border-primary/30 bg-primary/12 text-primary hover:bg-primary/20"
+                          : "border-foreground/10 bg-secondary/40 text-foreground/80 hover:bg-secondary hover:text-foreground",
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-6 flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-xl border border-foreground/10 bg-secondary/30 px-4 py-2.5">
+                  <span className="text-[11px] text-muted-foreground">
+                    想让 AI 查你的背包、账号状态？先授权读取
+                  </span>
                   <button
                     onClick={handleConsentClick}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
+                      "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors",
                       aiConsent
                         ? "bg-primary/15 text-primary hover:bg-primary/25"
                         : "bg-foreground text-background hover:bg-foreground/90",
                     )}
                   >
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <ShieldCheck className="h-3 w-3" />
                     {aiConsent
-                      ? "玩家数据已授权（点击关闭）"
+                      ? "已授权（点击关闭）"
                       : aiConsent === null
-                        ? "登录并授权玩家数据"
-                        : "允许 AI 读取我的玩家数据"}
+                        ? "登录并授权"
+                        : "允许 AI 读取玩家数据"}
                   </button>
                 </div>
               </div>
@@ -1985,38 +2093,62 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             <div ref={bottomRef} />
           </div>
 
-          <div className="flex shrink-0 items-end gap-3 bg-background p-4">
-            <textarea
-              ref={textareaRef}
-              className="max-h-36 min-h-10.5 flex-1 resize-none overflow-y-auto rounded-xl border border-foreground/10 bg-card px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              onCompositionStart={() => {
-                composingRef.current = true;
-              }}
-              onCompositionEnd={() => {
-                composingRef.current = false;
-              }}
-              placeholder="输入消息... (Shift+Enter 换行)"
-              disabled={loading}
-              rows={1}
-            />
-            <button
-              onClick={loading ? cancelCurrentRequest : send}
-              disabled={loading ? false : !input.trim()}
-              aria-label={loading ? "停止生成" : "发送"}
-              className="flex items-center justify-center rounded-xl bg-foreground p-3 text-background transition-colors hover:bg-foreground/85 disabled:opacity-40"
-            >
-              {loading ? <Square className="h-5 w-5" /> : <Send className="h-5 w-5" />}
-            </button>
+          <div className="shrink-0 bg-background px-4 pt-3 pb-1">
+            <div className="rounded-2xl border border-foreground/10 bg-card p-2 shadow-sm transition-colors focus-within:border-primary/40">
+              <textarea
+                ref={textareaRef}
+                className="max-h-36 min-h-9 w-full resize-none overflow-y-auto bg-transparent px-2 py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                onCompositionStart={() => {
+                  composingRef.current = true;
+                }}
+                onCompositionEnd={() => {
+                  composingRef.current = false;
+                }}
+                placeholder="发消息或输入问题...（Shift+Enter 换行）"
+                disabled={loading}
+                rows={1}
+              />
+              <div className="mt-1 flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !deepThinking;
+                      setDeepThinking(next);
+                      localStorage.setItem(DEEP_THINKING_KEY, String(next));
+                    }}
+                    title="开启后 AI 会先输出可折叠的思考过程"
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
+                      deepThinking
+                        ? "bg-primary/15 text-primary hover:bg-primary/25"
+                        : "text-muted-foreground hover:bg-secondary",
+                    )}
+                  >
+                    <Brain className="h-3.5 w-3.5" />
+                    深度思考
+                  </button>
+                  <span className="hidden text-[11px] text-muted-foreground/60 sm:inline">
+                    AI 回复仅供参考
+                  </span>
+                </div>
+                <button
+                  onClick={loading ? cancelCurrentRequest : send}
+                  disabled={loading ? false : !input.trim()}
+                  aria-label={loading ? "停止生成" : "发送"}
+                  className="flex items-center justify-center rounded-xl bg-foreground p-2 text-background transition-colors hover:bg-foreground/85 disabled:opacity-40"
+                >
+                  {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="flex shrink-0 justify-between gap-4 border-t border-foreground/10 bg-background px-4 py-2 text-[11px] text-muted-foreground">
-            <span>AI 回复仅供参考</span>
-            {currentModel && (
-              <span className="hidden max-w-64 truncate sm:inline">{currentModel.name}</span>
-            )}
+          <div className="flex shrink-0 justify-end bg-background px-4 py-1.5 text-[11px] text-muted-foreground">
+            {currentModel && <span className="max-w-72 truncate">{currentModel.name}</span>}
           </div>
         </div>
       </div>
