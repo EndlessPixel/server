@@ -3,22 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowLeft,
-  Calendar,
-  User,
-  MessageSquare,
-  ExternalLink,
-  Tag,
-  GitPullRequest,
-  AlertCircle,
-  CheckCircle,
-  Clock,
-  Eye,
-} from "lucide-react";
+import { ArrowLeft, Calendar, User, MessageSquare, ExternalLink, AlertCircle } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -182,310 +170,150 @@ export default function GitHubIssueDetail({ owner, repo }: { owner: string; repo
   const timeAgo = formatTimeAgo(issue.updated_at);
 
   return (
-    <>
-      <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl space-y-8">
-          {/* 头部 */}
-          <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" asChild className="flex items-center gap-2">
-                  <Link href="../issues">
-                    <ArrowLeft className="h-4 w-4" />
-                    返回问题列表
-                  </Link>
-                </Button>
-                <Badge variant="secondary" className="bg-secondary text-foreground/70">
-                  #{issue.number}
-                </Badge>
-              </div>
-              <h1 className="text-3xl font-bold text-foreground md:text-4xl">问题详情</h1>
-              <p className="text-muted-foreground">
-                {isPR ? "Pull Request" : "Issue"} 的详细信息和讨论
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Button
+    <main className="min-h-screen bg-background py-12 md:py-20">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <header className="mb-10 border-b border-foreground/10 pb-6">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <Link href="../issues" className="inline-flex items-center gap-1 hover:text-foreground">
+              <ArrowLeft className="h-3.5 w-3.5" /> 返回问题列表
+            </Link>
+            <span className="font-mono">#{issue.number}</span>
+          </div>
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {issue.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <button
+                type="button"
                 onClick={refreshData}
-                variant="outline"
-                size="sm"
-                className="flex items-center gap-2"
+                className="text-muted-foreground hover:text-foreground"
               >
-                <Clock className="h-4 w-4" />
                 刷新
-              </Button>
-              <Button asChild size="sm">
-                <a
-                  href={issue.html_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <ExternalLink className="h-4 w-4" />在 GitHub 查看
-                </a>
-              </Button>
+              </button>
+              <a
+                href={issue.html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-foreground hover:underline"
+              >
+                在 GitHub 查看 <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
+        </header>
 
-          {/* 统计卡片 */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <Card className="rounded-xl border-border bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-secondary p-2 text-foreground/60">
-                    <User className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 text-sm font-medium text-foreground/80">创建者</div>
-                    <div className="truncate text-lg font-semibold text-foreground">
-                      {issue.user.login}
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">问题报告者</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-xl border-border bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-secondary p-2 text-foreground/60">
-                    <Calendar className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 text-sm font-medium text-foreground/80">创建时间</div>
-                    <div className="truncate text-lg font-semibold text-foreground">
-                      {new Date(issue.created_at).toLocaleDateString("zh-CN")}
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      {formatTimeAgo(issue.created_at)}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-xl border-border bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-secondary p-2 text-foreground/60">
-                    <MessageSquare className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 text-sm font-medium text-foreground/80">评论数</div>
-                    <div className="truncate text-lg font-semibold text-foreground">
-                      {issue.comments}
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">讨论数量</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-xl border-border bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-secondary p-2 text-foreground/60">
-                    {isPR ? (
-                      <GitPullRequest className="h-5 w-5" />
-                    ) : issue.state === "open" ? (
-                      <AlertCircle className="h-5 w-5" />
-                    ) : (
-                      <CheckCircle className="h-5 w-5" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 text-sm font-medium text-foreground/80">状态</div>
-                    <div className="truncate text-lg font-semibold text-foreground">
-                      <Badge
-                        variant={issue.state === "open" ? "default" : "secondary"}
-                        className="bg-secondary text-foreground/70"
-                      >
-                        {isPR ? "Pull Request" : issue.state === "open" ? "开放" : "已关闭"}
-                      </Badge>
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      {isPR ? "代码变更请求" : "问题状态"}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* 标签 */}
-          {issue.labels.length > 0 && (
-            <Card className="rounded-xl border-border bg-card/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="mb-4 flex items-center gap-3">
-                  <Tag className="h-5 w-5 text-muted-foreground" />
-                  <h3 className="font-semibold text-foreground">标签</h3>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {issue.labels.map((lb) => (
-                    <Badge
-                      key={lb.name}
-                      variant="outline"
-                      className="border-2 px-3 py-1 text-sm font-medium"
-                      style={{
-                        backgroundColor: `#${lb.color}20`,
-                        borderColor: `#${lb.color}`,
-                        color: getContrastColor(lb.color),
-                      }}
-                    >
-                      {lb.name}
-                    </Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* 问题内容 */}
-          <Card className="rounded-xl border-border bg-card/80 backdrop-blur-sm">
-            <CardHeader className="pb-4">
-              <CardTitle className="flex items-center gap-3 text-xl">
-                {isPR ? (
-                  <GitPullRequest className="h-6 w-6 text-foreground/60" />
-                ) : issue.state === "open" ? (
-                  <AlertCircle className="h-6 w-6 text-foreground/60" />
-                ) : (
-                  <CheckCircle className="h-6 w-6 text-foreground/60" />
-                )}
-                <span className="text-foreground">{issue.title}</span>
-              </CardTitle>
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Clock className="h-4 w-4" />
-                  最后更新 {timeAgo}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Eye className="h-4 w-4" />#{issue.number}
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {issue.body ? (
-                <div className="prose prose-sm max-w-none">
-                  <div className="rounded-xl border-border bg-muted/50 p-6">
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[rehypeRaw]}
-                      components={{
-                        a: ({ node, ...props }) => {
-                          void node;
-                          return (
-                            <a
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-foreground/70 underline hover:text-foreground"
-                              {...props}
-                            />
-                          );
-                        },
-                        code: ({ className, children }) => {
-                          const isBlock = /language-/.test(className ?? "");
-                          return (
-                            <code
-                              className={
-                                isBlock
-                                  ? "block overflow-x-auto rounded-lg bg-muted p-3 text-sm"
-                                  : "rounded bg-muted px-1 py-0.5 text-sm"
-                              }
-                            >
-                              {children}
-                            </code>
-                          );
-                        },
-                      }}
-                    >
-                      {issue.body}
-                    </ReactMarkdown>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-xl border-border bg-muted/50 py-12 text-center text-muted-foreground">
-                  <MessageSquare className="mx-auto mb-4 h-12 w-12 opacity-50" />
-                  <p className="text-lg">暂无问题描述</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* 评论列表 */}
-          {comments.length > 0 ? (
-            <section>
-              <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-lg bg-primary/10 p-2">
-                  <MessageSquare className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold text-foreground">讨论评论</h2>
-                  <p className="text-sm text-muted-foreground">共 {comments.length} 条评论</p>
-                </div>
-              </div>
-              <div className="space-y-6">
-                {comments.map((c) => (
-                  <Card key={c.id} className="rounded-xl border-border bg-card/80 backdrop-blur-sm">
-                    <CardContent className="p-6">
-                      <div className="mb-4 flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={c.user.avatar_url}
-                            alt={c.user.login}
-                            className="h-10 w-10 rounded-full border-2 border-border"
-                          />
-                          <div>
-                            <div className="font-semibold text-foreground">{c.user.login}</div>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <Clock className="h-3 w-3" />
-                              <span>{formatTimeAgo(c.created_at)}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-xs text-muted-foreground/60">#{c.id}</div>
-                      </div>
-                      <div className="prose prose-sm max-w-none">
-                        <div className="rounded-lg border-border bg-muted/50 p-4 text-foreground/80">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.body}</ReactMarkdown>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </section>
-          ) : (
-            <Card className="border-dashed text-center">
-              <CardContent className="py-16">
-                <MessageSquare className="mx-auto mb-4 h-16 w-16 text-muted-foreground/40" />
-                <h3 className="mb-2 text-lg font-semibold text-foreground">暂无评论</h3>
-                <p className="text-muted-foreground">成为第一个参与讨论的人</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* 页脚说明 */}
-          <Card className="border-border bg-card/50 backdrop-blur-sm">
-            <CardContent className="p-6 text-center text-sm text-muted-foreground">
-              <p>
-                数据来自{" "}
-                <a
-                  href={`https://github.com/${owner}/${repo}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-foreground/70 underline hover:text-foreground"
-                >
-                  GitHub Repository
-                </a>
-                。自动更新，缓存时间 30 秒。
-              </p>
-              <p className="mt-2">想要参与讨论？点击右上角在 GitHub 中查看完整对话。</p>
-            </CardContent>
-          </Card>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-foreground/10 py-4 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <User className="h-3.5 w-3.5" /> {issue.user.login}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5" />{" "}
+            {new Date(issue.created_at).toLocaleDateString("zh-CN")}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <MessageSquare className="h-3.5 w-3.5" /> {issue.comments} 条评论
+          </span>
+          <Badge variant={issue.state === "open" ? "default" : "secondary"} className="text-[11px]">
+            {isPR ? "Pull Request" : issue.state === "open" ? "开放" : "已关闭"}
+          </Badge>
+          {issue.labels.map((lb) => (
+            <span
+              key={lb.name}
+              className="rounded-full px-2 py-0.5 text-[11px]"
+              style={{ backgroundColor: `#${lb.color}20`, color: getContrastColor(lb.color) }}
+            >
+              {lb.name}
+            </span>
+          ))}
         </div>
-      </main>
-    </>
+
+        <section className="mt-10">
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-primary uppercase">
+            01 / Description
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            问题描述
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">最后更新 {timeAgo}</p>
+          <div className="mt-5">
+            {issue.body ? (
+              <div className="prose prose-sm max-w-none">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
+                  components={{
+                    a: ({ node, ...props }) => {
+                      void node;
+                      return (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-foreground/70 underline hover:text-foreground"
+                          {...props}
+                        />
+                      );
+                    },
+                    code: ({ className, children }) => {
+                      const isBlock = /language-/.test(className ?? "");
+                      return (
+                        <code
+                          className={
+                            isBlock
+                              ? "block overflow-x-auto rounded-lg bg-muted p-3 text-sm"
+                              : "rounded bg-muted px-1 py-0.5 text-sm"
+                          }
+                        >
+                          {children}
+                        </code>
+                      );
+                    },
+                  }}
+                >
+                  {issue.body}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">暂无问题描述</p>
+            )}
+          </div>
+        </section>
+
+        <section className="mt-12">
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-primary uppercase">
+            02 / Comments
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            讨论评论
+          </h2>
+          {comments.length > 0 ? (
+            <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+              {comments.map((c) => (
+                <li key={c.id} className="py-5">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={c.user.avatar_url}
+                      alt={c.user.login}
+                      className="h-8 w-8 rounded-full border border-foreground/10"
+                    />
+                    <span className="text-sm font-semibold text-foreground">{c.user.login}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatTimeAgo(c.created_at)}
+                    </span>
+                  </div>
+                  <div className="prose prose-sm mt-3 max-w-none text-foreground/80">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.body}</ReactMarkdown>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-6 border-y border-foreground/10 py-8 text-center text-sm text-muted-foreground">
+              暂无评论
+            </p>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }

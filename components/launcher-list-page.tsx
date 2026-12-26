@@ -1,64 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { launcherRepos } from "@/lib/launcherMeta";
-import {
-  ArrowLeft,
-  Download,
-  Sparkles,
-  Rocket,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  FileQuestion,
-} from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BackButton } from "@/components/help-section";
+import { PageHeader, ContentContainer } from "@/components/page-primitives";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: { type: "spring" as const, stiffness: 100, damping: 12 },
-  },
-};
-
-const cardHoverVariants = {
-  hover: {
-    y: -8,
-    scale: 1.02,
-    transition: { type: "spring" as const, stiffness: 400, damping: 25 },
-  },
-};
-
-function LauncherCardSkeleton() {
-  return (
-    <div className="rounded-2xl bg-card p-8 shadow-sm">
-      <div className="space-y-4">
-        <Skeleton className="h-6 w-32 rounded-full" />
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-4 w-full" />
-        <div className="flex items-center justify-between border-t border-foreground/5 pt-4">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-10 w-10 rounded-full" />
-        </div>
-      </div>
-    </div>
-  );
-}
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
 
 export function LauncherListPage() {
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [repoStatus, setRepoStatus] = useState<Record<string, boolean | "empty">>({});
 
@@ -106,211 +59,85 @@ export function LauncherListPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background">
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <motion.div
-          className="mb-16 text-center"
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, type: "spring" }}
-            className="mb-6 inline-flex items-center gap-2 rounded-2xl bg-secondary px-6 py-3 text-base font-semibold shadow-sm"
-          >
-            <Sparkles className="h-5 w-5 text-foreground/60" />
-            <span className="text-foreground/70">最后更新：2025/05/25</span>
-          </motion.div>
-          <motion.h1
-            className="mb-6 text-5xl font-bold tracking-tight text-foreground md:text-6xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-          >
-            选择您的启动器
-          </motion.h1>
-          <motion.p
-            className="mx-auto max-w-3xl text-xl leading-relaxed text-muted-foreground"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          >
-            下面这些启动器我们自己也用过，挑顺手的就行
-          </motion.p>
-        </motion.div>
+    <ContentContainer className="py-12 md:py-20">
+      <PageHeader
+        title="启动器下载"
+        description="挑一个顺手的启动器，进服玩。"
+        actions={<BackButton href="/downloads" label="返回下载页面" />}
+      />
 
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-          className="mb-12"
-        >
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-3 rounded-2xl bg-card px-6 py-3 shadow-sm transition-all duration-300 hover:shadow-md"
-            aria-label="返回首页"
-          >
-            <motion.div whileHover={{ x: -3 }} transition={{ type: "spring", stiffness: 400 }}>
-              <ArrowLeft className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-foreground" />
-            </motion.div>
-            <span className="font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-              返回首页
-            </span>
-          </Link>
-        </motion.div>
-
-        <AnimatePresence mode="wait">
-          {loading ? (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="grid gap-8 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {Array.from({ length: 6 }).map((_, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  <LauncherCardSkeleton />
-                </motion.div>
-              ))}
-            </motion.div>
-          ) : (
-            <motion.section
-              key="content"
-              className="grid gap-8 md:grid-cols-2 lg:grid-cols-3"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {launcherRepos.map((r) => {
-                const status = getReleaseStatus(r);
-                return (
-                  <motion.div
-                    key={r.key}
-                    variants={itemVariants}
-                    whileHover="hover"
-                    onHoverStart={() => setHoveredCard(r.key)}
-                    onHoverEnd={() => setHoveredCard(null)}
+      <section className="mb-12">
+        <p className={SECTION_LABEL}>01 / Launchers</p>
+        <h2 className={SECTION_TITLE}>可选启动器</h2>
+        {loading ? (
+          <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <li key={i} className="flex items-center gap-4 py-4">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="ml-auto h-4 w-16" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+            {launcherRepos.map((r, index) => {
+              const status = getReleaseStatus(r);
+              return (
+                <li key={r.key}>
+                  <Link
+                    href={`/downloads/launcher/${r.key}`}
+                    className="group grid gap-2 py-4 sm:grid-cols-[2.5rem_1fr_auto] sm:items-center sm:gap-5"
                   >
-                    <Link
-                      href={`/downloads/launcher/${r.key}`}
-                      className="group relative block"
-                      aria-label={`下载 ${r.displayName} 启动器`}
-                    >
-                      <motion.div
-                        variants={cardHoverVariants}
-                        className="relative overflow-hidden rounded-2xl bg-card p-8 shadow-sm transition-shadow duration-500 hover:shadow-md"
-                      >
-                        <div className="relative z-10">
-                          {status === true ? (
-                            <motion.div
-                              className="mb-4 inline-flex items-center gap-2 rounded-full bg-foreground/5 px-4 py-1.5 text-xs font-medium text-foreground/70"
-                              initial={{ opacity: 0, scale: 0.8 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.1, type: "spring" }}
-                            >
-                              <CheckCircle className="h-3.5 w-3.5 text-foreground/50" />
-                              已验证 - Releases已存在
-                            </motion.div>
-                          ) : status === "empty" ? (
-                            <motion.div
-                              className="mb-4 inline-flex items-center gap-2 rounded-full bg-foreground/5 px-4 py-1.5 text-xs font-medium text-foreground/70"
-                              initial={{ opacity: 0, scale: 0.8 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.1, type: "spring" }}
-                            >
-                              <FileQuestion className="h-3.5 w-3.5 text-foreground/40" />
-                              已验证 - Releases存在但无发布文件
-                            </motion.div>
-                          ) : status === false ? (
-                            <motion.div
-                              className="mb-4 inline-flex items-center gap-2 rounded-full bg-destructive/5 px-4 py-1.5 text-xs font-medium text-destructive/80"
-                              initial={{ opacity: 0, scale: 0.8 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.1, type: "spring" }}
-                            >
-                              <XCircle className="h-3.5 w-3.5 text-destructive/60" />
-                              已验证 - Releases不存在
-                            </motion.div>
-                          ) : (
-                            <motion.div
-                              className="mb-4 inline-flex items-center gap-2 rounded-full bg-foreground/5 px-4 py-1.5 text-xs font-medium text-foreground/60"
-                              initial={{ opacity: 0, scale: 0.8 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.1, type: "spring" }}
-                            >
-                              <AlertCircle className="h-3.5 w-3.5 text-foreground/40" />
-                              Releases存在性未验证
-                            </motion.div>
-                          )}
-                          <h3 className="mb-3 text-2xl font-bold text-foreground">
-                            {r.displayName}
-                          </h3>
+                    <span className="font-mono text-xs text-primary">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-foreground">{r.displayName}</h3>
+                      <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                        {r.owner}/{r.repo}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs">
+                      {status === true && (
+                        <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                          <span className="h-2 w-2 rounded-full bg-emerald-500" /> 可下载
+                        </span>
+                      )}
+                      {status === "empty" && (
+                        <span className="text-muted-foreground">暂无发布文件</span>
+                      )}
+                      {status === false && (
+                        <span className="text-muted-foreground">暂无 Releases</span>
+                      )}
+                      <span className="inline-flex items-center gap-1 text-muted-foreground group-hover:text-foreground">
+                        进入 <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
-                          <div className="flex items-center justify-between border-t border-foreground/5 pt-4">
-                            <div className="flex items-center text-sm font-semibold text-muted-foreground transition-colors group-hover:text-foreground">
-                              <span>立即下载</span>
-                              <motion.div
-                                animate={{ x: hoveredCard === r.key ? 5 : 0 }}
-                                transition={{ type: "spring", stiffness: 500 }}
-                              >
-                                <Download className="ml-2 h-4 w-4" />
-                              </motion.div>
-                            </div>
-                            <motion.div
-                              className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background shadow-sm"
-                              whileHover={{ scale: 1.1, rotate: 90 }}
-                              transition={{ type: "spring", stiffness: 400 }}
-                            >
-                              <Rocket className="h-4 w-4" />
-                            </motion.div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    </Link>
-                  </motion.div>
-                );
-              })}
-            </motion.section>
-          )}
-        </AnimatePresence>
-
-        <motion.div
-          className="mt-16 border-t border-foreground/5 pt-8 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.6 }}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-foreground/10 pt-5 text-xs text-muted-foreground">
+        <Link
+          href="/downloads/custom_downloads"
+          className="inline-flex items-center gap-1 hover:text-foreground"
         >
-          <p className="text-sm text-muted-foreground">
-            找不到您需要的启动器？{" "}
-            <Link
-              href="/downloads/custom_downloads"
-              className="font-medium text-foreground hover:underline"
-              aria-label="前往自定义下载页面"
-            >
-              尝试自定义下载
-            </Link>
-            。或者，您也可以
-            <Link
-              href="https://github.com/EndlessPixel/server/blob/main/lib/launcherMeta.ts"
-              className="font-medium text-foreground hover:underline"
-              aria-label="前往 GitHub 贡献新启动器代码"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              贡献新的启动器代码
-            </Link>
-            。
-          </p>
-        </motion.div>
+          自定义下载 <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+        <a
+          href="https://github.com/EndlessPixel/server/blob/main/lib/launcherMeta.ts"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 hover:text-foreground"
+        >
+          贡献新的启动器 <ExternalLink className="h-3.5 w-3.5" />
+        </a>
       </div>
-    </div>
+    </ContentContainer>
   );
 }

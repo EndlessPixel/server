@@ -1,21 +1,17 @@
 import Link from "next/link";
 import React from "react";
 import type { Metadata } from "next";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import {
   Server,
   Globe,
   Activity,
   ArrowRight,
-  Users,
   Bot,
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
 import { probeAllServices, type ServiceProbe, type ServiceState } from "@/lib/status-probes";
 import {
-  HISTORY_DAYS,
   fetchStatusHistory,
   formatRatio,
   type CheckRecord,
@@ -52,6 +48,9 @@ export const metadata: Metadata = {
  */
 export const revalidate = 300;
 
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
 /** 状态 → 展示用的颜色与文案 */
 const STATE_META: Record<ServiceState, { label: string; dot: string; text: string }> = {
   ok: { label: "运行正常", dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },
@@ -68,7 +67,7 @@ const SERVICE_ICONS: Record<string, React.ElementType> = {
   monitor: Activity,
 };
 
-const ServiceCard: React.FC<{
+const ServiceRow: React.FC<{
   service: ServiceProbe;
   history?: ServiceHistory;
   records?: CheckRecord[];
@@ -79,71 +78,56 @@ const ServiceCard: React.FC<{
   const meta = STATE_META[service.state];
 
   return (
-    <Card className="group rounded-2xl border-foreground/8 bg-card backdrop-blur-sm transition-all duration-300 hover:border-foreground/12 hover:shadow-xl">
-      <CardContent className="flex h-full flex-col p-5 sm:p-6">
-        <div className="mb-4 flex items-start gap-3">
-          <div className="rounded-xl bg-secondary p-3 text-foreground/70">
-            <Icon className="h-6 w-6" aria-hidden="true" />
+    <li className="py-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary">
+            <Icon className="h-4.5 w-4.5 text-foreground/70" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-semibold text-foreground">{service.name}</h3>
-            <p className="text-sm text-muted-foreground">{service.description}</p>
+            <h3 className="text-sm font-semibold text-foreground">{service.name}</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">{service.description}</p>
           </div>
         </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} aria-hidden="true" />
-            <span className={`text-sm font-medium ${meta.text}`}>{meta.label}</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className={`h-2 w-2 rounded-full ${meta.dot}`} aria-hidden="true" />
+            <span className={meta.text}>{meta.label}</span>
+          </span>
           {service.latencyMs !== null && service.latencyMs > 0 && (
-            <span className="text-xs text-muted-foreground">{service.latencyMs} ms</span>
+            <span className="font-mono text-muted-foreground">{service.latencyMs} ms</span>
           )}
+          <Link
+            href={service.href}
+            target={service.external ? "_blank" : undefined}
+            rel={service.external ? "noopener noreferrer" : undefined}
+            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+          >
+            详情 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
-        <p className="mt-1 truncate text-xs text-muted-foreground" title={service.detail}>
+      </div>
+      <div className="mt-3 space-y-2 sm:pl-12">
+        <p className="truncate text-xs text-muted-foreground" title={service.detail}>
           {service.detail}
         </p>
-
         {history && (
-          <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
-            <div className="flex items-baseline justify-between">
-              <span className="text-xs text-muted-foreground">近 {HISTORY_DAYS} 天可用率</span>
-              <span className="text-sm font-semibold text-foreground">
-                {formatRatio(history.month.ratio)}
-              </span>
+          <div className="flex items-center gap-3">
+            <div className="w-full max-w-[22rem]">
+              <UptimeStrip
+                serviceKey={service.key}
+                records={records ?? []}
+                sinceMs={sinceMs ?? 0}
+                nowMs={nowMs ?? 0}
+              />
             </div>
-            <UptimeStrip
-              serviceKey={service.key}
-              records={records ?? []}
-              sinceMs={sinceMs ?? 0}
-              nowMs={nowMs ?? 0}
-            />
-            <div className="flex justify-between text-[10px] text-muted-foreground">
-              <span>{HISTORY_DAYS} 天前</span>
-              <span>今天</span>
-            </div>
+            <span className="shrink-0 font-mono text-xs text-foreground">
+              {formatRatio(history.month.ratio)}
+            </span>
           </div>
         )}
-
-        <div className="mt-auto flex items-center justify-end pt-6">
-          <Button
-            asChild
-            size="sm"
-            className="bg-foreground text-background transition-all group-hover:scale-105 hover:bg-foreground/85"
-          >
-            <Link
-              href={service.href}
-              target={service.external ? "_blank" : undefined}
-              rel={service.external ? "noopener noreferrer" : undefined}
-              className="flex items-center gap-2"
-            >
-              查看详情
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </li>
   );
 });
 
@@ -156,34 +140,28 @@ const OverallBanner: React.FC<{ services: ServiceProbe[] }> = ({ services }) => 
     down > 0
       ? {
           icon: AlertTriangle,
-          box: "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400",
+          text: "text-red-600 dark:text-red-400",
           title: `${down} 项服务不可用`,
-          hint: "相关功能可能无法使用，我们正在排查。",
         }
       : degraded > 0
         ? {
             icon: AlertTriangle,
-            box: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+            text: "text-amber-600 dark:text-amber-400",
             title: `${degraded} 项服务响应异常`,
-            hint: "服务仍可用，但响应变慢或数据可能不完整。",
           }
         : {
             icon: CheckCircle2,
-            box: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+            text: "text-emerald-600 dark:text-emerald-400",
             title: "所有服务运行正常",
-            hint: "未检测到异常。本页每 30 秒自动刷新检测结果。",
           };
 
   const Icon = tone.icon;
 
   return (
-    <div className={`mb-10 flex items-start gap-3 rounded-2xl border p-5 ${tone.box}`}>
-      <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-      <div>
-        <p className="font-semibold">{tone.title}</p>
-        <p className="mt-1 text-sm opacity-90">{tone.hint}</p>
-      </div>
-    </div>
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${tone.text}`}>
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {tone.title}
+    </span>
   );
 };
 
@@ -193,38 +171,26 @@ export default async function StatusIndexPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 text-center sm:mb-12">
-            <h1 className="mb-4 text-3xl font-bold text-foreground sm:mb-6 sm:text-4xl md:text-5xl">
-              服务状态监控
+      <main className="py-12 md:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <header className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-foreground/10 pb-6">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              服务状态
             </h1>
-            <p className="mx-auto max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg md:text-xl">
-              实时状态由服务端探测得出；可用率与时间线来自
-              <strong className="font-semibold text-foreground">每小时一次</strong>
-              的持续监测
-            </p>
-            <div className="mt-6 flex flex-col items-center gap-2">
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <StatusRefreshButton />
-                <StatusTzSelect />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                页面每 5 分钟自动更新，也可手动刷新 ·
-                悬停或点击时间线可查看每次检测（默认按浏览器时区显示，可用上方时区切换）
-              </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <OverallBanner services={services} />
+              <StatusRefreshButton />
+              <StatusTzSelect />
             </div>
-          </div>
+          </header>
 
-          <OverallBanner services={services} />
-
-          <section aria-labelledby="services-heading">
-            <h2 id="services-heading" className="mb-6 text-2xl font-semibold text-foreground">
-              核心服务
-            </h2>
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {/* -------------- 01 核心服务 -------------- */}
+          <section className="mb-16">
+            <p className={SECTION_LABEL}>01 / Services</p>
+            <h2 className={SECTION_TITLE}>核心服务</h2>
+            <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
               {services.map((service) => (
-                <ServiceCard
+                <ServiceRow
                   key={service.key}
                   service={service}
                   history={history?.services[service.key]}
@@ -233,54 +199,37 @@ export default async function StatusIndexPage() {
                   nowMs={nowMs}
                 />
               ))}
-            </div>
+            </ul>
           </section>
 
-          <section className="mt-12" aria-labelledby="domains-heading">
-            <h2 id="domains-heading" className="mb-2 text-2xl font-semibold text-foreground">
-              域名状态
-            </h2>
-            <p className="mb-6 text-sm text-muted-foreground">
-              进度条左段为已用时间、右段为剩余时间，按北京时间计算；剩余超过一年的部分为深绿色，
-              不足 120 天标黄、不足 30 天标红
-            </p>
+          {/* -------------- 02 域名状态 -------------- */}
+          <section className="mb-16">
+            <p className={SECTION_LABEL}>02 / Domains</p>
+            <h2 className={SECTION_TITLE}>域名状态</h2>
             <DomainStatus />
           </section>
 
-          <section className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-            <Card className="rounded-2xl border-foreground/8 bg-card backdrop-blur-sm">
-              <CardContent className="p-6">
-                <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
-                  <Users className="h-5 w-5 text-foreground/60" aria-hidden="true" />
-                  遇到问题？
-                </h3>
-                <div className="space-y-4 text-muted-foreground">
-                  <p>如果你发现服务异常，或某张卡片显示不可用但实际上能用，欢迎反馈：</p>
-                  <div className="flex flex-wrap gap-3">
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        href="https://github.com/EndlessPixel/server/issues"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="提交问题到GitHub"
-                      >
-                        提交 Issue
-                      </Link>
-                    </Button>
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        href="https://qm.qq.com/q/sFrax2Ilxe"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="加入QQ群获取支持"
-                      >
-                        加入 QQ 群
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          {/* -------------- 03 反馈 -------------- */}
+          <section className="flex flex-wrap items-center justify-between gap-4 border-t border-foreground/10 pt-6">
+            <h2 className="text-sm font-semibold text-foreground">遇到问题？</h2>
+            <div className="flex flex-wrap items-center gap-5 text-xs">
+              <Link
+                href="https://github.com/EndlessPixel/server/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+              >
+                提交 Issue <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="https://qm.qq.com/q/sFrax2Ilxe"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+              >
+                加入 QQ 群 <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </section>
         </div>
       </main>

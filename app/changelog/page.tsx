@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { ChangelogList } from "@/components/changelog-list";
 import { CHANGELOG_SOURCE, fetchChangelog } from "@/lib/changelog";
 
@@ -26,53 +25,48 @@ export default async function ChangelogPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="py-8">
-        <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6 lg:px-8">
-          <section className="text-center">
-            <h1 className="mb-6 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-              更新日志
-            </h1>
-            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              服务器核心、插件、模组的历次变更都在这里。数据同步自 PCL2
-              更新日志，不用打开启动器也能翻记录。
-            </p>
-          </section>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              返回首页
-            </Link>
-            <a
-              href={CHANGELOG_SOURCE}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
-            >
-              查看 PCL2 源文件 <ExternalLink className="h-4 w-4" />
-            </a>
-          </div>
+      <main className="py-12 md:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <header className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-foreground/10 pb-6">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                更新日志
+              </h1>
+              <p className="mt-3 text-sm text-muted-foreground">
+                服务器核心、插件与模组的历次变更。
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-5 text-xs text-muted-foreground">
+              <Link href="/" className="inline-flex items-center gap-1 hover:text-foreground">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                返回首页
+              </Link>
+              <a
+                href={CHANGELOG_SOURCE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground"
+              >
+                PCL2 源文件 <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </header>
 
           {entries.length > 0 ? (
             <ChangelogList entries={entries} />
           ) : (
-            <Card className="border border-foreground/10">
-              <CardContent className="p-6 text-sm leading-relaxed text-muted-foreground">
-                暂时无法读取更新日志，请稍后再试。也可以直接{" "}
-                <a
-                  href={CHANGELOG_SOURCE}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-foreground underline-offset-4 hover:underline"
-                >
-                  查看源文件 <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                。
-              </CardContent>
-            </Card>
+            <p className="py-10 text-sm text-muted-foreground">
+              暂时无法读取更新日志，请稍后再试。也可以直接{" "}
+              <a
+                href={CHANGELOG_SOURCE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-foreground hover:underline"
+              >
+                查看源文件 <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+              。
+            </p>
           )}
         </div>
       </main>

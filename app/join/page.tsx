@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  AlertCircle,
   BrainCircuit,
   CheckCircle2,
   ChevronDown,
@@ -266,9 +264,6 @@ export default function JoinPage() {
           <section className="mb-16">
             <p className={SECTION_LABEL}>03 / Open roles</p>
             <h2 className={SECTION_TITLE}>开放岗位</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              以下岗位均来自管理组提供的招募说明，点击展开查看要求。
-            </p>
             <div className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
               {RECRUITMENT_ROLES.map((role, index) => (
                 <RoleDetails key={role.id} role={role} index={index} />
@@ -287,7 +282,6 @@ export default function JoinPage() {
           <section id="apply" className="mb-12">
             <p className={SECTION_LABEL}>05 / Apply</p>
             <h2 className={SECTION_TITLE}>怎么申请</h2>
-            <p className="mt-2 text-sm text-muted-foreground">可通过以下官方渠道咨询与申请。</p>
             <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {CONTACT_APPS.map((app) => (
                 <a
@@ -334,16 +328,6 @@ export default function JoinPage() {
               </a>
             </div>
           </section>
-
-          <div className="flex items-start gap-3 border-t border-foreground/10 pt-5 text-xs leading-relaxed text-muted-foreground">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>
-              本页内容依据管理组提供的招募说明整理，没有虚构岗位、待遇或联系方式。岗位与要求如有调整，以官方公告为准。
-              <Link href="/about" className="ml-1 text-foreground/80 hover:underline">
-                了解我们
-              </Link>
-            </p>
-          </div>
         </div>
       </main>
     </div>

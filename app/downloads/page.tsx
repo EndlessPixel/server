@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Bot, ExternalLink, Grid, Link2, Package, Palette, Smartphone } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
 import { BRAND_ASSETS } from "@/lib/brand";
 import { HelpSection } from "@/components/help-section";
@@ -46,132 +46,108 @@ export const metadata: Metadata = {
   },
 };
 
+const DOWNLOAD_ITEMS = [
+  {
+    title: "Minecraft Launcher",
+    description: "GitHub 第三方启动器合集，适配多版本 MC",
+    href: "/downloads/launcher",
+  },
+  {
+    title: "EndlessPixel Modpack",
+    description: "由服主开发的模组包，包含大量优化和功能模组",
+    href: "/downloads/modpack",
+  },
+  {
+    title: "EndlessPixel Modpack APP",
+    description: "模组包下载工具",
+    href: "/downloads/modpack_app",
+  },
+  {
+    title: "资源包",
+    description: "成就语言包与自定义物品贴图，按需安装",
+    href: "/downloads/resource-packs",
+  },
+  {
+    title: "自定义下载",
+    description: "输入任意 GitHub Releases 地址，一键生成下载页",
+    href: "/downloads/custom_downloads",
+  },
+  {
+    title: "FakePlayer-CE",
+    description: "我们的 Minecraft 插件，提供假人玩家功能",
+    links: [
+      { label: "插件官网", href: "https://fpce.endlesspixel.cn" },
+      {
+        label: "GitHub 源码",
+        href: "https://github.com/EndlesssPixel-Studio/FakePlayer-CE",
+      },
+    ],
+  },
+];
+
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
 export default function DownloadsPage() {
-  const downloadItems = [
-    {
-      title: "Minecraft Launcher",
-      description: "GitHub第三方启动器合集，适配多版本MC",
-      href: "/downloads/launcher",
-      icon: <Grid className="h-6 w-6" />,
-      color: "from-primary to-accent",
-    },
-    {
-      title: "EndlessPixel Modpack",
-      description: "由服主开发的模组包，包含大量优化和功能模组",
-      href: "/downloads/modpack",
-      icon: <Package className="h-6 w-6" />,
-      color: "from-primary to-accent",
-    },
-    {
-      title: "EndlessPixel Modpack APP",
-      description: "模组包下载工具",
-      href: "/downloads/modpack_app",
-      icon: <Smartphone className="h-6 w-6" />,
-      color: "from-primary to-accent",
-    },
-    {
-      title: "资源包",
-      description: "成就语言包与自定义物品贴图，按需安装",
-      href: "/downloads/resource-packs",
-      icon: <Palette className="h-6 w-6" />,
-      color: "from-primary to-accent",
-    },
-    {
-      title: "自定义下载",
-      description: "输入任意 GitHub Releases 地址，一键生成下载页",
-      href: "/downloads/custom_downloads",
-      icon: <Link2 className="h-6 w-6" />,
-      color: "from-primary to-accent",
-    },
-    {
-      title: "FakePlayer-CE",
-      description: "我们的 Minecraft 插件，提供假人玩家功能",
-      icon: <Bot className="h-6 w-6" />,
-      color: "from-primary to-accent",
-      links: [
-        { label: "插件官网", href: "https://fpce.endlesspixel.cn" },
-        {
-          label: "GitHub 源码",
-          href: "https://github.com/EndlesssPixel-Studio/FakePlayer-CE",
-        },
-      ],
-    },
-  ];
   return (
-    <ContentContainer className="py-8">
+    <ContentContainer className="py-12 md:py-20">
       <PageHeader
         title="资源下载"
         description="客户端、模组包、下载工具都在这里，挑你需要的下载。"
       />
-      <div className="mb-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {downloadItems.map((item, index) => {
-          const cardClass =
-            "group hover-lift block rounded-2xl border-foreground/12 bg-card p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:border-foreground/16";
-          const cardBody = (
-            <>
-              <div
-                className={`inline-flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-r ${item.color} mb-4 text-white transition-transform group-hover:scale-110`}
-              >
-                {item.icon}
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-foreground">{item.title}</h3>
-              <p className="leading-relaxed text-muted-foreground">{item.description}</p>
-            </>
-          );
 
-          if ("links" in item && item.links) {
-            return (
-              <div key={index} className={cardClass} aria-label={`下载 ${item.title}`}>
-                {cardBody}
-                <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium text-foreground/60">
-                  {item.links.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-                    >
-                      {link.label}
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  ))}
+      <section className="mb-16">
+        <p className={SECTION_LABEL}>01 / Downloads</p>
+        <h2 className={SECTION_TITLE}>下载入口</h2>
+        <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+          {DOWNLOAD_ITEMS.map((item, index) => {
+            const main = (
+              <>
+                <span className="font-mono text-xs text-primary">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
                 </div>
-              </div>
+              </>
             );
-          }
+            return (
+              <li key={item.title}>
+                {"links" in item && item.links ? (
+                  <div className="grid gap-2 py-4 sm:grid-cols-[2.5rem_1fr_auto] sm:items-center sm:gap-5">
+                    {main}
+                    <div className="flex flex-wrap gap-4 sm:justify-end">
+                      {item.links.map((link) => (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          {link.label} <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <Link
+                    href={item.href ?? "#"}
+                    className="group grid gap-2 py-4 sm:grid-cols-[2.5rem_1fr_auto] sm:items-center sm:gap-5"
+                  >
+                    {main}
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
+                      进入 <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-          return (
-            <Link
-              key={index}
-              href={item.href ?? "#"}
-              className={cardClass}
-              aria-label={`下载 ${item.title}`}
-            >
-              {cardBody}
-              <div className="mt-4 flex items-center text-sm font-medium text-foreground/60">
-                <span>立即下载</span>
-                <svg
-                  className="ml-1 h-4 w-4 transform transition-transform group-hover:translate-x-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Additional Info */}
       <HelpSection />
     </ContentContainer>
   );

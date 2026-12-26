@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ExternalLink, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 
 interface HelpSectionProps {
   className?: string;
@@ -14,7 +12,6 @@ interface HelpSectionProps {
   children?: ReactNode;
 }
 
-// 帮助支持部分组件 - 极简灰阶版
 export function HelpSection({
   className = "",
   showGithubIssue = true,
@@ -24,60 +21,28 @@ export function HelpSection({
   children,
 }: HelpSectionProps) {
   return (
-    <Card className={`shadow-sm ${className}`}>
-      <CardContent className="p-6">
-        <h3 className="mb-4 flex items-center gap-2 text-lg font-medium text-foreground">
-          <MessageCircle className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          需要帮助？
-        </h3>
-        <div className="space-y-4 text-muted-foreground">
-          <p>如果您在下载或安装过程中遇到任何问题：</p>
-          <div className="flex flex-wrap gap-3">
-            {showGithubIssue && (
-              <Button asChild variant="secondary" size="sm">
-                <Link
-                  href={githubIssueUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="提交问题到GitHub"
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-                  提交 Issue
-                </Link>
-              </Button>
-            )}
-            <Button asChild variant="secondary" size="sm">
-              <Link
-                href="https://qm.qq.com/q/sFrax2Ilxe"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="加入QQ群获取支持"
-              >
-                加入 QQ 群
-              </Link>
-            </Button>
-            {showWiki && (
-              <Button asChild variant="secondary" size="sm">
-                <Link
-                  href={wikiUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="查看Wiki百科"
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Wiki 百科
-                </Link>
-              </Button>
-            )}
-            {children}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <section className={`border-t border-foreground/10 pt-6 ${className}`}>
+      <h2 className="text-sm font-semibold text-foreground">需要帮助？</h2>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground [&_a]:inline-flex [&_a]:h-auto [&_a]:items-center [&_a]:gap-1 [&_a]:bg-transparent [&_a]:p-0 [&_a]:font-normal [&_a]:text-muted-foreground [&_a]:shadow-none [&_a]:hover:text-foreground">
+        {showGithubIssue && (
+          <Link href={githubIssueUrl} target="_blank" rel="noopener noreferrer">
+            提交 Issue <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        )}
+        <Link href="https://qm.qq.com/q/sFrax2Ilxe" target="_blank" rel="noopener noreferrer">
+          加入 QQ 群 <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+        {showWiki && (
+          <Link href={wikiUrl} target="_blank" rel="noopener noreferrer">
+            Wiki 百科 <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        )}
+        {children}
+      </div>
+    </section>
   );
 }
 
-// 返回按钮组件（极简灰阶版）
 interface BackButtonProps {
   href: string;
   label?: string;
@@ -88,9 +53,9 @@ export function BackButton({ href, label = "返回", className = "" }: BackButto
   return (
     <Link
       href={href}
-      className={`inline-block rounded-lg bg-secondary px-4 py-2 text-secondary-foreground no-underline transition-colors duration-200 hover:bg-secondary/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 ${className}`}
-      aria-label={label}
+      className={`inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground ${className}`}
     >
+      <ArrowLeft className="h-3.5 w-3.5" />
       {label}
     </Link>
   );

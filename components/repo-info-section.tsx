@@ -1,23 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Star,
-  GitFork,
-  Eye,
-  AlertCircle,
-  Scale,
-  Database,
-  Tag,
-  GitCommit,
-  Users,
-  ExternalLink,
-  RefreshCw,
-  Clock,
-} from "lucide-react";
+import { AlertCircle, Clock, ExternalLink, RefreshCw } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { formatCount, formatDate, formatSize, formatTimeAgo, languageColor } from "@/lib/format";
 
@@ -107,35 +91,27 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-xl bg-secondary ${className}`} />;
 }
 
-function StatCard({
-  icon,
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl";
+
+function StatItem({
   label,
   value,
   loading,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: string | number;
   loading: boolean;
 }) {
   return (
-    <Card>
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs text-muted-foreground">{label}</p>
-            {loading ? (
-              <SkeletonBlock className="mt-2 h-7 w-16" />
-            ) : (
-              <p className="mt-1 truncate text-2xl font-bold text-foreground">{value}</p>
-            )}
-          </div>
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-foreground/60">
-            {icon}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex items-baseline gap-2">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      {loading ? (
+        <SkeletonBlock className="h-5 w-12" />
+      ) : (
+        <dd className="font-mono font-semibold text-foreground tabular-nums">{value}</dd>
+      )}
+    </div>
   );
 }
 
@@ -230,112 +206,117 @@ export function RepoInfoSection() {
   const repo = data?.repo;
 
   return (
-    <section className="space-y-6">
-      {/* -------- 仓库头部 -------- */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-4 rounded-2xl bg-foreground p-3 text-background shadow-sm">
-            <GithubIcon className="h-6 w-6" />
-            <h2 className="text-xl font-bold">
-              {REPO_OWNER} / {REPO_NAME}
-            </h2>
+    <div className="space-y-12">
+      {/* -------- 仓库头部与事实条 -------- */}
+      <section>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <GithubIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
+              <h2 className="font-mono text-lg font-semibold text-foreground sm:text-xl">
+                {REPO_OWNER} / {REPO_NAME}
+              </h2>
+              <a
+                href={REPO_HTML}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="访问仓库"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+            {loading && !repo ? (
+              <SkeletonBlock className="mt-3 h-4 w-3/4" />
+            ) : repo?.description ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {repo.description}
+              </p>
+            ) : null}
           </div>
-          <CardTitle className="text-2xl">仓库信息</CardTitle>
-          <CardDescription>本站源码完全开源，数据实时来自 GitHub API。</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {loading && !repo ? (
-            <SkeletonBlock className="h-5 w-3/4" />
-          ) : repo?.description ? (
-            <p className="text-sm leading-relaxed text-muted-foreground">{repo.description}</p>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="sm" variant="ghost" onClick={() => window.open(REPO_HTML, "_blank")}>
-              <GithubIcon className="mr-2 h-4 w-4" /> 访问仓库
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => window.open(`${REPO_HTML}/issues`, "_blank")}
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <a
+              href={`${REPO_HTML}/issues`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-foreground"
             >
-              <AlertCircle className="mr-2 h-4 w-4" /> 问题反馈
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => load()} disabled={loading}>
-              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              <AlertCircle className="h-3.5 w-3.5" /> 问题反馈
+            </a>
+            <button
+              type="button"
+              onClick={() => load()}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 hover:text-foreground disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               刷新数据
-            </Button>
+            </button>
             {repo?.pushed_at && !loading && (
-              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" />
                 最后推送 {formatTimeAgo(repo.pushed_at)}
               </span>
             )}
           </div>
+        </div>
 
-          {repo?.topics && repo.topics.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {repo.topics.map((t) => (
-                <Badge key={t} variant="secondary">
-                  {t}
-                </Badge>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        {repo?.topics && repo.topics.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {repo.topics.map((t) => (
+              <span
+                key={t}
+                className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-muted-foreground"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
 
-      {/* -------- 统计卡片 -------- */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <StatCard
-          icon={<Star className="h-4 w-4" />}
-          label="Stars"
-          value={repo ? formatCount(repo.stargazers_count) : "—"}
-          loading={loading && !repo}
-        />
-        <StatCard
-          icon={<GitFork className="h-4 w-4" />}
-          label="Forks"
-          value={repo ? formatCount(repo.forks_count) : "—"}
-          loading={loading && !repo}
-        />
-        <StatCard
-          icon={<Eye className="h-4 w-4" />}
-          label="Watchers"
-          value={repo ? formatCount(repo.subscribers_count) : "—"}
-          loading={loading && !repo}
-        />
-        <StatCard
-          icon={<AlertCircle className="h-4 w-4" />}
-          label="开放 Issues"
-          value={repo ? formatCount(repo.open_issues_count) : "—"}
-          loading={loading && !repo}
-        />
-        <StatCard
-          icon={<Scale className="h-4 w-4" />}
-          label="许可证"
-          value={repo?.license?.spdx_id?.replace("NOASSERTION", "自定义") ?? "—"}
-          loading={loading && !repo}
-        />
-        <StatCard
-          icon={<Database className="h-4 w-4" />}
-          label="仓库体积"
-          value={repo ? formatSize(repo.size) : "—"}
-          loading={loading && !repo}
-        />
-      </div>
+        <dl className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-foreground/10 py-4 text-sm">
+          <StatItem
+            label="Stars"
+            value={repo ? formatCount(repo.stargazers_count) : "—"}
+            loading={loading && !repo}
+          />
+          <StatItem
+            label="Forks"
+            value={repo ? formatCount(repo.forks_count) : "—"}
+            loading={loading && !repo}
+          />
+          <StatItem
+            label="Watchers"
+            value={repo ? formatCount(repo.subscribers_count) : "—"}
+            loading={loading && !repo}
+          />
+          <StatItem
+            label="开放 Issues"
+            value={repo ? formatCount(repo.open_issues_count) : "—"}
+            loading={loading && !repo}
+          />
+          <StatItem
+            label="许可证"
+            value={repo?.license?.spdx_id?.replace("NOASSERTION", "自定义") ?? "—"}
+            loading={loading && !repo}
+          />
+          <StatItem
+            label="仓库体积"
+            value={repo ? formatSize(repo.size) : "—"}
+            loading={loading && !repo}
+          />
+        </dl>
+      </section>
 
-      {/* -------- 语言占比 -------- */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">语言构成</CardTitle>
-          <CardDescription>按代码字节数统计</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      {/* -------- 01 语言构成 -------- */}
+      <section>
+        <p className={SECTION_LABEL}>01 / Languages</p>
+        <h3 className={SECTION_TITLE}>语言构成</h3>
+        <div className="mt-5">
           {loading && langList.length === 0 ? (
             <>
               <SkeletonBlock className="h-3 w-full" />
-              <SkeletonBlock className="h-4 w-1/2" />
+              <SkeletonBlock className="mt-3 h-4 w-1/2" />
             </>
           ) : langList.length > 0 ? (
             <>
@@ -348,7 +329,7 @@ export function RepoInfoSection() {
                   />
                 ))}
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                 {langList.map((l) => (
                   <span
                     key={l.name}
@@ -367,22 +348,18 @@ export function RepoInfoSection() {
           ) : (
             <p className="text-sm text-muted-foreground">暂无语言数据</p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* -------- 最新版本 -------- */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-muted-foreground" />
-            <CardTitle className="text-base">最新版本</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
+      {/* -------- 02 最新版本 -------- */}
+      <section>
+        <p className={SECTION_LABEL}>02 / Release</p>
+        <h3 className={SECTION_TITLE}>最新版本</h3>
+        <div className="mt-4">
           {loading && !data?.release ? (
             <SkeletonBlock className="h-5 w-32" />
           ) : data?.release ? (
-            <div className="space-y-2">
+            <div className="space-y-1">
               <a
                 href={data.release.html_url}
                 target="_blank"
@@ -399,30 +376,24 @@ export function RepoInfoSection() {
           ) : (
             <p className="text-sm text-muted-foreground">暂无 Release</p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* -------- 提交历史 -------- */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <GitCommit className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-base">提交历史</CardTitle>
-            </div>
-            <a
-              href={`${REPO_HTML}/commits/${repo?.default_branch ?? "main"}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-            >
-              在 GitHub 查看全部
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-          <CardDescription>最近 {COMMIT_PAGE_SIZE} 条提交</CardDescription>
-        </CardHeader>
-        <CardContent>
+      {/* -------- 03 提交历史 -------- */}
+      <section>
+        <p className={SECTION_LABEL}>03 / Commits</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h3 className={SECTION_TITLE}>提交历史</h3>
+          <a
+            href={`${REPO_HTML}/commits/${repo?.default_branch ?? "main"}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
+            在 GitHub 查看全部 <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+        <div className="mt-5">
           {loading && (data?.commits?.length ?? 0) === 0 ? (
             <div className="space-y-4">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -439,7 +410,6 @@ export function RepoInfoSection() {
                 const avatar = c.author?.avatar_url;
                 return (
                   <li key={c.sha} className="relative">
-                    {/* 时间线节点 */}
                     <span className="absolute top-1.5 -left-[26px] h-2.5 w-2.5 rounded-full bg-foreground/40 ring-4 ring-background" />
                     <a
                       href={c.html_url}
@@ -477,19 +447,14 @@ export function RepoInfoSection() {
           ) : (
             <p className="text-sm text-muted-foreground">暂无提交记录</p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* -------- 贡献者 -------- */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-muted-foreground" />
-            <CardTitle className="text-base">贡献者</CardTitle>
-          </div>
-          <CardDescription>感谢每一位提交代码的朋友</CardDescription>
-        </CardHeader>
-        <CardContent>
+      {/* -------- 04 贡献者 -------- */}
+      <section>
+        <p className={SECTION_LABEL}>04 / Contributors</p>
+        <h3 className={SECTION_TITLE}>贡献者</h3>
+        <div className="mt-4">
           {loading && (data?.contributors?.length ?? 0) === 0 ? (
             <div className="flex gap-2">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -522,27 +487,20 @@ export function RepoInfoSection() {
           ) : (
             <p className="text-sm text-muted-foreground">暂无贡献者数据</p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* -------- 错误/降级提示 -------- */}
       {error && (
-        <Card className="border-destructive/30">
-          <CardContent className="p-5">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-              <div className="text-sm">
-                <p className="font-medium text-foreground">仓库数据加载失败</p>
-                <p className="mt-1 text-muted-foreground">
-                  {error}。可能是 GitHub API 限流（未配置{" "}
-                  <code className="rounded bg-secondary px-1">GH_TOKEN</code> 时每小时仅 60
-                  次），请稍后重试。
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex items-start gap-3 rounded-xl border border-destructive/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+          <p>
+            <span className="font-medium text-foreground">仓库数据加载失败：</span>
+            {error}。可能是 GitHub API 限流（未配置{" "}
+            <code className="rounded bg-secondary px-1">GH_TOKEN</code> 时每小时仅 60
+            次），请稍后重试。
+          </p>
+        </div>
       )}
-    </section>
+    </div>
   );
 }

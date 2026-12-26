@@ -10,17 +10,19 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, className = "", actions }: PageHeaderProps) {
   return (
-    <div className={`mb-12 text-center ${className}`}>
-      <h1 className="mb-6 text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-        {title}
-      </h1>
-      {description && (
-        <p className="mx-auto max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          {description}
-        </p>
-      )}
-      {actions && <div className="mt-6 flex justify-center gap-3">{actions}</div>}
-    </div>
+    <header
+      className={`mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-foreground/10 pb-6 ${className}`}
+    >
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{title}</h1>
+        {description && (
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {description}
+          </p>
+        )}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+    </header>
   );
 }
 

@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Star, GitBranch, Eye, Clock, Archive, Tag, Loader2, WifiOff, XCircle } from "lucide-react";
+import { Star, GitBranch, Eye, Clock, Archive, Loader2, WifiOff, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Toolbar,
@@ -79,86 +78,44 @@ function RepoInfoCardSkeleton() {
 
 function RepoInfoCard({ repoInfo }: { repoInfo: GitHubRepoInfo }) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-6xl rounded-2xl bg-card shadow-sm"
-      aria-label="仓库信息"
-    >
-      <CardContent className="p-6">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
-            <div className="rounded-full bg-background p-2">
-              <Star className="h-5 w-5 text-foreground/60" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-xl font-bold text-foreground">
-                {repoInfo.stargazers_count.toLocaleString()}
-              </div>
-              <div className="text-xs text-muted-foreground">Stars</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
-            <div className="rounded-full bg-background p-2">
-              <GitBranch className="h-5 w-5 text-foreground/60" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-xl font-bold text-foreground">
-                {repoInfo.forks_count.toLocaleString()}
-              </div>
-              <div className="text-xs text-muted-foreground">Forks</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
-            <div className="rounded-full bg-background p-2">
-              <Eye className="h-5 w-5 text-foreground/60" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-xl font-bold text-foreground">
-                {repoInfo.watchers_count.toLocaleString()}
-              </div>
-              <div className="text-xs text-muted-foreground">Watchers</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
-            <div className="rounded-full bg-background p-2">
-              <Clock className="h-5 w-5 text-foreground/60" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">
-                {new Date(repoInfo.updated_at).toLocaleDateString("zh-CN")}
-              </div>
-              <div className="text-xs text-muted-foreground">最后更新</div>
-            </div>
-          </div>
+    <div className="mb-6 border-b border-foreground/10 pb-5" aria-label="仓库信息">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <Star className="h-3.5 w-3.5" aria-hidden="true" />
+          {repoInfo.stargazers_count.toLocaleString()} Stars
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+          {repoInfo.forks_count.toLocaleString()} Forks
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          {repoInfo.watchers_count.toLocaleString()} Watchers
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          最后更新 {new Date(repoInfo.updated_at).toLocaleDateString("zh-CN")}
+        </span>
+      </div>
+      {repoInfo.archived && (
+        <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+          <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+          此仓库已归档，可能不再维护
+        </p>
+      )}
+      {repoInfo.topics.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {repoInfo.topics.map((topic) => (
+            <span
+              key={topic}
+              className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground"
+            >
+              {topic}
+            </span>
+          ))}
         </div>
-
-        {repoInfo.archived && (
-          <div className="mt-6 rounded-xl bg-secondary p-4">
-            <div className="flex items-center gap-2 text-foreground/70">
-              <Archive className="h-5 w-5" aria-hidden="true" />
-              <span className="font-medium">此仓库已归档，可能不再维护</span>
-            </div>
-          </div>
-        )}
-
-        {repoInfo.topics.length > 0 && (
-          <div className="mt-6">
-            <div className="mb-3 flex items-center gap-2">
-              <Tag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm font-medium text-foreground/70">主题标签：</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {repoInfo.topics.map((topic) => (
-                <Badge key={topic} variant="secondary">
-                  {topic}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </motion.article>
+      )}
+    </div>
   );
 }
 
@@ -226,8 +183,6 @@ function ErrorState({ status, onRetry }: { status: RequestStatus; onRetry: () =>
 
 export function DownloadSectionLauncher({
   githubApiUrl,
-  title = "下载资源",
-  description = "选择适合你的版本进行下载",
   itemsPerPage = 20,
   requestTimeout = 15000,
 }: DownloadSectionLauncherProps) {
@@ -372,12 +327,7 @@ export function DownloadSectionLauncher({
   // 加载状态
   if (loading) {
     return (
-      <section className="space-y-6" aria-label="下载资源区域">
-        <header className="space-y-3 text-center">
-          <h2 className="text-3xl font-bold text-foreground">{title}</h2>
-          <p className="mx-auto max-w-2xl text-muted-foreground">{description}</p>
-        </header>
-
+      <section className="mb-10 space-y-6" aria-label="下载资源区域">
         <AnimatePresence mode="wait">
           <motion.div
             key="repo-skeleton"
@@ -389,25 +339,23 @@ export function DownloadSectionLauncher({
           </motion.div>
         </AnimatePresence>
 
-        <Card className="bg-card p-4">
-          <div className="space-y-4">
-            <div className="flex flex-col gap-4 lg:flex-row">
-              <div className="relative flex-1">
-                <Skeleton className="h-12 w-full rounded-xl" />
-              </div>
-              <Button variant="outline" disabled className="lg:w-auto">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                加载中...
-              </Button>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-4 lg:flex-row">
+            <div className="relative flex-1">
+              <Skeleton className="h-10 w-full rounded-xl" />
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-foreground/70">排序：</span>
-              {["版本号", "发布日期", "下载量"].map((label) => (
-                <Skeleton key={label} className="h-9 w-20 rounded-lg" />
-              ))}
-            </div>
+            <Button variant="outline" disabled className="lg:w-auto">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              加载中...
+            </Button>
           </div>
-        </Card>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs text-muted-foreground">排序</span>
+            {["版本号", "发布日期", "下载量"].map((label) => (
+              <Skeleton key={label} className="h-8 w-20 rounded-lg" />
+            ))}
+          </div>
+        </div>
 
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -449,15 +397,10 @@ export function DownloadSectionLauncher({
   }
 
   return (
-    <section className="space-y-6" aria-label="下载资源区域">
-      <header className="space-y-3 text-center">
-        <h2 className="text-3xl font-bold text-foreground">{title}</h2>
-        <p className="mx-auto max-w-2xl text-muted-foreground">{description}</p>
-      </header>
-
+    <section className="mb-10 space-y-6" aria-label="下载资源区域">
       {repoInfo && <RepoInfoCard repoInfo={repoInfo} />}
 
-      <Card className="bg-card p-4">
+      <div>
         <Toolbar
           search={search}
           onSearchChange={setSearch}
@@ -469,7 +412,7 @@ export function DownloadSectionLauncher({
           loading={loading}
           placeholder="搜索版本号、名称..."
         />
-      </Card>
+      </div>
 
       <div className="space-y-4">
         <InfiniteReleaseGrid

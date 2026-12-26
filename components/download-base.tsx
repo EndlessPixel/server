@@ -103,9 +103,9 @@ export function FileBlock({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl bg-secondary/50 p-4 transition-all duration-300 hover:shadow-sm"
+      className="rounded-xl border border-foreground/10 bg-card p-3.5"
     >
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2.5 flex items-center justify-between">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium text-foreground" title={file.name}>
             {file.name}
@@ -205,68 +205,51 @@ export function ReleaseCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className={cn(
-        "relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-md",
-        release.isLatest ? "bg-foreground/5" : "bg-card",
-      )}
+      className="relative py-5"
     >
-      {release.isLatest && (
-        <Badge
-          className="absolute top-4 right-4 flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-1.5 text-background shadow-sm"
-          aria-label="最新版本"
-        >
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-          最新版本
-        </Badge>
-      )}
-
-      <div className="p-6">
+      <div>
         {/* 标题区域 */}
-        <header className="mb-4 flex items-start gap-4">
-          <div
-            className={cn(
-              "shrink-0 rounded-xl p-3 text-background",
-              isMain ? "bg-foreground" : "bg-foreground/80",
+        <header className="mb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="truncate text-base font-semibold text-foreground" title={release.name}>
+              {release.name}
+            </h3>
+            {release.isLatest && (
+              <Badge variant="secondary" className="text-[11px]" aria-label="最新版本">
+                <Zap className="mr-1 h-3 w-3" aria-hidden="true" />
+                最新
+              </Badge>
             )}
-            aria-hidden="true"
-          >
-            <Download className="h-6 w-6" />
+            <Badge variant="outline" className="text-[11px]">
+              {typeLabel}
+            </Badge>
+            {showBranchBadge && (
+              <Badge variant="outline" className="text-[11px]">
+                {isMain ? "主分支" : "Real 分支"}
+              </Badge>
+            )}
           </div>
 
-          <div className="min-w-0 flex-1">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h3 className="truncate text-lg font-bold text-foreground" title={release.name}>
-                {release.name}
-              </h3>
-              <Badge variant="secondary">{typeLabel}</Badge>
-              {showBranchBadge && (
-                <Badge variant="outline" className="text-xs">
-                  {isMain ? "主分支" : "Real 分支"}
-                </Badge>
-              )}
-            </div>
-
-            {/* 元信息 */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-                MC版本: <strong className="text-foreground">{release.mcVersion}</strong>
-              </span>
-              <span className="text-foreground/20" aria-hidden="true">
-                •
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                {release.releaseDate}
-              </span>
-              <span className="text-foreground/20" aria-hidden="true">
-                •
-              </span>
-              <span className="flex items-center gap-1">
-                <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                {release.downloadCount.toLocaleString()} 次下载
-              </span>
-            </div>
+          {/* 元信息 */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+              MC版本: <strong className="text-foreground">{release.mcVersion}</strong>
+            </span>
+            <span className="text-foreground/20" aria-hidden="true">
+              •
+            </span>
+            <span className="flex items-center gap-1">
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              {release.releaseDate}
+            </span>
+            <span className="text-foreground/20" aria-hidden="true">
+              •
+            </span>
+            <span className="flex items-center gap-1">
+              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+              {release.downloadCount.toLocaleString()} 次下载
+            </span>
           </div>
         </header>
 
@@ -376,28 +359,23 @@ export function MirrorFooter({
 }: MirrorFooterProps) {
   return (
     <footer
-      className={`rounded-xl bg-secondary/30 p-6 text-center text-sm text-muted-foreground ${className}`}
+      className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-foreground/10 pt-5 text-xs text-muted-foreground ${className}`}
       role="contentinfo"
       aria-label="镜像服务说明"
     >
-      <p className="mb-3 font-medium text-foreground/80">加速下载由以下服务提供：</p>
-      <div className="flex flex-wrap justify-center gap-3">
-        {mirrors.map((d) => (
-          <a
-            key={d}
-            href={`https://${d}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg bg-foreground px-4 py-2 text-background transition-colors hover:bg-foreground/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-            aria-label={`访问 ${d}`}
-          >
-            {d}
-          </a>
-        ))}
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground/70">
-        镜像服务可加速 GitHub 文件下载，推荐中国大陆用户使用
-      </p>
+      <span>镜像服务</span>
+      {mirrors.map((d) => (
+        <a
+          key={d}
+          href={`https://${d}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono hover:text-foreground"
+          aria-label={`访问 ${d}`}
+        >
+          {d}
+        </a>
+      ))}
     </footer>
   );
 }
@@ -444,7 +422,7 @@ export function Toolbar({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full rounded-xl bg-secondary py-3 pr-4 pl-10 text-foreground placeholder:text-muted-foreground focus:bg-background focus:ring-2 focus:ring-ring/30 focus:outline-none"
+            className="h-10 w-full rounded-xl border border-foreground/10 bg-card pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none"
             aria-label="搜索版本"
           />
           <svg
@@ -620,7 +598,11 @@ export function ReleaseGrid({
   }
 
   return (
-    <div className="space-y-4" role="list" aria-label="版本列表">
+    <div
+      className="divide-y divide-foreground/10 border-y border-foreground/10"
+      role="list"
+      aria-label="版本列表"
+    >
       {list.map((r, i) => (
         <motion.div
           key={r.version}
@@ -697,7 +679,11 @@ export function InfiniteReleaseGrid({
   }
 
   return (
-    <div className="space-y-4" role="list" aria-label="版本列表">
+    <div
+      className="divide-y divide-foreground/10 border-y border-foreground/10"
+      role="list"
+      aria-label="版本列表"
+    >
       {list.map((r, i) => (
         <motion.div
           key={r.version}

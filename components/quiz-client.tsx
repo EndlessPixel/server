@@ -3,15 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ChartColumn,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
   Code,
   GraduationCap,
-  History,
-  ListChecks,
   RotateCcw,
   Send,
   Timer,
@@ -20,14 +16,12 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContentContainer } from "@/components/page-primitives";
 import {
   buildExam,
   clearQuizRecords,
-  DEV_BANK_SIZE,
   DEV_RATIO_DEFAULT,
-  DEV_RATIO_MAX,
   DEV_RATIO_MIN,
   EXAM_SIZE,
   EXAM_SIZE_OPTIONS,
@@ -36,7 +30,6 @@ import {
   gradeExam,
   loadQuizRecords,
   maxDevRatioPercent,
-  QUESTION_BANK_SIZE,
   saveQuizRecord,
   scoreGrade,
   splitExamByDevRatio,
@@ -48,20 +41,13 @@ import { cn } from "@/lib/utils";
 
 const OPTION_LABELS = ["A", "B", "C", "D"];
 
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
 /** 首页历史成绩最多展示条数 */
 const RECENT_RECORD_LIMIT = 5;
 
 type Phase = "intro" | "exam" | "result";
-
-const FEATURES = [
-  {
-    icon: ClipboardList,
-    title: "题量自选",
-    desc: "5 到 100 题任选，从题库随机抽取，每次题目都不一样",
-  },
-  { icon: ListChecks, title: "单选作答", desc: "每题一个正确答案，交卷后给出逐题解析" },
-  { icon: History, title: "本地记录", desc: "成绩只存在你的浏览器缓存，不上传服务器" },
-];
 
 export function QuizClient() {
   const [phase, setPhase] = useState<Phase>("intro");
@@ -163,164 +149,114 @@ export function QuizClient() {
 
     return (
       <div className="min-h-screen bg-background">
-        <main>
-          <ContentContainer maxWidth="narrow" className="py-8">
-            <header className="mb-8 text-center">
-              <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-secondary">
-                <GraduationCap className="h-7 w-7 text-foreground/60" aria-hidden="true" />
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+        <main className="py-12 md:py-20">
+          <ContentContainer maxWidth="narrow">
+            <header className="mb-12 border-b border-foreground/10 pb-6">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 服务器考试
               </h1>
-              <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-                从题库随机抽取题目，考考你对 EndlessPixel
-                的接入方式、版本、玩法、规则与整合包了解多少。开考前可以自选题量，
-                成绩只保存在你自己的浏览器里。
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                从题库随机抽题，考考你对 EndlessPixel 的接入方式、版本、玩法、规则与整合包了解多少。
               </p>
             </header>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {FEATURES.map((feature) => {
-                const Icon = feature.icon;
-                return (
-                  <Card key={feature.title}>
-                    <CardContent>
-                      <div className="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-secondary">
-                        <Icon className="h-5 w-5 text-foreground/60" aria-hidden="true" />
-                      </div>
-                      <h2 className="font-semibold text-foreground">{feature.title}</h2>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {feature.desc}
-                      </p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            <div className="mt-8 rounded-2xl bg-secondary/40 px-4 py-5">
-              <p className="text-center text-sm font-medium text-foreground">选择题量</p>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                {EXAM_SIZE_OPTIONS.map((size) => (
-                  <Button
-                    key={size}
-                    size="sm"
-                    variant={examSize === size ? "default" : "outline"}
-                    aria-pressed={examSize === size}
-                    onClick={() => setExamSize(size)}
-                  >
-                    {size} 题
-                  </Button>
-                ))}
-              </div>
-              <div className="mt-4 border-t border-border/60 pt-4">
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            {/* -------------- 01 考前设置 -------------- */}
+            <section className="mb-16">
+              <p className={SECTION_LABEL}>01 / Setup</p>
+              <h2 className={SECTION_TITLE}>考前设置</h2>
+              <div className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+                <div className="flex flex-wrap items-center justify-between gap-4 py-4">
+                  <span className="text-sm font-medium text-foreground">题量</span>
+                  <div className="flex flex-wrap gap-2">
+                    {EXAM_SIZE_OPTIONS.map((size) => (
+                      <Button
+                        key={size}
+                        size="sm"
+                        variant={examSize === size ? "default" : "outline"}
+                        aria-pressed={examSize === size}
+                        onClick={() => setExamSize(size)}
+                      >
+                        {size} 题
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-4 py-4">
                   <label
                     htmlFor="dev-ratio"
-                    className="flex items-center gap-1.5 text-xs font-medium text-foreground"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
                   >
                     <Code className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     开发者试题占比
                   </label>
-                  <input
-                    id="dev-ratio"
-                    type="range"
-                    min={DEV_RATIO_MIN}
-                    max={ratioMax}
-                    step={1}
-                    value={activeRatio}
-                    onChange={(event) => setDevRatio(Number(event.target.value))}
-                    className="h-1.5 w-40 cursor-pointer accent-foreground sm:w-56"
-                  />
-                  <span className="w-9 text-right text-xs font-semibold text-foreground tabular-nums">
-                    {activeRatio}%
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <input
+                      id="dev-ratio"
+                      type="range"
+                      min={DEV_RATIO_MIN}
+                      max={ratioMax}
+                      step={1}
+                      value={activeRatio}
+                      onChange={(event) => setDevRatio(Number(event.target.value))}
+                      className="h-1.5 w-40 cursor-pointer accent-foreground sm:w-56"
+                    />
+                    <span className="w-9 text-right text-xs font-semibold text-foreground tabular-nums">
+                      {activeRatio}%
+                    </span>
+                  </div>
                 </div>
-                <p className="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
-                  题库里另有 {DEV_BANK_SIZE} 道接口调用、OAuth
-                  接入、图册上传、启动器配置等开发者向题目。
-                  {activeRatio === 0
-                    ? "当前为 0%，本次全部出常规题。"
-                    : devCount > 0
-                      ? `按 ${activeRatio}% 折算，本次 ${actualSize} 题中会抽 ${devCount} 道。`
-                      : `按 ${activeRatio}% 折算不足 1 道，本次不抽开发者题（调高占比或增加题量即可）。`}
-                  {ratioMax < DEV_RATIO_MAX
-                    ? ` 开发者题总共只有 ${DEV_BANK_SIZE} 道，所以选 ${examSize} 题时占比最高到 ${ratioMax}%。`
-                    : ""}
-                </p>
               </div>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                <span className="text-xs text-muted-foreground">
+                  {actualSize} 题 · 常规 {coreCount} + 开发者 {devCount}
+                </span>
+                <Button size="lg" onClick={startExam}>
+                  <GraduationCap aria-hidden="true" />
+                  开始考试
+                </Button>
+              </div>
+            </section>
 
-              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-                题库共 {QUESTION_BANK_SIZE + DEV_BANK_SIZE} 题（常规 {QUESTION_BANK_SIZE} + 开发者{" "}
-                {DEV_BANK_SIZE}），本次抽 {actualSize} 题
-                {devCount > 0
-                  ? `：常规 ${coreCount} 题 + 开发者 ${devCount} 题。`
-                  : "，全部为常规题。"}{" "}
-                题目与选项顺序每次都会重新打乱。
-              </p>
-            </div>
-
-            <div className="mt-6 flex justify-center">
-              <Button size="lg" onClick={startExam}>
-                <GraduationCap aria-hidden="true" />
-                开始考试
-              </Button>
-            </div>
-
-            <Card className="mt-10">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <ChartColumn className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  历史成绩
-                </CardTitle>
-                <CardDescription>
-                  {records.length > 0
-                    ? `共 ${records.length} 次记录，最高分 ${bestScore} 分`
-                    : "还没有记录，考一次就有了"}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
+            {/* -------------- 02 历史成绩 -------------- */}
+            <section>
+              <p className={SECTION_LABEL}>02 / Records</p>
+              <h2 className={SECTION_TITLE}>历史成绩</h2>
+              {records.length > 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  共 {records.length} 次记录，最高分 {bestScore} 分
+                </p>
+              )}
+              <div className="mt-5">
                 {records.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    暂无成绩记录。点击上方「开始考试」即可开始第一次测验。
+                  <p className="border-y border-foreground/10 py-5 text-sm text-muted-foreground">
+                    暂无成绩记录
                   </p>
                 ) : (
-                  <>
-                    <ul className="space-y-2">
-                      {records.slice(0, RECENT_RECORD_LIMIT).map((record) => (
-                        <li
-                          key={record.id}
-                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-secondary/60 px-3 py-2 text-sm"
-                        >
+                  <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
+                    {records.slice(0, RECENT_RECORD_LIMIT).map((record) => (
+                      <li
+                        key={record.id}
+                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5 text-sm"
+                      >
+                        <span className="text-muted-foreground">
+                          {formatFinishedAt(record.finishedAt)}
+                        </span>
+                        <span className="flex items-center gap-3">
                           <span className="text-muted-foreground">
-                            {formatFinishedAt(record.finishedAt)}
+                            {record.correct}/{record.total} 题 · {formatDuration(record.durationMs)}
                           </span>
-                          <span className="flex items-center gap-3">
-                            <span className="text-muted-foreground">
-                              {record.correct}/{record.total} 题 ·{" "}
-                              {formatDuration(record.durationMs)}
-                            </span>
-                            <Badge variant={record.score >= 60 ? "default" : "destructive"}>
-                              {record.score} 分
-                            </Badge>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    {records.length > RECENT_RECORD_LIMIT && (
-                      <p className="mt-3 text-xs text-muted-foreground">
-                        仅显示最近 {RECENT_RECORD_LIMIT} 次，本地最多保留 20 次。
-                      </p>
-                    )}
-                  </>
+                          <Badge variant={record.score >= 60 ? "default" : "destructive"}>
+                            {record.score} 分
+                          </Badge>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-
                 {records.length > 0 && (
                   <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
                     {confirmingClear && (
-                      <span className="text-xs text-destructive">
-                        再次点击「清空记录」将删除全部本地成绩
-                      </span>
+                      <span className="text-xs text-destructive">再次点击确认清空</span>
                     )}
                     <Button variant="ghost" size="sm" onClick={handleClearRecords}>
                       <Trash2 aria-hidden="true" />
@@ -328,8 +264,8 @@ export function QuizClient() {
                     </Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           </ContentContainer>
         </main>
       </div>

@@ -309,9 +309,6 @@ export default function AboutPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-muted-foreground">
-              头像取自 Wiki 团队页公示的 QQ 头像及成员 QQ 号。
-            </p>
           </section>
 
           {/* -------------- 02 服务与运行状态 -------------- */}
@@ -319,9 +316,6 @@ export default function AboutPage() {
             <div className="mb-8">
               <p className={SECTION_LABEL}>02 / How we keep it running</p>
               <h2 className={SECTION_TITLE}>我们怎么把服开下去</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                主服状态实时读取，其余节点只列必要信息；技术细节可按需展开。
-              </p>
             </div>
             <div className="grid gap-4 lg:grid-cols-12">
               {/* 主服：唯一需要玩家主动连接的服务，单独突出 */}
@@ -361,7 +355,7 @@ export default function AboutPage() {
 
                 <details className="mt-5 border-t border-foreground/10 pt-4">
                   <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-                    查看技术信息（ASN / IP / 坐标）
+                    技术信息
                   </summary>
                   <div className="mt-2.5 font-mono text-[11px] leading-relaxed text-muted-foreground/80">
                     {SERVICE_NODES[0].network}（{SERVICE_NODES[0].ip}） · {SERVICE_NODES[0].coords}
@@ -424,9 +418,6 @@ export default function AboutPage() {
                     );
                   })}
                 </svg>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  编号与下方节点对应 · Natural Earth 公有领域数据
-                </p>
               </div>
             </div>
 
@@ -462,10 +453,7 @@ export default function AboutPage() {
             </div>
 
             <div className="mt-10 border-t border-foreground/10 pt-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-sm font-semibold text-foreground">为我们提供服务的服务商</h3>
-                <p className="text-xs text-muted-foreground">网站、资源分发与域名支持</p>
-              </div>
+              <h3 className="text-sm font-semibold text-foreground">为我们提供服务的服务商</h3>
               <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
                 {PROVIDERS.map((provider) => (
                   <li

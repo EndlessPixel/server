@@ -1,104 +1,71 @@
 "use client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Scale, Check, AlertTriangle, Info, ExternalLink, FileText } from "lucide-react";
+import { FileText, Scale } from "lucide-react";
 
-interface LicenseInfo {
-  title: string;
-  description: string;
-  type: string;
-  officialUrl: string;
-  repoUrl: string;
-}
+const LICENSE_INFO = {
+  title: "开源许可证",
+  description: "本项目采用 GNU Affero General Public License v3.0 开放源代码",
+  type: "AGPL-3.0",
+  officialUrl: "https://www.gnu.org/licenses/agpl-3.0",
+  repoUrl: "https://github.com/EndlessPixel/server/blob/main/LICENSE",
+};
 
-interface LicenseCategory {
-  title: string;
-  icon: React.ReactNode;
-  items: string[];
-}
+const LICENSE_CATEGORIES = [
+  { title: "权限", items: ["商业使用", "修改", "分发", "专利使用", "私人使用"] },
+  { title: "限制", items: ["责任限制", "无担保"] },
+  {
+    title: "条件",
+    items: ["保留版权与许可证", "状态变更需标注", "网络服务=分发", "源码必须同许可证"],
+  },
+];
 
-const LicenseHeaderCard = ({ info }: { info: LicenseInfo }) => (
-  <Card>
-    <CardHeader>
-      <div className="flex items-center gap-4 rounded-2xl bg-foreground p-3 text-background shadow-sm">
-        <Scale className="h-6 w-6" />
-        <h2 className="text-xl font-bold">EndlessPixel / Server</h2>
-      </div>
-      <CardTitle className="text-2xl">{info.title}</CardTitle>
-      <CardDescription>{info.description}</CardDescription>
-    </CardHeader>
-    <CardContent className="flex flex-wrap items-center gap-3">
-      <Badge variant="secondary">{info.type}</Badge>
-      <Button size="sm" variant="ghost" onClick={() => window.open(info.officialUrl, "_blank")}>
-        <ExternalLink className="mr-2 h-4 w-4" /> 官方文本
-      </Button>
-      <Button size="sm" variant="ghost" onClick={() => window.open(info.repoUrl, "_blank")}>
-        <FileText className="mr-2 h-4 w-4" /> 源码文件
-      </Button>
-    </CardContent>
-  </Card>
-);
-
-const LicenseCategoryCard = ({ category }: { category: LicenseCategory }) => (
-  <Card className="bg-card">
-    <CardHeader className="pb-3">
-      <div className="flex items-center gap-2">
-        <div className="text-muted-foreground">{category.icon}</div>
-        <CardTitle className="text-base">{category.title}</CardTitle>
-      </div>
-    </CardHeader>
-    <CardContent>
-      <div className="flex flex-wrap gap-2">
-        {category.items.map((item) => (
-          <Badge key={item} variant="secondary">
-            {item}
-          </Badge>
-        ))}
-      </div>
-    </CardContent>
-  </Card>
-);
-
-const LicenseUsageTip = ({ tip, title = "使用提示" }: { tip: string; title?: string }) => (
-  <Card>
-    <CardHeader className="pb-6">
-      <CardTitle className="text-base">{title}</CardTitle>
-      <CardDescription>{tip}</CardDescription>
-    </CardHeader>
-  </Card>
-);
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
 
 export function LicenseSection() {
-  const licenseInfo: LicenseInfo = {
-    title: "开源许可证",
-    description: "本项目采用 GNU Affero General Public License v3.0 开放源代码",
-    type: "AGPL-3.0",
-    officialUrl: "https://www.gnu.org/licenses/agpl-3.0",
-    repoUrl: "https://github.com/EndlessPixel/server/blob/main/LICENSE",
-  };
-  const licenseCategories: LicenseCategory[] = [
-    {
-      title: "权限",
-      icon: <Check className="h-5 w-5" />,
-      items: ["商业使用", "修改", "分发", "专利使用", "私人使用"],
-    },
-    { title: "限制", icon: <AlertTriangle className="h-5 w-5" />, items: ["责任限制", "无担保"] },
-    {
-      title: "条件",
-      icon: <Info className="h-5 w-5" />,
-      items: ["保留版权与许可证", "状态变更需标注", "网络服务=分发", "源码必须同许可证"],
-    },
-  ];
   return (
-    <section className="space-y-6">
-      <LicenseHeaderCard info={licenseInfo} />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {licenseCategories.map((category, index) => (
-          <LicenseCategoryCard key={index} category={category} />
+    <section className="mt-16">
+      <p className={SECTION_LABEL}>05 / License</p>
+      <h2 className={SECTION_TITLE}>{LICENSE_INFO.title}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{LICENSE_INFO.description}</p>
+
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <Badge variant="secondary">{LICENSE_INFO.type}</Badge>
+        <a
+          href={LICENSE_INFO.officialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-xs text-foreground/80 hover:text-foreground"
+        >
+          <Scale className="h-3.5 w-3.5" /> 官方文本
+        </a>
+        <a
+          href={LICENSE_INFO.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-xs text-foreground/80 hover:text-foreground"
+        >
+          <FileText className="h-3.5 w-3.5" /> 源码文件
+        </a>
+      </div>
+
+      <div className="mt-8 grid gap-6 sm:grid-cols-3">
+        {LICENSE_CATEGORIES.map((category) => (
+          <div key={category.title} className="border-t border-foreground/10 pt-4">
+            <h3 className="text-sm font-semibold text-foreground">{category.title}</h3>
+            <ul className="mt-2.5 space-y-1.5 text-xs text-muted-foreground">
+              {category.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
-      <LicenseUsageTip tip="引用或修改本项目时，请保留版权头、许可证文件及相同许可证开源。" />
+
+      <p className="mt-8 rounded-xl border border-foreground/10 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+        引用或修改本项目时，请保留版权头、许可证文件及相同许可证开源。
+      </p>
     </section>
   );
 }

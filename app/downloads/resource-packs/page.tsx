@@ -28,26 +28,26 @@ export const metadata: Metadata = {
   icons: { icon: BRAND_ASSETS.faviconIco },
 };
 
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
 export default function ResourcePacksPage() {
   return (
-    <ContentContainer className="py-8">
+    <ContentContainer className="py-12 md:py-20">
       <PageHeader
         title="资源包下载"
-        description="成就语言包、Xaero 模组汉化与自定义物品贴图都在这里，按需安装。"
+        description="把 zip 放进游戏目录的 resourcepacks 文件夹，在游戏内启用即可；成就语言包通常进服时自动下发。"
       />
 
-      <div className="mb-10 rounded-2xl border border-foreground/8 bg-secondary/40 p-5 text-sm leading-relaxed text-muted-foreground">
-        下载后把 zip 放进游戏目录的{" "}
-        <code className="rounded bg-secondary px-1.5 py-0.5">resourcepacks</code>{" "}
-        文件夹，启动游戏后在「资源包」页面启用即可。成就语言包进服时一般会由服务器自动下发，只有自动下载失败才需要手动安装；BBE、Xaero
-        等模组语言包和物品材质包完全可选，不装也能正常游玩。
-      </div>
-
-      <div className="mb-16 grid gap-6 md:grid-cols-2">
-        {RESOURCE_PACKS.map((pack) => (
-          <ResourcePackCard key={pack.id} pack={pack} />
-        ))}
-      </div>
+      <section className="mb-16">
+        <p className={SECTION_LABEL}>01 / Packs</p>
+        <h2 className={SECTION_TITLE}>资源包</h2>
+        <ul className="mt-6 divide-y divide-foreground/10 border-y border-foreground/10">
+          {RESOURCE_PACKS.map((pack) => (
+            <ResourcePackCard key={pack.id} pack={pack} />
+          ))}
+        </ul>
+      </section>
 
       <HelpSection />
     </ContentContainer>

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Star, Shield } from "lucide-react";
@@ -91,15 +90,8 @@ export function DownloadSectionModpack() {
   if (loading) return <LoadingState message="正在加载模组包数据..." />;
 
   return (
-    <section className="space-y-6" aria-label="模组包下载区域">
-      <header className="space-y-3 text-center">
-        <h2 className="text-3xl font-bold text-foreground">下载模组包</h2>
-        <p className="mx-auto max-w-2xl text-muted-foreground">
-          选择适合你的分支版本，体验不同游戏乐趣
-        </p>
-      </header>
-
-      <Card className="bg-card p-4 backdrop-blur-md">
+    <section className="mb-10 space-y-6" aria-label="模组包下载区域">
+      <div className="space-y-4">
         <Toolbar
           search={search}
           onSearchChange={setSearch}
@@ -111,8 +103,8 @@ export function DownloadSectionModpack() {
           loading={loading}
           placeholder="搜索版本号、名称、MC版本..."
         />
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-foreground/5 pt-4">
-          <span className="text-sm font-medium text-muted-foreground">分支：</span>
+        <div className="flex flex-wrap items-center gap-3 border-t border-foreground/10 pt-4">
+          <span className="text-xs text-muted-foreground">分支</span>
           <Tabs
             value={activeBranch}
             onValueChange={(v) => {
@@ -139,9 +131,9 @@ export function DownloadSectionModpack() {
             </TabsList>
           </Tabs>
         </div>
-      </Card>
+      </div>
 
-      <div className="space-y-4 pt-4">
+      <div className="space-y-4">
         <Pagination total={total} current={page} onPage={setPage} />
         <ReleaseGrid list={paged} showBranchBadge />
         <Pagination total={total} current={page} onPage={setPage} />

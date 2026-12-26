@@ -9,9 +9,9 @@ import {
   ImageIcon,
   UserIcon,
   AlertCircleIcon,
+  ArrowUpRight,
   CheckCircle2Icon,
   XIcon,
-  ServerIcon,
   ChevronLeft,
   ChevronRight,
   GlobeIcon,
@@ -248,51 +248,45 @@ function GalleryContent() {
 
   return (
     <>
-      <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-8 text-center">
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl">玩家截图图册</h1>
-          </div>
-
-          <div className="mb-6 rounded-xl border border-foreground/8 bg-card p-4 shadow-sm">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground/80">
-                <ServerIcon className="h-4 w-4 text-foreground/60" />
-                <span>加速节点选择</span>
-              </div>
+      <main className="min-h-screen bg-background py-12 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <header className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-foreground/10 pb-6">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                玩家截图图册
+              </h1>
+              {images.length > 0 && (
+                <p className="mt-2 text-sm text-muted-foreground">共 {images.length} 张截图</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
               <button
                 onClick={() => setMirrorModal(true)}
-                className="flex w-full items-center justify-between rounded-lg bg-secondary px-4 py-2.5 text-left text-foreground"
+                className="inline-flex items-center gap-2 hover:text-foreground"
               >
-                <div className="flex items-center gap-2">
-                  {getTypeIcon(selectedMirror.type)}
-                  <span className="text-sm font-medium">{selectedMirror.tag}</span>
-                  <span className="text-xs text-muted-foreground">{selectedMirror.tip}</span>
-                </div>
-                <span className="text-xs text-foreground/60">点击切换</span>
+                {getTypeIcon(selectedMirror.type)}
+                <span className="font-medium text-foreground">{selectedMirror.tag}</span>
+                <span>{selectedMirror.tip}</span>
               </button>
+              <a
+                href="https://wiki.endlesspixel.cn/dev/image_upload"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground"
+              >
+                上传截图 <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
-          </div>
-
-          <div className="mb-8 rounded-xl border border-foreground/8 bg-secondary p-4 shadow-sm md:p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <CheckCircle2Icon className="h-5 w-5 text-foreground/60" />
-              <h2 className="font-bold text-foreground">使用声明 & 版权协议</h2>
-            </div>
-            <div className="mt-3 rounded border border-destructive/30 bg-destructive/10 p-2 text-xs font-medium text-destructive">
-              重要提醒：无论你是直接下载、右键另存为、F12 获取图片链接、或从 GitHub 仓库下载，均受到
-              CC BY-NC-SA 4.0 协议保护，请合规使用！
-            </div>
-          </div>
+          </header>
 
           {loading && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {Array(6)
                 .fill(0)
                 .map((_, i) => (
-                  <div key={i} className="animate-pulse overflow-hidden rounded-xl bg-card">
+                  <div key={i} className="animate-pulse overflow-hidden rounded-2xl bg-card">
                     <div className="aspect-video bg-secondary" />
-                    <div className="space-y-2 p-3">
+                    <div className="space-y-2 p-4">
                       <div className="h-4 w-3/4 rounded bg-secondary" />
                       <div className="h-3 w-1/2 rounded bg-secondary" />
                     </div>
@@ -303,29 +297,23 @@ function GalleryContent() {
 
           {!loading && error && (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <AlertCircleIcon className="mb-4 h-12 w-12 text-destructive" />
-              <p className="text-foreground/80">图片加载失败，请切换镜像源重试</p>
+              <AlertCircleIcon className="mb-4 h-10 w-10 text-destructive" />
+              <p className="text-sm text-muted-foreground">图片加载失败，请切换镜像源重试</p>
             </div>
           )}
 
           {!loading && !error && images.length === 0 && (
-            <div className="py-16 text-center">
-              <p className="text-muted-foreground">暂无玩家截图</p>
-            </div>
+            <div className="py-16 text-center text-sm text-muted-foreground">暂无玩家截图</div>
           )}
 
           {!loading && !error && images.length > 0 && (
             <>
-              <div className="mb-4 text-center text-sm text-muted-foreground">
-                共 {images.length} 张截图 · 第 {currentPage} / {totalPages} 页
-              </div>
-
               <PhotoProvider>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                   {currentImages.map((item) => (
                     <div
                       key={item.path}
-                      className="group relative overflow-hidden rounded-xl border border-foreground/8 bg-card transition-all hover:-translate-y-1 hover:border-foreground/12 hover:shadow-lg"
+                      className="group overflow-hidden rounded-2xl border border-foreground/10 bg-card"
                     >
                       <PhotoView src={getAssetUrl(item.path)}>
                         <div className="aspect-video cursor-pointer overflow-hidden">
@@ -337,33 +325,23 @@ function GalleryContent() {
                           />
                         </div>
                       </PhotoView>
-
-                      <div className="space-y-1.5 p-3">
-                        <h3 className="truncate text-sm font-medium text-foreground">
-                          {item.date}
-                        </h3>
-                        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground md:gap-3">
-                          <div className="flex items-center gap-1">
-                            <UserIcon className="h-3.5 w-3.5" />
-                            {item.player}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <ImageIcon className="h-3.5 w-3.5" />
-                            {item.resolution}
-                          </div>
-                          <button
-                            onClick={() => openDownloadModal(item)}
-                            className="flex items-center gap-1 transition-colors hover:text-foreground/60"
-                          >
-                            <DownloadIcon className="h-3.5 w-3.5" />
-                            下载
-                          </button>
-                        </div>
-                        {item.sha256 && (
-                          <div className="truncate text-xs text-muted-foreground" title="SHA256">
-                            SHA256: {item.sha256.slice(0, 32)}...
-                          </div>
-                        )}
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-xs text-muted-foreground">
+                        <span className="font-medium text-foreground">{item.date}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <UserIcon className="h-3.5 w-3.5" />
+                          {item.player}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <ImageIcon className="h-3.5 w-3.5" />
+                          {item.resolution}
+                        </span>
+                        <button
+                          onClick={() => openDownloadModal(item)}
+                          className="ml-auto inline-flex items-center gap-1 hover:text-foreground"
+                        >
+                          <DownloadIcon className="h-3.5 w-3.5" />
+                          下载
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -371,31 +349,23 @@ function GalleryContent() {
               </PhotoProvider>
 
               {totalPages > 1 && (
-                <div className="mt-8 flex items-center justify-center gap-1 sm:gap-2">
+                <div className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
                   <button
                     onClick={() => paginate(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-foreground/8 bg-card disabled:opacity-40"
+                    aria-label="上一页"
+                    className="grid h-9 w-9 place-items-center rounded-lg border border-foreground/10 bg-card disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                    <button
-                      key={p}
-                      onClick={() => paginate(p)}
-                      className={`h-9 w-9 rounded-lg text-sm font-medium ${
-                        currentPage === p
-                          ? "bg-foreground text-background"
-                          : "border border-foreground/8 bg-card"
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  ))}
+                  <span className="px-2 font-mono">
+                    第 {currentPage} / {totalPages} 页
+                  </span>
                   <button
                     onClick={() => paginate(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-foreground/8 bg-card disabled:opacity-40"
+                    aria-label="下一页"
+                    className="grid h-9 w-9 place-items-center rounded-lg border border-foreground/10 bg-card disabled:opacity-40"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -403,18 +373,6 @@ function GalleryContent() {
               )}
             </>
           )}
-
-          <div className="mt-10 text-center text-sm text-muted-foreground">
-            想要上传自己的截图？前往
-            <a
-              href="https://wiki.endlesspixel.cn/dev/image_upload"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-1 text-foreground/60 hover:underline"
-            >
-              Wiki 查看上传方法
-            </a>
-          </div>
         </div>
       </main>
 
