@@ -22,16 +22,14 @@ export const HCNSEC_PAID_QUOTA_NOTE = "仅￥1000全站共享额度，请节省�
 export const HCNSEC_MODEL_IDS = new Set([...HCNSEC_FREE_MODEL_IDS, ...HCNSEC_PAID_MODEL_IDS]);
 
 /**
- * 硅基流动 0 元模型清单（siliconflow.cn/pricing，2026-12 核准）。
- * 免费清单会调整，若上游返回 404/403 会自动临时剔除，不影响其它模型。
+ * 硅基流动 0 元模型清单（按账号实测可用，2026-12-26）。
+ * 顺序即模型列表与回退优先级；免费清单会调整，若上游返回 404/403 会自动临时剔除。
  */
 export const SILICONFLOW_FREE_MODEL_IDS = [
   "Qwen/Qwen3-8B",
-  "XingChenAGI/Xing4.0-29B",
+  "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
   "THUDM/GLM-Z1-9B-0414",
   "Qwen/Qwen3.5-4B",
-  "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
-  "THUDM/GLM-4-9B-0414",
   "Qwen/Qwen2.5-7B-Instruct",
 ] as const;
 
