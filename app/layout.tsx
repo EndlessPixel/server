@@ -211,19 +211,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <meta name="referrer" content="no-referrer" />
         <meta name="msvalidate.01" content="B9D8B7001682D3FB5F699A38C4C6DAF4" />
         <meta name="copyright" content={`© ${CURRENT_YEAR} ${BRAND_NAME}`} />
-        <link
-          rel="preload"
-          href="/fonts/ChillReunion_Round.otf"
-          as="font"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/BlackSugarPlumCandy-Bold.ttf"
-          as="font"
-          crossOrigin="anonymous"
-        />
-        <link rel="preload" href="/fonts/XiaolaiSC-Regular.ttf" as="font" crossOrigin="anonymous" />
+        {/* 三款可选字体共 44 MB，仅用户主动切换时才使用，交给 @font-face 按需加载，避免全站首屏预载 */}
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <noscript>

@@ -1,5 +1,4 @@
-/* 从 Google Fonts 引入 Noto Sans SC */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&display=swap");
+/* 拉丁字形由 layout.tsx 的 next/font 自托管，中文走系统字体，避免阻塞式外部 @import */
 
 /* 自定义字体 */
 @font-face {
@@ -179,7 +178,8 @@
   --color-sidebar-input: var(--sidebar-input);
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans:
-    "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    var(--font-noto-sans-sc), -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", "SF Pro Text", "Helvetica Neue", sans-serif;
   --font-mono: "SF Mono", "Monaco", "Cascadia Code", "Consolas", monospace;
 }
 
@@ -190,10 +190,13 @@
 /* 宽松舒适的行高，模仿 Apple 阅读体验 */
 body {
   font-family:
-    "Noto Sans SC",
+    var(--font-noto-sans-sc),
     -apple-system,
     BlinkMacSystemFont,
     "SF Pro Display",
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Noto Sans SC",
     "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -559,13 +562,16 @@ html {
 /* 字体类 — 保留 */
 .font-noto-sans {
   font-family:
-    "Noto Sans SC",
+    var(--font-noto-sans-sc),
     -apple-system,
     BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
     sans-serif !important;
 }
 .font-chill-reunion {
-  font-family: "ChillReunion Round", "Noto Sans SC", sans-serif !important;
+  font-family:
+    "ChillReunion Round", var(--font-noto-sans-sc), "PingFang SC", "Microsoft YaHei", sans-serif !important;
 }
 .font-fz-cuyuan {
   font-family: "Black Sugar Plum Candy", "黑糖话梅", sans-serif !important;

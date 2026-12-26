@@ -419,6 +419,10 @@ export function Navigation() {
   return (
     <>
       <nav className="glass-nav sticky top-0 z-40" role="navigation" aria-label="主导航">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-full h-16 bg-gradient-to-b from-background/75 via-background/20 to-transparent sm:h-20 dark:from-black/75 dark:via-black/30"
+        />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <MotionLink
