@@ -10,9 +10,16 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
+  const version = (sp.get("version") ?? "25").trim();
+  if (!/^\d{1,3}$/.test(version)) {
+    return NextResponse.json(
+      { ok: false, error: "无效的 Java 版本号", label: "" },
+      { status: 400 },
+    );
+  }
   const { url, osKey, label, priorities, archKey } = buildZuluQuery({
     os: sp.get("os") ?? "windows",
-    version: sp.get("version") ?? "25",
+    version,
     arch: sp.get("arch") ?? "x64",
     pkg: sp.get("pkg") ?? undefined,
   });

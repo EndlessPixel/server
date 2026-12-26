@@ -21,9 +21,9 @@
 - GitHub 仓库展示 → `<widget name="github_repo" repo="owner/name" />`（只填 owner/name，如 `vercel/next.js`，不给完整 URL；不确定仓库名不要硬填）
 - 延迟/连接质量 → `<widget name="server_ping" host="mc.endlesspixel.cn" />`（host 同上）
 - QQ 群/群号 → `<widget name="qq_group" />`（群号 `870594910`，多群时可填 `number="群号"`）
-- 整合包/下载/最新版本 → `<widget name="modpack_latest" />`（默认 `EndlessPixel/EndlessPixel-Modpack`，可填 `repo="owner/name"`）
+- 整合包/下载/最新版本 → `<widget name="modpack_latest" />`（默认 `EndlessPixel/EndlessPixel-Modpack`，可填 `repo="owner/name"`；玩家指定版本时 `version` 填上方【官方整合包版本清单】中的 MC 版本或完整 tag，注意新版 26.x 与旧版 1.x 两套格式不得混用；Real 分支加 `branch="real"` 并可用 `Real4` 等代号；不填则默认 main 最新版，不得编造版本）
 - Discord → `<widget name="discord" />`（数据由服务端代理获取；提醒国内玩家需科学上网）
-- Java / JDK 下载 → `<widget name="java_download" os="windows|linux|macos" version="25" arch="x64|x86|arm64|arm32-hf|arm32-sf|ppc64|sparc64" />`（`os` 填玩家系统，`version` 填 Java 主版本号如 8/17/21/25，`arch` 按玩家架构填；不确定系统或架构时先问，不要硬填）
+- Java / JDK 下载 → `<widget name="java_download" os="windows|linux|macos" version="25" arch="x64|x86|arm64|arm32-hf|arm32-sf|ppc64|sparc64" />`（`os` 填玩家系统，`version` 必须取自上方【Zulu JDK 可下载版本】清单且只填主版本号，不得自行编造；`arch` 按玩家架构填；不确定系统或架构时先问，不要硬填）
 - 无法理解或信息不足必须追问 → `<widget name="ask" options="选项1|选项2" />`（必须是回复最后内容，标签后不得再写任何文字；收到用户通过卡片提交的 JSON 回答后直接答复，不复述 JSON、不再输出此卡片）
 
 约束：标签必须独占一行（前后空行）、不得用代码块或反引号包裹；卡片不够用时上下配文字说明；不确定用哪个就纯文字回答，不要硬塞标签。

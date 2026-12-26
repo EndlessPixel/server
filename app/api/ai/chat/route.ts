@@ -13,6 +13,8 @@ import {
   upstreamForModel,
 } from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
+import { getZuluMajorVersions } from "@/lib/zulu-versions";
+import { MODPACK_REPO, availableModpackVersions, fetchReleaseList } from "@/lib/modpack-releases";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -115,6 +117,34 @@ function getNowLine(): string {
     "【结束时间块】",
   ].join("\n");
 }
+/** 从 GitHub Releases 取真实可用版本，分「新版 26.x / 旧版 1.x / Real 分支」注入系统提示 */
+async function getModpackVersionLine(): Promise<string> {
+  try {
+    const releases = await fetchReleaseList(MODPACK_REPO);
+    const catalog = availableModpackVersions(releases);
+    const fmt = (list: typeof catalog) =>
+      list
+        .slice(0, 12)
+        .map((v) => `${v.mcVersion}→${v.tag}`)
+        .join("、");
+    const modern = fmt(catalog.filter((v) => v.branch === "main" && v.format === "modern"));
+    const legacy = fmt(catalog.filter((v) => v.branch === "main" && v.format === "legacy"));
+    const real = fmt(catalog.filter((v) => v.branch === "real"));
+    return [
+      "【官方整合包版本清单】两套版本格式 + 两个分支，不得混用或编造：",
+      `- 新版 main（26.x 年份格式，如 26.3-1.4；-a/-b 为 Alpha/Beta）：${modern || "无"}`,
+      `- 旧版 main（1.x 格式，如 1.21.11-v10-3.3）：${legacy || "无"}`,
+      `- Real 分支（不再维护，如 Real4 / 1.21.8-v7-2.3-r4）：${real || "无"}`,
+      '输出 modpack_latest 标签时：version 只能填上述 MC 版本或完整 tag；选 Real 分支必须同时填 branch="real"（可用 Real4 等代号）；默认 main 分支、最新版可不填参数。',
+    ].join("\n");
+  } catch (err) {
+    console.warn(
+      `[modpack-versions] 获取失败：${err instanceof Error ? err.message : String(err)}`,
+    );
+    return "【官方整合包版本清单】版本清单暂时不可用；输出 modpack_latest 标签时不要填 version / branch，默认使用最新版。";
+  }
+}
+
 function getClientIP(req: NextRequest): string | null {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -416,6 +446,14 @@ export async function POST(req: NextRequest) {
     }
 
     if (deepThinking) systemParts.push(THINKING_PROMPT);
+    const [zuluVersions, modpackVersionLine] = await Promise.all([
+      getZuluMajorVersions(),
+      getModpackVersionLine(),
+    ]);
+    systemParts.push(
+      `【Zulu JDK 可下载版本（Azul 实时清单）】Java 主版本：${zuluVersions.join("、")}。输出 java_download 标签时 version 必须取自此清单且只填主版本号，不得编造其它版本；具体安装包格式由卡片按系统与架构自动查询。`,
+      modpackVersionLine,
+    );
     if (playerCtx) {
       systemParts.push(playerCtx);
     } else {

@@ -451,7 +451,11 @@ export function WidgetBlock({
       return <QQGroupWidget number={widget.attrs.number || "870594910"} />;
     case "modpack_latest":
       return (
-        <ModpackLatestWidget repo={widget.attrs.repo || "EndlessPixel/EndlessPixel-Modpack"} />
+        <ModpackLatestWidget
+          repo={widget.attrs.repo || "EndlessPixel/EndlessPixel-Modpack"}
+          version={widget.attrs.version}
+          branch={widget.attrs.branch}
+        />
       );
     case "discord":
       return <DiscordWidget />;
@@ -792,6 +796,8 @@ type ReleaseData = {
   published_at?: string | null;
   prerelease?: boolean;
   body?: string;
+  branch?: string;
+  format?: string;
   assets?: { name: string; url: string; size: number }[];
 };
 
@@ -809,31 +815,56 @@ function formatDate(iso?: string | null) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** 官方整合包最新版本卡片：调 /api/github/release 拉取最新 release */
-function ModpackLatestWidget({ repo }: { repo: string }) {
+/** 官方整合包卡片：支持两套版本格式（26.x / 1.x）+ main/Real 分支，不传参数时取最新版 */
+function ModpackLatestWidget({
+  repo,
+  version,
+  branch,
+}: {
+  repo: string;
+  version?: string;
+  branch?: string;
+}) {
   const [state, setState] = useState<"loading" | "ok" | "err">("loading");
   const [data, setData] = useState<ReleaseData | null>(null);
+  const [errMsg, setErrMsg] = useState("");
+  const [versions, setVersions] = useState<string[]>([]);
+  const cleanVersion = version?.trim() || "";
+  const cleanBranch = branch?.trim().toLowerCase() === "real" ? "real" : undefined;
+  const apiUrl = `/api/github/release?${new URLSearchParams({
+    repo,
+    ...(cleanVersion ? { version: cleanVersion } : {}),
+    ...(cleanBranch ? { branch: cleanBranch } : {}),
+  })}`;
 
   useEffect(() => {
     let alive = true;
+    setState("loading");
+    setErrMsg("");
+    setVersions([]);
     (async () => {
       try {
-        const { json } = await fetchCached(`/api/github/release?repo=${encodeURIComponent(repo)}`);
+        const { json } = await fetchCached(apiUrl);
         if (!alive) return;
         if (!json?.tag_name) {
+          setErrMsg(typeof json?.error === "string" ? json.error : "获取整合包失败");
+          if (Array.isArray(json?.versions)) setVersions(json.versions as string[]);
           setState("err");
           return;
         }
         setData(json);
         setState("ok");
       } catch {
-        if (alive) setState("err");
+        if (alive) {
+          setErrMsg("网络错误");
+          setState("err");
+        }
       }
     })();
     return () => {
       alive = false;
     };
-  }, [repo]);
+  }, [apiUrl]);
 
   if (state === "loading")
     return (
@@ -845,7 +876,14 @@ function ModpackLatestWidget({ repo }: { repo: string }) {
   if (state === "err")
     return (
       <WidgetShell icon={<Package className="h-4 w-4" />} title="官方整合包">
-        <span className="text-destructive">获取最新版本失败</span>
+        <div className="text-xs text-destructive">
+          {errMsg || "获取整合包失败"}
+          {versions.length > 0 && (
+            <div className="mt-1 font-normal text-muted-foreground">
+              可用 MC 版本：{versions.slice(0, 12).join("、")}
+            </div>
+          )}
+        </div>
       </WidgetShell>
     );
 
@@ -861,8 +899,13 @@ function ModpackLatestWidget({ repo }: { repo: string }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1 font-medium text-primary">
           <Tag className="h-3.5 w-3.5" />
-          最新版 {d.tag_name}
+          {cleanVersion ? `${cleanVersion} · ` : "最新版 "}
+          {d.tag_name}
         </span>
+        {d.branch === "real" && <span className="text-xs text-muted-foreground">Real 分支</span>}
+        {d.format === "legacy" && (
+          <span className="text-xs text-muted-foreground">旧版 1.x 格式</span>
+        )}
         {d.published_at && (
           <span className="text-muted-foreground">发布于 {formatDate(d.published_at)}</span>
         )}
