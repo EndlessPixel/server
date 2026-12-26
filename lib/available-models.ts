@@ -1,15 +1,18 @@
 /**
  * 本站可用的模型列表。
  *
- * 幻城 3 个模型人工指定；OpenRouter 动态从 `/v1/models` 拉取所有 `:free` 模型，
+ * 幻城 5 个模型人工指定；硅基流动 0 元模型人工维护清单（仅配置 Key 时启用）；
+ * OpenRouter 动态从 `/v1/models` 拉取所有 `:free` 模型并剔除实测不可用的条目。
  * 对外 ID 统一去掉 `:free` 后缀。`GET /api/ai/models` 与对话白名单都使用这份列表。
  */
 
 import {
   HCNSEC_MODEL_IDS,
   HCNSEC_PAID_QUOTA_NOTE,
+  getAvailableOpenRouterIds,
+  getAvailableSiliconFlowIds,
   isOpenRouterModel,
-  loadOpenRouterFreeIds,
+  isSiliconFlowModel,
 } from "@/lib/paid-upstream";
 import type { ModelChannelId } from "@/lib/model-channels";
 
@@ -53,20 +56,31 @@ const HCNSEC_MODELS: AvailableModel[] = [
 
 export const DEFAULT_MODEL_ID = "Qwen3.8-Flash-Next";
 
-export async function fetchAvailableModels(): Promise<AvailableModel[]> {
-  const freeIds = await loadOpenRouterFreeIds();
-  const openrouterModels: AvailableModel[] = freeIds.map((id) => ({
+function toModels(ids: string[], channel: ModelChannelId): AvailableModel[] {
+  return ids.map((id) => ({
     id,
     object: "model",
     created: 0,
     owned_by: id.split("/")[0] || id,
-    channel: "openrouter",
+    channel,
     paid: true,
   }));
-  return [...HCNSEC_MODELS, ...openrouterModels];
+}
+
+export async function fetchAvailableModels(): Promise<AvailableModel[]> {
+  const openrouterIds = await getAvailableOpenRouterIds();
+  return [
+    ...HCNSEC_MODELS,
+    ...toModels(getAvailableSiliconFlowIds(), "siliconflow"),
+    ...toModels(openrouterIds, "openrouter"),
+  ];
 }
 
 /** 只接受白名单内的模型 ID，杜绝手填 ID 打到其它上游。 */
 export async function isModelAllowed(modelId: string): Promise<boolean> {
-  return HCNSEC_MODEL_IDS.has(modelId) || (await isOpenRouterModel(modelId));
+  return (
+    HCNSEC_MODEL_IDS.has(modelId) ||
+    isSiliconFlowModel(modelId) ||
+    (await isOpenRouterModel(modelId))
+  );
 }

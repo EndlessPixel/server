@@ -5,7 +5,13 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { CONSENT_COOKIE, checkAiDataConsent } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
 import { DEFAULT_MODEL_ID, isModelAllowed } from "@/lib/available-models";
-import { isHcnsecPaidModel, upstreamForModel } from "@/lib/paid-upstream";
+import {
+  fallbackModelIdsFor,
+  isHcnsecFreeModel,
+  isHcnsecPaidModel,
+  markModelUnavailable,
+  upstreamForModel,
+} from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -347,8 +353,6 @@ function isNonServerStatus(status: number): boolean {
   return status >= 400 && status < 500;
 }
 export async function POST(req: NextRequest) {
-  const controller = new AbortController();
-  let timeout: NodeJS.Timeout | null = null;
   try {
     const ip = getClientIP(req);
     if (isRateLimited(ip)) {
@@ -443,42 +447,13 @@ export async function POST(req: NextRequest) {
         }),
       );
     }
-    let apiBaseUrl: string;
-    let apiKey: string;
-    let upstreamModel: string;
-    try {
-      ({
-        baseUrl: apiBaseUrl,
-        apiKey,
-        model: upstreamModel,
-      } = await upstreamForModel(selectedModel));
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : "服务配置错误";
-      return sseError(buildError("config", reason));
-    }
     const openaiBody = {
-      model: upstreamModel,
       messages: fullMessages,
       stream: true,
       temperature,
       top_p: topP,
       presence_penalty: presencePenalty,
       frequency_penalty: frequencyPenalty,
-    };
-    // 主代理与原付费平台的 baseUrl 不含 /v1；OpenRouter 的 baseUrl 已含 /v1。
-    const upstreamUrl = apiBaseUrl.endsWith("/v1")
-      ? `${apiBaseUrl}/chat/completions`
-      : `${apiBaseUrl}/v1/chat/completions`;
-    timeout = setTimeout(() => controller.abort(), UPSTREAM_HEADER_TIMEOUT_MS);
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0 Safari/537.36",
-      Accept: "text/event-stream",
-      Referer: apiBaseUrl,
-      Origin: apiBaseUrl,
-      "Sec-Fetch-Mode": "cors",
-      "Sec-Fetch-Site": "cross-site",
     };
     // ===== 先把响应流建好并立即"激活"，再去连上游 =====
     // 参数校验一通过就把 priming 字节推给客户端，让浏览器/网关立刻知道连接已建立，
@@ -511,51 +486,101 @@ export async function POST(req: NextRequest) {
     void writer.write(encoder.encode(`:${" ".repeat(2048)}\n\n`)).catch(() => {});
 
     (async () => {
-      let upstream: Response;
-      try {
-        upstream = await fetch(upstreamUrl, {
-          method: "POST",
-          // Merge the server timeout with the client request signal so that
-          // a client disconnect (req.signal abort) cancels the upstream fetch
-          // cleanly instead of leaking an unhandled AbortError to the console.
-          signal: AbortSignal.any([controller.signal, req.signal]),
-          headers,
-          body: JSON.stringify(openaiBody),
-        });
-      } catch (fetchErr) {
-        // 客户端主动取消（切换会话 / 点停止 / 卸载）：静默退出，不当成错误上报
-        if (fetchErr instanceof Error && fetchErr.name === "AbortError" && req.signal.aborted) {
-          return new Response(null, { status: 499 });
-        }
-        // 其余 AbortError 来自我们自己的响应头超时；TimeoutError 来自连接阶段
-        const kind: AiErrorKind =
-          fetchErr instanceof Error &&
-          (fetchErr.name === "TimeoutError" || fetchErr.name === "AbortError")
-            ? "upstream_timeout"
-            : "upstream_unreachable";
-        const reason =
-          fetchErr instanceof Error && fetchErr.name === "TimeoutError"
-            ? `连接上游超时: ${upstreamUrl}`
-            : fetchErr instanceof Error && fetchErr.name === "AbortError"
-              ? `上游 ${UPSTREAM_HEADER_TIMEOUT_MS}ms 内未返回响应头: ${upstreamUrl}`
-              : `连接上游失败: ${fetchErr instanceof Error ? fetchErr.message : String(fetchErr)}`;
-        if (timeout) clearTimeout(timeout);
-        await failStream(
-          buildError(kind, reason, {
-            detail:
-              fetchErr instanceof Error
-                ? `${fetchErr.name}: ${fetchErr.message}`
-                : String(fetchErr),
-            model: selectedModel,
-            secret: apiKey,
-          }),
-        );
-        return;
-      }
+      // 免费模型遇到 404/429/5xx/超时等「尚未吐字」的失败时，自动换一个可用模型重试一次。
+      // 付费共享额度模型不参与回退，避免把 ￥1000 额度翻倍消耗。
+      const fallbackIds = await fallbackModelIdsFor(selectedModel).catch(() => []);
+      const attemptModels = [selectedModel, ...fallbackIds];
+      let upstream: Response | null = null;
+      let activeApiKey = "";
 
-      if (timeout) clearTimeout(timeout);
-      timeout = null;
-      if (!upstream.ok) {
+      for (let i = 0; i < attemptModels.length; i++) {
+        const attemptModel = attemptModels[i];
+        let creds: { baseUrl: string; apiKey: string; model: string };
+        try {
+          creds = await upstreamForModel(attemptModel);
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : "服务配置错误";
+          await failStream(buildError("config", reason));
+          return;
+        }
+        activeApiKey = creds.apiKey;
+        const attemptUrl = creds.baseUrl.endsWith("/v1")
+          ? `${creds.baseUrl}/chat/completions`
+          : `${creds.baseUrl}/v1/chat/completions`;
+        const attemptHeaders = {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${creds.apiKey}`,
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0 Safari/537.36",
+          Accept: "text/event-stream",
+          Referer: creds.baseUrl,
+          Origin: creds.baseUrl,
+          "Sec-Fetch-Mode": "cors",
+          "Sec-Fetch-Site": "cross-site",
+        };
+        const attemptBody = { ...openaiBody, model: creds.model };
+        // 每次尝试用独立的超时控制器，避免上一次超时 abort 后拖累回退请求。
+        // 免费模型超时压到 25s，避免连续回退时让用户干等三分钟；付费模型保留 60s。
+        const attemptTimeoutMs = isHcnsecPaidModel(attemptModel)
+          ? UPSTREAM_HEADER_TIMEOUT_MS
+          : 25_000;
+        const attemptController = new AbortController();
+        const attemptTimeout = setTimeout(() => attemptController.abort(), attemptTimeoutMs);
+        try {
+          upstream = await fetch(attemptUrl, {
+            method: "POST",
+            // Merge the server timeout with the client request signal so that
+            // a client disconnect (req.signal abort) cancels the upstream fetch
+            // cleanly instead of leaking an unhandled AbortError to the console.
+            signal: AbortSignal.any([attemptController.signal, req.signal]),
+            headers: attemptHeaders,
+            body: JSON.stringify(attemptBody),
+          });
+        } catch (fetchErr) {
+          clearTimeout(attemptTimeout);
+          // 客户端主动取消（切换会话 / 点停止 / 卸载）：静默退出，不当成错误上报
+          if (fetchErr instanceof Error && fetchErr.name === "AbortError" && req.signal.aborted) {
+            return new Response(null, { status: 499 });
+          }
+          // 其余 AbortError 来自我们自己的响应头超时；TimeoutError 来自连接阶段
+          const kind: AiErrorKind =
+            fetchErr instanceof Error &&
+            (fetchErr.name === "TimeoutError" || fetchErr.name === "AbortError")
+              ? "upstream_timeout"
+              : "upstream_unreachable";
+          const reason =
+            fetchErr instanceof Error && fetchErr.name === "TimeoutError"
+              ? `连接上游超时: ${attemptUrl}`
+              : fetchErr instanceof Error && fetchErr.name === "AbortError"
+                ? `上游 ${attemptTimeoutMs}ms 内未返回响应头: ${attemptUrl}`
+                : `连接上游失败: ${fetchErr instanceof Error ? `${fetchErr.name}: ${fetchErr.message}` : String(fetchErr)}`;
+          if (i + 1 < attemptModels.length) {
+            console.warn(
+              JSON.stringify({
+                scope: "ai/chat",
+                kind: "model_fallback",
+                from: attemptModel,
+                to: attemptModels[i + 1],
+                reason,
+              }),
+            );
+            continue;
+          }
+          await failStream(
+            buildError(kind, reason, {
+              detail:
+                fetchErr instanceof Error
+                  ? `${fetchErr.name}: ${fetchErr.message}`
+                  : String(fetchErr),
+              model: selectedModel,
+              secret: creds.apiKey,
+            }),
+          );
+          return;
+        }
+
+        clearTimeout(attemptTimeout);
+        if (upstream.ok) break;
+
         const errorBody = await upstream.text().catch(() => "");
         // 附带 key 指纹与模型名：401/403 时能直接对比环境变量里的 KEY 是否一致、是哪个渠道
         console.error(
@@ -564,8 +589,8 @@ export async function POST(req: NextRequest) {
             at: new Date().toISOString(),
             kind: "upstream_key_fingerprint",
             status: upstream.status,
-            key: `${apiKey.slice(0, 6)}...${apiKey.slice(-4)}`,
-            model: selectedModel,
+            key: `${creds.apiKey.slice(0, 6)}...${creds.apiKey.slice(-4)}`,
+            model: attemptModel,
           }),
         );
 
@@ -588,22 +613,51 @@ export async function POST(req: NextRequest) {
             "";
         } catch {}
 
+        // 实测不可用的模型临时踢出列表，避免玩家反复点到 404；
+        // 幻城免费模型的 429 是 RPM 配额，不踢出，只触发一次回退。
+        const status = upstream.status;
+        if ([400, 401, 402, 403, 404].includes(status)) {
+          markModelUnavailable(attemptModel, status);
+        } else if (status === 429 && !isHcnsecFreeModel(attemptModel)) {
+          markModelUnavailable(attemptModel, 429);
+        }
+
+        const retryable = status === 404 || status === 408 || status === 429 || status >= 500;
+        if (retryable && i + 1 < attemptModels.length) {
+          console.warn(
+            JSON.stringify({
+              scope: "ai/chat",
+              kind: "model_fallback",
+              from: attemptModel,
+              to: attemptModels[i + 1],
+              status,
+              message: upstreamMsg,
+            }),
+          );
+          continue;
+        }
+
         // 401/403 的密钥由服务端统一管理，属于服务端配置问题，必须展示链路自检。
         // 带上模型名：上游多渠道时，失效的往往只是单个渠道的授权（KEY 本身有效）。
-        const authFailure = upstream.status === 401 || upstream.status === 403;
+        const authFailure = status === 401 || status === 403;
         const message = upstreamMsg
-          ? `上游服务返回 ${upstream.status}：${upstreamMsg}`
-          : `上游服务返回 ${upstream.status}`;
+          ? `上游服务返回 ${status}：${upstreamMsg}`
+          : `上游服务返回 ${status}`;
         await failStream(
           buildError("upstream_status", message, {
-            status: upstream.status,
+            status,
             code: upstreamCode,
             detail: errorBody.slice(0, 500),
             model: selectedModel,
-            secret: apiKey,
-            serverSide: authFailure || !isNonServerStatus(upstream.status),
+            secret: creds.apiKey,
+            serverSide: authFailure || !isNonServerStatus(status),
           }),
         );
+        return;
+      }
+
+      if (!upstream || !upstream.ok) {
+        await failStream(buildError("internal", "所有上游模型均不可用"));
         return;
       }
       const decoder = new TextDecoder();
@@ -708,7 +762,7 @@ export async function POST(req: NextRequest) {
           const payload = buildError(
             "upstream_stream",
             `上游流式传输中断：${err instanceof Error ? err.message : String(err)}`,
-            { model: selectedModel, secret: apiKey },
+            { model: selectedModel, secret: activeApiKey },
           );
           logError("ai/chat", payload);
           try {
@@ -735,7 +789,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    if (timeout) clearTimeout(timeout);
     // Client-initiated abort (cancel / switch session / unmount): exit silently.
     if (err instanceof Error && err.name === "AbortError") {
       return new Response(null, { status: 499 });

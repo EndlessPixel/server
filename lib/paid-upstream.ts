@@ -1,10 +1,14 @@
 /**
- * 付费模型的上游路由。
+ * 模型上游路由。
  *
- * 幻城模型继续走 `PAID_API_BASE_URL` / `PAID_API_KEY`（原 hcnsec 平台）；
- * OpenRouter 只取 `/v1/models` 中带 `:free` 后缀的模型，动态获取并缓存。
- * 对外（前端列表与本站 /api/ai/chat 的 model 参数）统一去掉 `:free`，
- * 真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
+ * - 幻城：人工指定的免费 / ￥1000 共享额度付费模型，走 PAID_API_BASE_URL / PAID_API_KEY。
+ * - OpenRouter：只取 `/v1/models` 中带 `:free` 后缀的模型，动态获取并缓存；
+ *   对外（前端列表与本站 /api/ai/chat 的 model 参数）统一去掉 `:free`，
+ *   真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
+ * - 硅基流动：0 元模型清单（其 `/v1/models` 不返回价格，无法动态筛免费），
+ *   仅在配置 SILICONFLOW_API_KEY 时启用，作为国内直连的稳定备用线路。
+ *
+ * `markModelUnavailable` 记录实测不可用的模型，避免把 404 的目录条目继续推给玩家。
  */
 
 /** 幻城免费额度模型 ID，大小写需与上游 /v1/models 一致 */
@@ -17,14 +21,58 @@ export const HCNSEC_PAID_QUOTA_NOTE = "仅￥1000全站共享额度，请节省�
 
 export const HCNSEC_MODEL_IDS = new Set([...HCNSEC_FREE_MODEL_IDS, ...HCNSEC_PAID_MODEL_IDS]);
 
+/**
+ * 硅基流动 0 元模型清单（siliconflow.cn/pricing，2026-12 核准）。
+ * 免费清单会调整，若上游返回 404/403 会自动临时剔除，不影响其它模型。
+ */
+export const SILICONFLOW_FREE_MODEL_IDS = [
+  "Qwen/Qwen3-8B",
+  "XingChenAGI/Xing4.0-29B",
+  "THUDM/GLM-Z1-9B-0414",
+  "Qwen/Qwen3.5-4B",
+  "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+  "THUDM/GLM-4-9B-0414",
+  "Qwen/Qwen2.5-7B-Instruct",
+] as const;
+
 export function isHcnsecPaidModel(modelId: string): boolean {
   return HCNSEC_PAID_MODEL_IDS.has(modelId);
+}
+
+export function isHcnsecFreeModel(modelId: string): boolean {
+  return HCNSEC_FREE_MODEL_IDS.has(modelId);
+}
+
+export function hasSiliconFlowKey(): boolean {
+  return Boolean(process.env.SILICONFLOW_API_KEY?.trim());
+}
+
+export function isSiliconFlowModel(modelId: string): boolean {
+  return hasSiliconFlowKey() && (SILICONFLOW_FREE_MODEL_IDS as readonly string[]).includes(modelId);
 }
 
 const OPENROUTER_MODELS_TTL = 5 * 60_000;
 let openrouterFreeIds: string[] = [];
 let openrouterLoadedAt = 0;
 let openrouterLoading: Promise<string[]> | null = null;
+
+/** 实测不可用的模型：404/401/402/403 拉黑 30 分钟，429 拉黑 5 分钟 */
+const unavailableUntil = new Map<string, number>();
+const UNAVAILABLE_TTL_MS = 30 * 60_000;
+const RATE_LIMIT_TTL_MS = 5 * 60_000;
+
+export function markModelUnavailable(modelId: string, status?: number): void {
+  const ttl = status === 429 ? RATE_LIMIT_TTL_MS : UNAVAILABLE_TTL_MS;
+  unavailableUntil.set(modelId, Date.now() + ttl);
+}
+
+export function isModelTemporarilyUnavailable(modelId: string): boolean {
+  const until = unavailableUntil.get(modelId);
+  if (!until) return false;
+  if (until > Date.now()) return true;
+  unavailableUntil.delete(modelId);
+  return false;
+}
 
 export function stripFreeSuffix(id: string): string {
   return id.endsWith(":free") ? id.slice(0, -5) : id;
@@ -35,6 +83,14 @@ function openrouterCredentials(): { baseUrl: string; apiKey: string } {
     process.env.OPENROUTER_API_BASE_URL?.trim().replace(/\/+$/, "") ||
     "https://openrouter.ai/api/v1";
   const apiKey = process.env.OPENROUTER_API_KEY?.trim() || "";
+  return { baseUrl, apiKey };
+}
+
+function siliconFlowCredentials(): { baseUrl: string; apiKey: string } {
+  const baseUrl =
+    process.env.SILICONFLOW_API_BASE_URL?.trim().replace(/\/+$/, "") ||
+    "https://api.siliconflow.cn/v1";
+  const apiKey = process.env.SILICONFLOW_API_KEY?.trim() || "";
   return { baseUrl, apiKey };
 }
 
@@ -78,6 +134,20 @@ export async function loadOpenRouterFreeIds(): Promise<string[]> {
   return openrouterLoading;
 }
 
+/** 展示给玩家的 OpenRouter 模型：过滤掉实测不可用的条目 */
+export async function getAvailableOpenRouterIds(): Promise<string[]> {
+  const ids = await loadOpenRouterFreeIds();
+  return ids.filter((id) => !isModelTemporarilyUnavailable(id));
+}
+
+/** 展示给玩家的硅基流动 0 元模型：仅在配置了 Key 时返回 */
+export function getAvailableSiliconFlowIds(): string[] {
+  if (!hasSiliconFlowKey()) return [];
+  return (SILICONFLOW_FREE_MODEL_IDS as readonly string[]).filter(
+    (id) => !isModelTemporarilyUnavailable(id),
+  );
+}
+
 export async function isOpenRouterModel(modelId: string): Promise<boolean> {
   const ids = await loadOpenRouterFreeIds();
   return ids.includes(stripFreeSuffix(modelId));
@@ -85,6 +155,34 @@ export async function isOpenRouterModel(modelId: string): Promise<boolean> {
 
 export async function isPaidModel(modelId: string): Promise<boolean> {
   return HCNSEC_MODEL_IDS.has(modelId) || (await isOpenRouterModel(modelId));
+}
+
+/** 免费（非共享额度付费）模型才允许自动回退，避免烧掉 ￥1000 共享额度 */
+export async function isFreeChannelModel(modelId: string): Promise<boolean> {
+  return (
+    isHcnsecFreeModel(modelId) || isSiliconFlowModel(modelId) || (await isOpenRouterModel(modelId))
+  );
+}
+
+/**
+ * 为免费模型挑选最多 2 个回退候选：优先硅基流动（国内直连、额度宽松），
+ * 再补一个当前可用的 OpenRouter 免费模型；绝不回退到幻城付费模型。
+ */
+export async function fallbackModelIdsFor(selectedModel: string): Promise<string[]> {
+  if (!(await isFreeChannelModel(selectedModel))) return [];
+  const candidates: string[] = [];
+  const add = (id: string) => {
+    if (id !== selectedModel && !candidates.includes(id)) candidates.push(id);
+  };
+
+  for (const id of getAvailableSiliconFlowIds()) add(id);
+  if (!isModelTemporarilyUnavailable("Qwen3.8-Flash-Next")) add("Qwen3.8-Flash-Next");
+
+  for (const id of await getAvailableOpenRouterIds()) {
+    if (candidates.length >= 2) break;
+    add(id);
+  }
+  return candidates.slice(0, 2);
 }
 
 export type UpstreamCredentials = { baseUrl: string; apiKey: string; model: string };
@@ -97,6 +195,11 @@ export async function upstreamForModel(modelId: string): Promise<UpstreamCredent
       throw new Error("OpenRouter 未配置（OPENROUTER_API_KEY）");
     }
     return { baseUrl, apiKey, model: `${stripFreeSuffix(modelId)}:free` };
+  }
+
+  if (isSiliconFlowModel(modelId)) {
+    const { baseUrl, apiKey } = siliconFlowCredentials();
+    return { baseUrl, apiKey, model: modelId };
   }
 
   if (HCNSEC_MODEL_IDS.has(modelId)) {

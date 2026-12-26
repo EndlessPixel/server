@@ -9,6 +9,8 @@
  * 也不会把上游地址暴露给浏览器。
  */
 
+import { hasSiliconFlowKey } from "@/lib/paid-upstream";
+
 export type ServiceState = "ok" | "degraded" | "down";
 
 export type ServiceProbe = {
@@ -129,6 +131,27 @@ async function probePaidAi(): Promise<{ state: ServiceState; detail: string }> {
   return { state: "ok", detail: "新疆幻城链路正常" };
 }
 
+/** 硅基流动链路：探测 /v1/models，只读、不消耗模型配额 */
+async function probeSiliconFlowAi(): Promise<{ state: ServiceState; detail: string }> {
+  const base = (
+    process.env.SILICONFLOW_API_BASE_URL?.trim().replace(/\/+$/, "") ||
+    "https://api.siliconflow.cn/v1"
+  ).replace(/\/+$/, "");
+  const apiKey = process.env.SILICONFLOW_API_KEY?.trim();
+  if (!apiKey) {
+    return { state: "down", detail: "未配置 SILICONFLOW_API_KEY" };
+  }
+
+  const res = await probeFetch(`${base}/models`, {
+    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+  });
+  await res.body?.cancel();
+  if (!res.ok) {
+    return { state: "degraded", detail: `硅基流动返回 ${res.status}` };
+  }
+  return { state: "ok", detail: "硅基流动链路正常" };
+}
+
 /** 服务器性能监控：独立的一台上游，地址走 TARGET_API_URL */
 async function probeMonitor(): Promise<{ state: ServiceState; detail: string }> {
   const target = process.env.TARGET_API_URL?.trim();
@@ -150,10 +173,11 @@ async function probeMonitor(): Promise<{ state: ServiceState; detail: string }> 
  * 每个探针各自兜底，任何一个失败都不影响其它卡片。
  */
 export async function probeAllServices(): Promise<ServiceProbe[]> {
-  const [minecraft, openRouterAi, paidAi, monitor] = await Promise.all([
+  const [minecraft, openRouterAi, paidAi, siliconFlowAi, monitor] = await Promise.all([
     runProbe(probeMinecraft),
     runProbe(probeOpenRouterAi),
     runProbe(probePaidAi),
+    hasSiliconFlowKey() ? runProbe(probeSiliconFlowAi) : Promise.resolve(null),
     runProbe(probeMonitor),
   ]);
 
@@ -191,6 +215,17 @@ export async function probeAllServices(): Promise<ServiceProbe[]> {
       href: "/",
       ...paidAi,
     },
+    ...(siliconFlowAi
+      ? [
+          {
+            key: "siliconflow",
+            name: "AI 对话服务（硅基流动）",
+            description: "0 元模型备用链路",
+            href: "/",
+            ...siliconFlowAi,
+          } satisfies ServiceProbe,
+        ]
+      : []),
     {
       key: "monitor",
       name: "服务器性能监控",
