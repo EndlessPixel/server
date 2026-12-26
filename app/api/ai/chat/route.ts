@@ -4,11 +4,14 @@ import path from "path";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { CONSENT_COOKIE, checkAiDataConsent } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
-import { DEFAULT_MODEL_ID, isModelAllowed } from "@/lib/available-models";
+import { DEFAULT_MODEL_ID, fetchAvailableModels, isModelAllowed } from "@/lib/available-models";
 import {
   fallbackModelIdsFor,
   isHcnsecFreeModel,
   isHcnsecPaidModel,
+  isHostUnavailable,
+  isModelTemporarilyUnavailable,
+  markHostUnavailable,
   markModelUnavailable,
   upstreamForModel,
 } from "@/lib/paid-upstream";
@@ -21,9 +24,10 @@ export const maxDuration = 300;
 /** 每 IP 最近请求时间与上一次请求时间：既限每分钟次数，也限制两次间隔 */
 const ipRequestMap = new Map<string, { times: number[]; last: number }>();
 const PLAYER_INFO_API_URL = `https://login-and-data.epmc.qzz.io/v1/api/users/info`;
-// 上游响应头超时。中转服务即使只是返回 401/502 也可能拖 20~40 秒（上游日志实测），
-// 不能让用户干等着。响应头一到立即取消计时，流式传输期间不再计时。
-const UPSTREAM_HEADER_TIMEOUT_MS = 60_000;
+// 上游响应头超时：付费共享额度模型 30s，免费模型 10s（实测免费正常 TTFB 约 2s）。
+// 响应头一到立即取消计时，流式传输期间不再计时。
+const UPSTREAM_HEADER_TIMEOUT_MS = 30_000;
+const FREE_HEADER_TIMEOUT_MS = 10_000;
 
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
@@ -480,7 +484,21 @@ export async function POST(req: NextRequest) {
     }
     const systemContent = systemParts.join("\n\n");
     const fullMessages = [{ role: "system", content: systemContent }, ...messages.slice(-20)];
-    const defaultModel = DEFAULT_MODEL_ID;
+    let defaultModel = DEFAULT_MODEL_ID;
+    if (isModelTemporarilyUnavailable(defaultModel)) {
+      const available = await fetchAvailableModels().catch(() => []);
+      const healthy: string[] = [];
+      for (const m of available) {
+        if (m.quotaNote) continue;
+        try {
+          const creds = await upstreamForModel(m.id);
+          if (!isHostUnavailable(creds.baseUrl)) healthy.push(m.id);
+        } catch {
+          /* 跳过配置缺失的模型 */
+        }
+      }
+      if (healthy.length > 0) defaultModel = healthy[0];
+    }
     const selectedModel =
       model && typeof model === "string" && model.trim() ? model.trim() : defaultModel;
     if (selectedModel.length > 100 || !/^[a-zA-Z0-9_\-\/\.\:]+$/.test(selectedModel)) {
@@ -543,8 +561,25 @@ export async function POST(req: NextRequest) {
     (async () => {
       // 免费模型遇到 404/429/5xx/超时等「尚未吐字」的失败时，自动换一个可用模型重试一次。
       // 付费共享额度模型不参与回退，避免把 ￥1000 额度翻倍消耗。
-      const fallbackIds = await fallbackModelIdsFor(selectedModel).catch(() => []);
-      const attemptModels = [selectedModel, ...fallbackIds];
+      const attemptModels = [selectedModel];
+      const failedHosts = new Set<string>();
+      const attemptedModels = new Set<string>([selectedModel]);
+      /** 动态挑选下一个回退模型：跳过本次已故障的上游域名，最多总共试 3 次 */
+      const enqueueFallback = async (
+        failedHost: string,
+        failedModel: string,
+      ): Promise<string | null> => {
+        failedHosts.add(failedHost);
+        attemptedModels.add(failedModel);
+        if (attemptModels.length >= 3) return null;
+        const candidates = await fallbackModelIdsFor(selectedModel, {
+          excludeHosts: failedHosts,
+          attempted: attemptedModels,
+        }).catch(() => []);
+        const next = candidates.find((id) => !attemptModels.includes(id));
+        if (next) attemptModels.push(next);
+        return next ?? null;
+      };
       let upstream: Response | null = null;
       let activeApiKey = "";
 
@@ -574,10 +609,10 @@ export async function POST(req: NextRequest) {
         };
         const attemptBody = { ...openaiBody, model: creds.model };
         // 每次尝试用独立的超时控制器，避免上一次超时 abort 后拖累回退请求。
-        // 免费模型超时压到 25s，避免连续回退时让用户干等三分钟；付费模型保留 60s。
+        // 免费模型实测正常 TTFB 约 2s，10s 无响应即可判定挂起并快速回退；付费模型给 30s。
         const attemptTimeoutMs = isHcnsecPaidModel(attemptModel)
           ? UPSTREAM_HEADER_TIMEOUT_MS
-          : 25_000;
+          : FREE_HEADER_TIMEOUT_MS;
         const attemptController = new AbortController();
         const attemptTimeout = setTimeout(() => attemptController.abort(), attemptTimeoutMs);
         try {
@@ -608,13 +643,19 @@ export async function POST(req: NextRequest) {
               : fetchErr instanceof Error && fetchErr.name === "AbortError"
                 ? `上游 ${attemptTimeoutMs}ms 内未返回响应头: ${attemptUrl}`
                 : `连接上游失败: ${fetchErr instanceof Error ? `${fetchErr.name}: ${fetchErr.message}` : String(fetchErr)}`;
-          if (i + 1 < attemptModels.length) {
+          // 超时/连不上的上游域名 + 模型冷却 5 分钟，避免换着模型反复踩同一个挂起渠道
+          if (kind === "upstream_timeout" || kind === "upstream_unreachable") {
+            markModelUnavailable(attemptModel, 408);
+            markHostUnavailable(creds.baseUrl);
+          }
+          const next = await enqueueFallback(new URL(creds.baseUrl).host, attemptModel);
+          if (next) {
             console.warn(
               JSON.stringify({
                 scope: "ai/chat",
                 kind: "model_fallback",
                 from: attemptModel,
-                to: attemptModels[i + 1],
+                to: next,
                 reason,
               }),
             );
@@ -678,13 +719,16 @@ export async function POST(req: NextRequest) {
         }
 
         const retryable = status === 404 || status === 408 || status === 429 || status >= 500;
-        if (retryable && i + 1 < attemptModels.length) {
+        const next = retryable
+          ? await enqueueFallback(new URL(creds.baseUrl).host, attemptModel)
+          : null;
+        if (next) {
           console.warn(
             JSON.stringify({
               scope: "ai/chat",
               kind: "model_fallback",
               from: attemptModel,
-              to: attemptModels[i + 1],
+              to: next,
               status,
               message: upstreamMsg,
             }),
@@ -720,9 +764,9 @@ export async function POST(req: NextRequest) {
       let buffer = "";
       let hasSentUsage = false;
       // 打字机节奏：上游返回的是大小不一的块，直接转发会「一会多一会少」。
-      // 这里把内容拆成单个字符放进队列，再由下面的「字符泵」按固定间隔逐字下发。
-      // 15ms ≈ 每秒 66 字；调小更快、调大更慢，但始终匀速。
-      const TYPE_INTERVAL_MS = 15;
+      // 这里把内容拆成单个字符放进队列，再由下面的「字符泵」按固定间隔下发。
+      // 8ms + 积压时每 tick 多发几个字符，避免长回复被人为拖几秒。
+      const TYPE_INTERVAL_MS = 8;
       const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
       (async () => {
         const queue: string[] = [];
@@ -730,15 +774,17 @@ export async function POST(req: NextRequest) {
         let upstreamSawDone = false;
         let usagePayload: unknown = null;
 
-        // 字符泵：每个 tick 只发一个字符；队列空且上游未结束则原地等待。
-        // 写失败（客户端断开等）直接退出，避免向外抛出未处理的 rejection。
+        // 字符泵：队列短时逐字匀速输出，积压超过 20 字时每 tick 多发几个，
+        // 保证观感顺滑又不拖慢总时长。写失败（客户端断开等）直接退出。
         const pump = (async () => {
           while (true) {
             if (queue.length > 0) {
-              const ch = queue.shift()!;
+              const step = queue.length > 60 ? 4 : queue.length > 20 ? 2 : 1;
+              let delta = "";
+              for (let n = 0; n < step && queue.length > 0; n++) delta += queue.shift()!;
               try {
                 await writer.write(
-                  encoder.encode(`data: ${JSON.stringify({ type: "text-delta", delta: ch })}\n\n`),
+                  encoder.encode(`data: ${JSON.stringify({ type: "text-delta", delta })}\n\n`),
                 );
               } catch {
                 break;

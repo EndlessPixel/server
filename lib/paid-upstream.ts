@@ -72,7 +72,8 @@ const UNAVAILABLE_TTL_MS = 30 * 60_000;
 const RATE_LIMIT_TTL_MS = 5 * 60_000;
 
 export function markModelUnavailable(modelId: string, status?: number): void {
-  const ttl = status === 429 ? RATE_LIMIT_TTL_MS : UNAVAILABLE_TTL_MS;
+  // 429（限流）与 408（超时无响应）5 分钟后重试；401/403/404 等 30 分钟
+  const ttl = status === 429 || status === 408 ? RATE_LIMIT_TTL_MS : UNAVAILABLE_TTL_MS;
   unavailableUntil.set(modelId, Date.now() + ttl);
 }
 
@@ -82,6 +83,27 @@ export function isModelTemporarilyUnavailable(modelId: string): boolean {
   if (until > Date.now()) return true;
   unavailableUntil.delete(modelId);
   return false;
+}
+
+/** 整个上游域名超时/不可达时冷却 5 分钟，避免同一挂起渠道换模型反复试 */
+const hostCooldown = new Map<string, number>();
+export function markHostUnavailable(baseUrl: string, ttlMs = RATE_LIMIT_TTL_MS): void {
+  try {
+    hostCooldown.set(new URL(baseUrl).host, Date.now() + ttlMs);
+  } catch {
+    /* 忽略非法 baseUrl */
+  }
+}
+export function isHostUnavailable(baseUrl: string): boolean {
+  try {
+    const until = hostCooldown.get(new URL(baseUrl).host);
+    if (!until) return false;
+    if (until > Date.now()) return true;
+    hostCooldown.delete(new URL(baseUrl).host);
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export function stripFreeSuffix(id: string): string {
@@ -240,25 +262,38 @@ export async function isFreeChannelModel(modelId: string): Promise<boolean> {
 }
 
 /**
- * 为免费模型挑选最多 2 个回退候选：优先硅基流动（国内直连、额度宽松）与幻城免费，
- * 其次 DemorApi，再补当前可用的 OpenRouter 免费模型；绝不回退到幻城付费模型。
+ * 为免费模型挑选最多 2 个回退候选：优先硅基流动与 OpenRouter（实测响应快），
+ * 其次 DemorApi，最后才试幻城免费；绝不回退到幻城付费模型。
+ * excludeHosts 可排除本次请求中已经超时/故障的上游，避免在挂掉的家门口反复等。
  */
-export async function fallbackModelIdsFor(selectedModel: string): Promise<string[]> {
+export async function fallbackModelIdsFor(
+  selectedModel: string,
+  options: { excludeHosts?: Set<string>; attempted?: Set<string> } = {},
+): Promise<string[]> {
   if (!(await isFreeChannelModel(selectedModel))) return [];
+  const excludeHosts = options.excludeHosts ?? new Set<string>();
+  const attempted = options.attempted ?? new Set<string>([selectedModel]);
+  const ordered = [
+    ...getAvailableSiliconFlowIds(),
+    ...(await getAvailableOpenRouterIds()),
+    ...(await getAvailableKmszIds()),
+    ...[...HCNSEC_FREE_MODEL_IDS].filter((id) => !isModelTemporarilyUnavailable(id)),
+  ];
+
   const candidates: string[] = [];
-  const add = (id: string) => {
-    if (id !== selectedModel && !candidates.includes(id)) candidates.push(id);
-  };
-
-  for (const id of getAvailableSiliconFlowIds()) add(id);
-  if (!isModelTemporarilyUnavailable("Qwen3.8-Flash-Next")) add("Qwen3.8-Flash-Next");
-  for (const id of await getAvailableKmszIds()) add(id);
-
-  for (const id of await getAvailableOpenRouterIds()) {
+  for (const id of ordered) {
+    if (attempted.has(id) || candidates.includes(id)) continue;
+    try {
+      const creds = await upstreamForModel(id);
+      if (excludeHosts.has(new URL(creds.baseUrl).host) || isHostUnavailable(creds.baseUrl))
+        continue;
+    } catch {
+      continue;
+    }
+    candidates.push(id);
     if (candidates.length >= 2) break;
-    add(id);
   }
-  return candidates.slice(0, 2);
+  return candidates;
 }
 
 export type UpstreamCredentials = { baseUrl: string; apiKey: string; model: string };
