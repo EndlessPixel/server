@@ -8,7 +8,7 @@
  */
 
 /** 原付费平台专属模型 ID，大小写需与上游 /v1/models 一致 */
-export const HCNSEC_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "step-5", "MiniMax-M3.1-Flash"]);
+export const HCNSEC_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash"]);
 
 const OPENROUTER_MODELS_TTL = 5 * 60_000;
 let openrouterFreeIds: string[] = [];

@@ -20,7 +20,6 @@ export type AvailableModel = {
 
 const HCNSEC_MODELS: AvailableModel[] = [
   { id: "Qwen3.8-Flash-Next", object: "model", created: 0, owned_by: "qwen" },
-  { id: "step-5", object: "model", created: 0, owned_by: "stepfun" },
   { id: "MiniMax-M3.1-Flash", object: "model", created: 0, owned_by: "minimax" },
 ].map((model) => ({ ...model, channel: "huancheng", paid: true }));
 
