@@ -105,7 +105,7 @@ const TEAM: {
     duty: "负责提供服务器",
     qq: "3461896269",
     avatar: "https://q.qlogo.cn/g?b=qq&nk=3461896269&s=640",
-    links: [],
+    links: [{ label: "GitHub", href: "https://github.com/superbomb404" }],
   },
 ];
 
