@@ -300,25 +300,49 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+/** 鼠标从按钮移向菜单时留出缓冲，避免经过空隙就立刻收回 */
+const MENU_CLOSE_DELAY = 220;
+
 /** 桌面端的下拉分组 */
 function NavGroupMenu({ item }: { item: NavItem & { children: NavChild[] } }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const ref = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const Icon = item.icon;
 
   const isActive = item.children.some(
     (c) => pathname === c.href || pathname.startsWith(`${c.href}/`),
   );
 
-  // 点击外部或按 Esc 关闭
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setOpen(false), MENU_CLOSE_DELAY);
+  }, [cancelClose]);
+
+  useEffect(() => cancelClose, [cancelClose]);
+
+  // 点击外部或按 Esc 立即关闭
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        cancelClose();
+        setOpen(false);
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        cancelClose();
+        setOpen(false);
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -326,18 +350,24 @@ function NavGroupMenu({ item }: { item: NavItem & { children: NavChild[] } }) {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, cancelClose]);
 
   return (
     <div
       ref={ref}
       className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => {
+        cancelClose();
+        setOpen(true);
+      }}
+      onMouseLeave={scheduleClose}
     >
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          cancelClose();
+          setOpen((o) => !o);
+        }}
         aria-haspopup="true"
         aria-expanded={open}
         className={cn(
@@ -371,30 +401,39 @@ function NavGroupMenu({ item }: { item: NavItem & { children: NavChild[] } }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full left-1/2 z-50 mt-2 w-56 -translate-x-1/2 rounded-2xl bg-popover/98 p-2 shadow-xl ring-1 ring-foreground/5 backdrop-blur-xl"
-            role="menu"
+            className="absolute top-full left-1/2 z-50 w-56 -translate-x-1/2 pt-2"
+            onMouseEnter={cancelClose}
+            onMouseLeave={scheduleClose}
           >
-            {item.children.map((child) => {
-              const ChildIcon = child.icon;
-              const childActive = pathname === child.href;
-              return (
-                <Link
-                  key={child.href}
-                  href={child.href}
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors duration-200",
-                    childActive
-                      ? "bg-secondary text-foreground"
-                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
-                  )}
-                >
-                  <ChildIcon className="h-4 w-4" aria-hidden="true" />
-                  {child.label}
-                </Link>
-              );
-            })}
+            <div
+              className="rounded-2xl bg-popover/98 p-2 shadow-xl ring-1 ring-foreground/5 backdrop-blur-xl"
+              role="menu"
+            >
+              {item.children.map((child) => {
+                const ChildIcon = child.icon;
+                const childActive = pathname === child.href;
+                return (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    role="menuitem"
+                    onClick={() => {
+                      cancelClose();
+                      setOpen(false);
+                    }}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors duration-200",
+                      childActive
+                        ? "bg-secondary text-foreground"
+                        : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                    )}
+                  >
+                    <ChildIcon className="h-4 w-4" aria-hidden="true" />
+                    {child.label}
+                  </Link>
+                );
+              })}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
