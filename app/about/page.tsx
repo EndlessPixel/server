@@ -118,6 +118,12 @@ const PROVIDERS = [
   { name: "DNSHE", services: ["域名"] },
   { name: "Rainyun", services: ["域名"] },
   { name: "Tencent Cloud", services: ["域名"] },
+  { name: "Cloudflare", services: ["网站", "域名"] },
+  { name: "Gitee", services: ["开源托管"] },
+  { name: "CodeBerg", services: ["开源托管"] },
+  { name: "QQ", services: ["玩家社区"] },
+  { name: "Discord", services: ["玩家社区"] },
+  { name: "各大MC服务器站", services: ["宣传"] },
 ];
 
 const CONTACT_METHODS = [
