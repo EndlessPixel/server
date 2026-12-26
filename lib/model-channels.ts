@@ -8,15 +8,15 @@ export const MODEL_CHANNELS: Record<
 > = {
   huancheng: {
     label: "新疆幻城",
-    short: "新疆幻城·半免费",
-    description: "小厂半免费渠道，较稳定，响应速度中等",
+    short: "幻城",
+    description: "含免费额度与￥1000共享额度付费模型",
     badgeClass: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
     dotClass: "bg-sky-500",
   },
   openrouter: {
     label: "OpenRouter",
-    short: "OpenRouter·付费",
-    description: "大厂付费渠道，稳定，响应快",
+    short: "OpenRouter",
+    description: "动态免费模型，稳定，响应快",
     badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
     dotClass: "bg-amber-500",
   },
