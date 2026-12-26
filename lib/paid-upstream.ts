@@ -6,16 +6,12 @@
  */
 
 /** 原付费平台专属模型 ID，大小写需与上游 /v1/models 一致 */
-export const HCNSEC_MODEL_IDS = new Set([
-  "Qwen3.8-Flash-Next",
-  "step-5-preview",
-  "MiniMax-M3.1-Flash",
-]);
+export const HCNSEC_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "step-5", "MiniMax-M3.1-Flash"]);
 
 /** OpenRouter 上确认可用、且适合客服对话的模型 */
 export const OPENROUTER_MODEL_IDS = new Set([
   "recursive/flint-v1.1:free",
-  "baidu/ernie-5.5-flash-preview:free",
+  "baidu/ernie-5.5-flash-preview",
   "particle-ai/particle-1:free",
   "nvidia/nemotron-3.5-lightning:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",

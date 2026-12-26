@@ -20,11 +20,11 @@ export type AvailableModel = {
 
 const SPECIFIED_MODELS: Omit<AvailableModel, "channel" | "paid">[] = [
   { id: "Qwen3.8-Flash-Next", object: "model", created: 0, owned_by: "qwen" },
-  { id: "step-5-preview", object: "model", created: 0, owned_by: "stepfun" },
+  { id: "step-5", object: "model", created: 0, owned_by: "stepfun" },
   { id: "MiniMax-M3.1-Flash", object: "model", created: 0, owned_by: "minimax" },
   { id: "recursive/flint-v1.1:free", object: "model", created: 0, owned_by: "recursive" },
   {
-    id: "baidu/ernie-5.5-flash-preview:free",
+    id: "baidu/ernie-5.5-flash-preview",
     object: "model",
     created: 0,
     owned_by: "baidu",
