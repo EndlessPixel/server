@@ -562,6 +562,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const [sessions, setSessions] = useState<Session[]>([]);
   /** null = 未登录；true/false = 已登录且已/未授权 AI 读取玩家数据 */
   const [aiConsent, setAiConsent] = useState<boolean | null>(null);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -1258,8 +1259,15 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
       .catch(() => setAiConsent(null));
   }, []);
 
+  const handleConsentClick = () => {
+    if (aiConsent === null) {
+      setShowLoginPrompt(true);
+      return;
+    }
+    void toggleAiConsent();
+  };
+
   const toggleAiConsent = async () => {
-    if (aiConsent === null) return;
     const next = !aiConsent;
     try {
       const res = await fetch("/api/ai/consent", {
@@ -1375,6 +1383,35 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
         className="hidden"
         onChange={handleImportFile}
       />
+
+      {showLoginPrompt && (
+        <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-foreground/10 bg-popover p-5 shadow-xl">
+            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              需要登录才能授权
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              授权 AI 读取你的玩家数据（背包、账号状态等）前，请先登录 EndlessPixel
+              账号。授权可随时关闭，仅对你本人账号生效。
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                onClick={() => setShowLoginPrompt(false)}
+                className="rounded-lg bg-secondary px-3 py-1.5 text-xs text-secondary-foreground hover:bg-secondary/70"
+              >
+                取消
+              </button>
+              <a
+                href="/login"
+                className="rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:bg-foreground/90"
+              >
+                前往登录
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="relative flex h-full w-full overflow-hidden border border-foreground/10 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
         {/* 移动端侧边栏遮罩 */}
@@ -1502,27 +1539,31 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </h3>
               </div>
               <div className="flex items-center gap-2">
-                {aiConsent !== null && (
-                  <button
-                    onClick={toggleAiConsent}
-                    title={
-                      aiConsent
+                <button
+                  onClick={handleConsentClick}
+                  title={
+                    aiConsent === null
+                      ? "登录后授权 AI 读取你的玩家数据（背包/账号状态）"
+                      : aiConsent
                         ? "已允许 AI 读取你的玩家数据（背包/账号状态），点击关闭"
                         : "允许 AI 读取你的玩家数据（背包/账号状态），点击开启"
-                    }
-                    className={cn(
-                      "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-200",
-                      aiConsent
-                        ? "bg-primary/15 text-primary hover:bg-primary/25"
-                        : "text-muted-foreground hover:bg-secondary",
-                    )}
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                    <span className="hidden sm:inline">
-                      {aiConsent ? "玩家数据已授权" : "授权玩家数据"}
-                    </span>
-                  </button>
-                )}
+                  }
+                  className={cn(
+                    "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-200",
+                    aiConsent
+                      ? "bg-primary/15 text-primary hover:bg-primary/25"
+                      : "text-muted-foreground hover:bg-secondary",
+                  )}
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  <span className="hidden sm:inline">
+                    {aiConsent
+                      ? "玩家数据已授权"
+                      : aiConsent === null
+                        ? "登录并授权"
+                        : "授权玩家数据"}
+                  </span>
+                </button>
                 <div>
                   <button
                     className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors duration-200 hover:bg-secondary"
@@ -1726,6 +1767,27 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 <MessageCircle className="mb-4 h-16 w-16 opacity-30" />
                 <p className="text-lg font-medium">EPBot 客服助手</p>
                 <p className="mt-2 text-sm">有什么我可以帮助你的吗？</p>
+                <div className="mt-6 flex max-w-sm flex-col items-center gap-2 rounded-xl border border-foreground/10 bg-secondary/40 px-4 py-3">
+                  <p className="text-xs leading-relaxed">
+                    想让 AI 查你的背包、账号状态等个人数据？需要先授权读取。
+                  </p>
+                  <button
+                    onClick={handleConsentClick}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
+                      aiConsent
+                        ? "bg-primary/15 text-primary hover:bg-primary/25"
+                        : "bg-foreground text-background hover:bg-foreground/90",
+                    )}
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {aiConsent
+                      ? "玩家数据已授权（点击关闭）"
+                      : aiConsent === null
+                        ? "登录并授权玩家数据"
+                        : "允许 AI 读取我的玩家数据"}
+                  </button>
+                </div>
               </div>
             ) : (
               messages.map((m, i) =>
