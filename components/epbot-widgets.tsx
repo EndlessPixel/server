@@ -619,35 +619,32 @@ function StickerWidget({ id, lang }: { id?: string; lang: WidgetLang }) {
   if (!STICKER_ID_RE.test(stickerId)) return null;
 
   return (
-    <div className="my-2 inline-flex w-40 flex-col items-center gap-1 rounded-2xl border border-foreground/10 bg-secondary/30 p-2">
+    <div className="my-1 inline-flex h-36 w-36 items-center justify-center">
       {state === "err" ? (
         <button
           type="button"
           onClick={() => setRetryKey((k) => k + 1)}
-          className="grid h-32 w-full place-items-center text-center text-xs text-muted-foreground hover:text-foreground"
+          className="grid h-full w-full place-items-center text-center text-xs text-muted-foreground hover:text-foreground"
         >
           {t.stickerError} · {t.retry}
         </button>
       ) : (
-        <div className="relative h-32 w-full">
+        <div className="relative h-full w-full">
           {state === "loading" && (
-            <div className="absolute inset-0 grid place-items-center rounded-xl bg-secondary/60">
+            <div className="absolute inset-0 grid place-items-center">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           )}
           <img
             src={src}
             alt={t.stickerLabel}
+            style={{ margin: 0 }}
             onLoad={() => setState("ok")}
             onError={() => setState("err")}
-            className={cn(
-              "h-full w-full rounded-xl object-contain",
-              state === "loading" && "opacity-0",
-            )}
+            className={cn("h-full w-full object-contain", state === "loading" && "opacity-0")}
           />
         </div>
       )}
-      <span className="text-[10px] text-muted-foreground">{t.stickerLabel}</span>
     </div>
   );
 }
