@@ -899,7 +899,8 @@ export default function ProfilePage() {
           </div>
 
           {showArmor && (
-            <div className="mb-4 grid w-full max-w-md grid-cols-5 gap-1.5 sm:gap-2">
+            <div className="mb-3 grid w-full max-w-md grid-cols-9 gap-1.5 sm:gap-2">
+              {/* 盔甲占前 4 列，副手固定在最右（第 9 列），格子尺寸与主背包一致 */}
               {[39, 38, 37, 36].map((slot) => (
                 <ItemSlot
                   key={`armor-${slot}`}
@@ -908,6 +909,7 @@ export default function ProfilePage() {
                   onInspect={setInspectItem}
                 />
               ))}
+              <div className="col-span-4" />
               <ItemSlot
                 key="offhand"
                 item={getItemBySlotLocal(40)}
