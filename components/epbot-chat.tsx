@@ -1748,7 +1748,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
           document.body,
         )}
 
-      <div className="relative flex h-full w-full overflow-hidden border border-foreground/15 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
+      <div className="relative flex h-full w-full overflow-hidden border border-foreground/15 bg-background shadow-xl md:h-[85vh] md:w-[85vw] md:rounded-xl">
         {/* 移动端侧边栏遮罩 */}
         {mobileNavOpen && (
           <div
