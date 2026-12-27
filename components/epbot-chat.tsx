@@ -1979,7 +1979,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   <div className="mt-1 flex items-center justify-between gap-2 px-1">
                     <div className="flex min-w-0 items-center gap-1">
                       {consentButton}
-                      {modelTriggerButton}
                       <button
                         type="button"
                         onClick={() => {
@@ -1998,9 +1997,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                         <Brain className="h-3.5 w-3.5" />
                         深度思考
                       </button>
-                      <span className="hidden text-[11px] text-muted-foreground/60 lg:inline">
-                        AI 回复仅供参考
-                      </span>
+                      {modelTriggerButton}
                     </div>
                     <button
                       onClick={loading ? cancelCurrentRequest : send}
@@ -2042,11 +2039,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     );
                   })}
                 </div>
-                <p className="mt-5 text-[11px] text-muted-foreground/80">
-                  {aiConsent
-                    ? "已授权 AI 读取你的玩家数据（背包、账号状态）"
-                    : "想查个人背包 / 账号状态？点输入框下方「登录并授权」开启"}
-                </p>
+                <p className="mt-5 text-[10px] text-muted-foreground/60">AI 回复仅供参考</p>
               </div>
             ) : (
               messages.map((m, i) =>
@@ -2266,7 +2259,6 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 <div className="mt-1 flex items-center justify-between gap-2 px-1">
                   <div className="flex min-w-0 items-center gap-1">
                     {consentButton}
-                    {modelTriggerButton}
                     <button
                       type="button"
                       onClick={() => {
@@ -2285,9 +2277,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       <Brain className="h-3.5 w-3.5" />
                       深度思考
                     </button>
-                    <span className="hidden text-[11px] text-muted-foreground/60 lg:inline">
-                      AI 回复仅供参考
-                    </span>
+                    {modelTriggerButton}
                   </div>
                   <button
                     onClick={loading ? cancelCurrentRequest : send}
@@ -2306,6 +2296,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   </button>
                 </div>
               </div>
+              <p className="mt-1 text-center text-[10px] text-muted-foreground/60">
+                AI 回复仅供参考
+              </p>
             </div>
           )}
         </div>
