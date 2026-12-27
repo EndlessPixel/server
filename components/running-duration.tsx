@@ -30,47 +30,39 @@ function subscribeTick(listener: () => void) {
   };
 }
 
-const formatDuration = (): string => {
-  const dur = intervalToDuration({ start: START_DATE, end: new Date() });
-  const parts: string[] = [];
-  if (dur.years) parts.push(`${dur.years}年`);
-  if (dur.months) parts.push(`${dur.months}月`);
-  if (dur.days) parts.push(`${dur.days}天`);
-  if (dur.hours) parts.push(`${dur.hours}时`);
-  if (dur.minutes) parts.push(`${dur.minutes}分`);
-  if (dur.seconds) parts.push(`${dur.seconds}秒`);
-  return parts.length ? parts.join(" ") : "刚刚创立";
-};
+export type DurationLang = "zh-CN" | "en-US";
+
+const DURATION_TEXT = {
+  "zh-CN": {
+    normal: ["年", "月", "天", "时", "分", "秒"],
+    compact: ["y", "m", "d", "h", "m", "s"],
+    justCreated: "刚刚创立",
+    loading: "加载中...",
+  },
+  "en-US": {
+    normal: ["y", "mo", "d", "h", "m", "s"],
+    compact: ["y", "m", "d", "h", "m", "s"],
+    justCreated: "Just founded",
+    loading: "Loading...",
+  },
+} as const;
 
 const formatNumber = (num: number): string => num.toString().padStart(2, "0");
 
-const formatDurationCompact = (): string => {
-  const dur = intervalToDuration({ start: START_DATE, end: new Date() });
-  const parts: string[] = [];
-  if (dur.years) parts.push(`${dur.years}y`);
-  if (dur.months) parts.push(`${dur.months}m`);
-  if (dur.days) parts.push(`${dur.days}d`);
-  if (dur.hours) parts.push(`${dur.hours}h`);
-  if (dur.minutes) parts.push(`${dur.minutes}m`);
-  if (dur.seconds) parts.push(`${dur.seconds}s`);
-  return parts.length ? parts.join(" ") : "刚刚创立";
-};
-
-const formatDurationPrecise = (): string => {
-  const dur = intervalToDuration({ start: START_DATE, end: new Date() });
-  return `${dur.years || 0}年 ${dur.months || 0}月 ${dur.days || 0}天 ${formatNumber(dur.hours || 0)}时 ${formatNumber(dur.minutes || 0)}分 ${formatNumber(dur.seconds || 0)}秒`;
-};
-
-const formatFromDate = (start: Date): string => {
+const joinDuration = (start: Date, lang: DurationLang, style: "normal" | "compact"): string => {
   const dur = intervalToDuration({ start, end: new Date() });
-  const parts: string[] = [];
-  if (dur.years) parts.push(`${dur.years}年`);
-  if (dur.months) parts.push(`${dur.months}月`);
-  if (dur.days) parts.push(`${dur.days}天`);
-  if (dur.hours) parts.push(`${dur.hours}时`);
-  if (dur.minutes) parts.push(`${dur.minutes}分`);
-  if (dur.seconds) parts.push(`${dur.seconds}秒`);
-  return parts.length ? parts.join(" ") : "刚刚创立";
+  const units = DURATION_TEXT[lang][style];
+  const values = [dur.years, dur.months, dur.days, dur.hours, dur.minutes, dur.seconds];
+  const parts = values.map((v, i) => (v ? `${v}${units[i]}` : "")).filter(Boolean);
+  return parts.length ? parts.join(" ") : DURATION_TEXT[lang].justCreated;
+};
+
+const formatDurationPrecise = (lang: DurationLang): string => {
+  const dur = intervalToDuration({ start: START_DATE, end: new Date() });
+  if (lang === "en-US") {
+    return `${dur.years || 0}y ${dur.months || 0}mo ${dur.days || 0}d ${formatNumber(dur.hours || 0)}h ${formatNumber(dur.minutes || 0)}m ${formatNumber(dur.seconds || 0)}s`;
+  }
+  return `${dur.years || 0}年 ${dur.months || 0}月 ${dur.days || 0}天 ${formatNumber(dur.hours || 0)}时 ${formatNumber(dur.minutes || 0)}分 ${formatNumber(dur.seconds || 0)}秒`;
 };
 
 interface RunningDurationProps {
@@ -79,6 +71,7 @@ interface RunningDurationProps {
   showIcon?: boolean;
   startDate?: Date;
   size?: "sm" | "md" | "lg" | "xl";
+  lang?: DurationLang;
 }
 
 const sizeClasses = {
@@ -94,6 +87,7 @@ export function RunningDuration({
   showIcon = false,
   startDate = START_DATE,
   size = "xl",
+  lang = "zh-CN",
 }: RunningDurationProps) {
   /** 仅用于驱动重渲染，实际时间在渲染时实时计算 */
   const [, setTick] = useState(0);
@@ -105,16 +99,16 @@ export function RunningDuration({
   }, []);
 
   const getFormattedDuration = useCallback((): string => {
-    if (startDate !== START_DATE) return formatFromDate(startDate);
-    if (format === "compact") return formatDurationCompact();
-    if (format === "precise") return formatDurationPrecise();
-    return formatDuration();
-  }, [format, startDate]);
+    if (startDate !== START_DATE) return joinDuration(startDate, lang, "normal");
+    if (format === "compact") return joinDuration(START_DATE, lang, "compact");
+    if (format === "precise") return formatDurationPrecise(lang);
+    return joinDuration(START_DATE, lang, "normal");
+  }, [format, startDate, lang]);
 
   if (!isClient) {
     return (
       <p className={`font-bold text-inherit opacity-60 ${sizeClasses[size]} ${className}`}>
-        加载中...
+        {DURATION_TEXT[lang].loading}
       </p>
     );
   }

@@ -472,6 +472,7 @@ export async function POST(req: NextRequest) {
       getModpackVersionLine(),
     ]);
     systemParts.push(
+      '【卡片语言】每个 <widget> 标签必须带 lang="zh-CN" 或 lang="en-US"，与用户消息语言一致；ask 卡片的 options 同步使用该语言。',
       `【Zulu JDK 可下载版本（Azul 实时清单）】Java 主版本：${zuluVersions.join("、")}。输出 java_download 标签时 version 必须取自此清单且只填主版本号，不得编造其它版本；具体安装包格式由卡片按系统与架构自动查询。`,
       modpackVersionLine,
     );
