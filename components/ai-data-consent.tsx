@@ -56,10 +56,12 @@ export function AiDataConsent() {
   };
 
   return (
-    <div className="mt-6 rounded-lg border border-foreground/8 bg-muted/30 p-4">
+    <div className="mt-6 rounded-2xl border border-foreground/10 bg-secondary/40 p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <Bot className="mt-0.5 h-4 w-4 shrink-0 text-foreground/50" />
+          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Bot className="h-4 w-4" />
+          </span>
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">允许 AI 读取我的玩家数据</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

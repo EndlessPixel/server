@@ -663,9 +663,9 @@ body {
    ============================================================ */
 .enchant-glint {
   position: absolute;
-  /* 与图标同尺寸并居中（图标为 w-8 h-8，容器 w-12 h-12） */
-  width: 2rem;
-  height: 2rem;
+  /* 与图标同尺寸并居中（图标占槽位的 2/3，随槽位响应式缩放） */
+  width: 66.67%;
+  height: 66.67%;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

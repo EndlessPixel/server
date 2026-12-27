@@ -17,6 +17,7 @@ import { getEnchantmentDisplayName } from "@/lib/enchantments";
 import { getItemDisplayName, getEntityDisplayName } from "@/lib/items";
 import SkinViewer from "@/components/skin-viewer";
 import { AiDataConsent } from "@/components/ai-data-consent";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,17 @@ import {
   translateAchievement,
   type TranslationSource,
 } from "@/lib/achievement-translations";
+
+/* ---------- 全站统一的视觉令牌 ---------- */
+const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
+const PANEL_CARD = "rounded-2xl border border-foreground/10 bg-card p-6 shadow-sm";
+const CHIP =
+  "rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground";
+const SEGMENT_BAR = "flex flex-wrap gap-1.5 rounded-2xl bg-secondary/50 p-1.5";
+const SEGMENT_ITEM =
+  "rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
+const SEGMENT_ACTIVE = "bg-card text-foreground shadow-sm";
+const SEGMENT_IDLE = "text-muted-foreground hover:text-foreground hover:bg-secondary/60";
 
 /* ---------- 类型定义 ---------- */
 interface InventoryItem {
@@ -536,7 +548,9 @@ const ItemSlot = ({
   }, []);
 
   if (!item) {
-    return <div className="h-12 w-12 rounded border border-foreground/10 bg-secondary" />;
+    return (
+      <div className="aspect-square w-full max-w-12 rounded-lg border border-foreground/10 bg-secondary/50" />
+    );
   }
 
   const displayName = getDisplayItemName(item);
@@ -621,13 +635,13 @@ const ItemSlot = ({
         showTooltip(event);
       }}
       onMouseLeave={scheduleHide}
-      className="relative flex h-12 w-12 items-center justify-center rounded border border-foreground/10 bg-secondary"
+      className="relative flex aspect-square w-full max-w-12 items-center justify-center rounded-lg border border-foreground/10 bg-secondary/50 transition-colors hover:border-foreground/20"
     >
       {imgSrc && (
         <img
           src={imgSrc}
           alt={displayName}
-          className="h-8 w-8 object-contain"
+          className="h-2/3 w-2/3 object-contain"
           onError={handleImageError}
         />
       )}
@@ -679,6 +693,41 @@ const ItemSlot = ({
     </div>
   );
 };
+
+/* ---------- 通用分页条（统计与成就共用） ---------- */
+const Pager = ({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (next: number) => void;
+}) => (
+  <div className="mt-6 flex items-center justify-center gap-3">
+    <Button
+      variant="outline"
+      size="sm"
+      className="rounded-xl"
+      disabled={page === 0}
+      onClick={() => onChange(Math.max(0, page - 1))}
+    >
+      上一页
+    </Button>
+    <span className="min-w-12 text-center text-xs text-muted-foreground tabular-nums">
+      {page + 1} / {totalPages}
+    </span>
+    <Button
+      variant="outline"
+      size="sm"
+      className="rounded-xl"
+      disabled={page >= totalPages - 1}
+      onClick={() => onChange(Math.min(totalPages - 1, page + 1))}
+    >
+      下一页
+    </Button>
+  </div>
+);
 
 /* ---------- 页面组件 ---------- */
 export default function ProfilePage() {
@@ -802,17 +851,11 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-foreground/3 opacity-70 blur-3xl" />
-          <div className="absolute right-10 bottom-20 h-80 w-80 rounded-full bg-foreground/3 opacity-70 blur-3xl" />
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2Icon className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">加载中...</p>
         </div>
-        <main className="relative z-10 flex flex-1 items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2Icon className="h-8 w-8 animate-spin text-foreground/60" />
-            <p className="text-sm text-muted-foreground">加载中...</p>
-          </div>
-        </main>
       </div>
     );
   }
@@ -835,16 +878,17 @@ export default function ProfilePage() {
 
     return (
       <>
-        <div className="rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-              <PackageIcon className="h-5 w-5 text-foreground/60" />
-              {showArmor ? "背包物品" : "末影箱物品"}
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
-                ({items.length})
-              </span>
-            </h3>
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground select-none">
+        <div className={PANEL_CARD}>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className={SECTION_LABEL}>{showArmor ? "02 / Inventory" : "03 / Ender chest"}</p>
+              <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <PackageIcon className="h-5 w-5 text-primary" />
+                {showArmor ? "背包物品" : "末影箱物品"}
+                <span className={CHIP}>{items.length}</span>
+              </h3>
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-secondary/50 px-3 py-2 text-xs text-muted-foreground select-none">
               <Switch
                 checked={showDataComponents}
                 onCheckedChange={setShowDataComponents}
@@ -855,7 +899,7 @@ export default function ProfilePage() {
           </div>
 
           {showArmor && (
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-4 flex max-w-36 items-center gap-1.5">
               {[39, 38, 37, 36].map((slot) => (
                 <ItemSlot
                   key={`armor-${slot}`}
@@ -864,7 +908,7 @@ export default function ProfilePage() {
                   onInspect={setInspectItem}
                 />
               ))}
-              <div className="w-4" />
+              <div className="w-3" />
               <ItemSlot
                 key="offhand"
                 item={getItemBySlotLocal(40)}
@@ -874,7 +918,7 @@ export default function ProfilePage() {
             </div>
           )}
 
-          <div className="mb-4 grid grid-cols-9 gap-1">
+          <div className="mb-4 grid grid-cols-9 gap-1 sm:gap-1.5">
             {Array.from({ length: 27 }, (_, i) => {
               const slot = 9 + i;
               return (
@@ -888,7 +932,7 @@ export default function ProfilePage() {
             })}
           </div>
 
-          <div className="grid grid-cols-9 gap-1">
+          <div className="grid grid-cols-9 gap-1 sm:gap-1.5">
             {Array.from({ length: 9 }, (_, i) => {
               const slot = i;
               return (
@@ -905,7 +949,7 @@ export default function ProfilePage() {
 
         {inspectItem && (
           <Dialog open onOpenChange={(open) => !open && setInspectItem(null)}>
-            <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+            <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-2xl sm:max-w-md">
               <DialogHeader>
                 <DialogTitle>物品详情</DialogTitle>
                 <DialogDescription>点击空白处或右上角关闭。</DialogDescription>
@@ -1057,25 +1101,26 @@ export default function ProfilePage() {
     );
 
     return (
-      <div className="rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
-        <div className="mb-6 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <UserIcon className="h-5 w-5 text-foreground/60" />
-            统计信息
-          </h3>
-          {totalDone !== null && (
-            <span className="text-sm text-muted-foreground">
-              累计统计项总计数：{formatNumber(totalDone)}
-            </span>
-          )}
+      <div className={PANEL_CARD}>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className={SECTION_LABEL}>04 / Statistics</p>
+            <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <UserIcon className="h-5 w-5 text-primary" />
+              统计信息
+            </h3>
+          </div>
+          {totalDone !== null && <span className={CHIP}>累计 {formatNumber(totalDone)}</span>}
         </div>
 
         {categories.length === 0 ? (
-          <div className="text-sm text-muted-foreground">暂无统计数据</div>
+          <p className="border-y border-foreground/10 py-5 text-sm text-muted-foreground">
+            暂无统计数据
+          </p>
         ) : (
           <>
             {/* 统计子选项卡：按分类 */}
-            <div className="mb-6 flex flex-wrap gap-2">
+            <div className={SEGMENT_BAR}>
               {categories.map(([category, entries]) => {
                 const label = STAT_CATEGORY_LABELS[category] ?? category;
                 const count = Object.keys(entries ?? {}).length;
@@ -1083,19 +1128,12 @@ export default function ProfilePage() {
                 return (
                   <button
                     key={category}
+                    type="button"
                     onClick={() => selectCat(category)}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-foreground text-background"
-                        : "bg-secondary text-foreground/70 hover:bg-secondary/70"
-                    }`}
+                    className={`${SEGMENT_ITEM} ${active ? SEGMENT_ACTIVE : SEGMENT_IDLE}`}
                   >
                     {label}
-                    <span
-                      className={`ml-1.5 text-xs ${active ? "text-background/70" : "text-muted-foreground"}`}
-                    >
-                      {count}
-                    </span>
+                    <span className="ml-1.5 text-xs text-muted-foreground">{count}</span>
                   </button>
                 );
               })}
@@ -1103,44 +1141,47 @@ export default function ProfilePage() {
 
             {/* 排序方式 */}
             {currentCat && (
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-xs text-muted-foreground">排序：</span>
-                {[
-                  { key: "value_desc", label: "数值 ↓" },
-                  { key: "value_asc", label: "数值 ↑" },
-                  { key: "name_asc", label: "名称 A→Z" },
-                  { key: "name_desc", label: "名称 Z→A" },
-                ].map((opt) => (
-                  <button
-                    key={opt.key}
-                    onClick={() => {
-                      setSortMode(opt.key as SortMode);
-                      setPage(0);
-                    }}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                      sortMode === opt.key
-                        ? "bg-foreground text-background"
-                        : "bg-secondary text-foreground/70 hover:bg-secondary/70"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs text-muted-foreground">排序</span>
+                <div className="inline-flex flex-wrap gap-1 rounded-xl bg-secondary/40 p-1">
+                  {[
+                    { key: "value_desc", label: "数值 ↓" },
+                    { key: "value_asc", label: "数值 ↑" },
+                    { key: "name_asc", label: "名称 A→Z" },
+                    { key: "name_desc", label: "名称 Z→A" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => {
+                        setSortMode(opt.key as SortMode);
+                        setPage(0);
+                      }}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                        sortMode === opt.key
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
             {/* 当前分类内容 + 分页 */}
             {currentCat && (
               <>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {pageItems.map(([id, val]) => {
                     const name = displayName(id);
                     return (
-                      <div key={id} className="rounded-lg bg-secondary/40 p-3">
+                      <div key={id} className="rounded-xl bg-secondary/40 p-3.5">
                         <p className="truncate text-xs text-muted-foreground" title={id}>
                           {name}
                         </p>
-                        <p className="mt-1 text-lg font-bold text-foreground">
+                        <p className="mt-1 text-lg font-bold text-foreground tabular-nums">
                           {formatStatValue(id, val as number)}
                         </p>
                       </div>
@@ -1149,25 +1190,7 @@ export default function ProfilePage() {
                 </div>
 
                 {totalPages > 1 && (
-                  <div className="mt-6 flex items-center justify-center gap-4">
-                    <button
-                      onClick={() => setPage((p) => Math.max(0, p - 1))}
-                      disabled={safePage === 0}
-                      className="rounded-md bg-secondary px-3 py-1.5 text-sm text-foreground/70 hover:bg-secondary/70 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      上一页
-                    </button>
-                    <span className="text-sm text-muted-foreground">
-                      {safePage + 1} / {totalPages}
-                    </span>
-                    <button
-                      onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                      disabled={safePage >= totalPages - 1}
-                      className="rounded-md bg-secondary px-3 py-1.5 text-sm text-foreground/70 hover:bg-secondary/70 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      下一页
-                    </button>
-                  </div>
+                  <Pager page={safePage} totalPages={totalPages} onChange={setPage} />
                 )}
               </>
             )}
@@ -1215,58 +1238,73 @@ export default function ProfilePage() {
     const pageItems = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
     return (
-      <div className="rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <UserIcon className="h-5 w-5 text-foreground/60" />
-            成就 / 进度
-          </h3>
-          <div className="flex items-center gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground select-none">
-              <input
-                type="checkbox"
-                checked={onlyDone}
-                onChange={(e) => {
-                  setOnlyDone(e.target.checked);
-                  setPage(0);
-                }}
-                className="accent-foreground"
-              />
-              仅看已完成
-            </label>
-            <span className="text-sm text-muted-foreground">
-              已完成 {doneCount} / {total}
-              {hiddenCount > 0 && (
-                <span className="ml-2 text-xs">（已隐藏 {hiddenCount} 项其他进度）</span>
-              )}
-            </span>
+      <div className={PANEL_CARD}>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className={SECTION_LABEL}>05 / Advancements</p>
+            <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <UserIcon className="h-5 w-5 text-primary" />
+              成就 / 进度
+            </h3>
           </div>
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-secondary/50 px-3 py-2 text-xs text-muted-foreground select-none">
+            <Switch
+              checked={onlyDone}
+              onCheckedChange={(checked) => {
+                setOnlyDone(checked);
+                setPage(0);
+              }}
+              aria-label="仅看已完成"
+            />
+            仅看已完成
+          </label>
         </div>
 
+        {total > 0 && (
+          <div className="mb-5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                已完成 <strong className="font-semibold text-foreground">{doneCount}</strong> /{" "}
+                {total}
+                {hiddenCount > 0 && (
+                  <span className="ml-2">（已隐藏 {hiddenCount} 项其他进度）</span>
+                )}
+              </span>
+              <span className="tabular-nums">{Math.round((doneCount / total) * 100)}%</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{ width: `${(doneCount / total) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         {total === 0 ? (
-          <div className="text-sm text-muted-foreground">暂无成就数据</div>
+          <p className="border-y border-foreground/10 py-5 text-sm text-muted-foreground">
+            暂无成就数据
+          </p>
         ) : pageItems.length === 0 ? (
-          <div className="text-sm text-muted-foreground">没有符合条件的成就</div>
+          <p className="border-y border-foreground/10 py-5 text-sm text-muted-foreground">
+            没有符合条件的成就
+          </p>
         ) : (
           <>
             <div className="grid gap-2 sm:grid-cols-2">
               {pageItems.map(([id, v]) => (
                 <div
                   key={id}
-                  className={`flex items-center gap-3 rounded-lg border p-3 ${
-                    v?.done
-                      ? "border-foreground/8 bg-secondary/40"
-                      : "border-destructive/10 bg-destructive/5"
-                  }`}
+                  className="flex items-center gap-3 rounded-xl border border-foreground/10 bg-secondary/40 p-3"
                 >
                   <span
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                      v?.done ? "bg-green-500" : "bg-muted-foreground/30"
+                      v?.done ? "bg-primary" : "bg-muted-foreground/30"
                     }`}
                   />
                   <span className="min-w-0 flex-1">
                     <span
-                      className="block truncate text-sm text-foreground/80"
+                      className="block truncate text-sm text-foreground/85"
                       title={translateAchievement(translations, id)?.zh ?? id}
                     >
                       {translateAchievement(translations, id)?.zh ?? shortId(id)}
@@ -1281,29 +1319,11 @@ export default function ProfilePage() {
               ))}
             </div>
 
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <button
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                disabled={safePage === 0}
-                className="rounded-md bg-secondary px-3 py-1.5 text-sm text-foreground/70 hover:bg-secondary/70 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                上一页
-              </button>
-              <span className="text-sm text-muted-foreground">
-                {safePage + 1} / {totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                disabled={safePage >= totalPages - 1}
-                className="rounded-md bg-secondary px-3 py-1.5 text-sm text-foreground/70 hover:bg-secondary/70 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                下一页
-              </button>
-            </div>
+            <Pager page={safePage} totalPages={totalPages} onChange={setPage} />
           </>
         )}
 
-        <details className="mt-6 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+        <details className="mt-6 border-t border-foreground/10 pt-4 text-xs text-muted-foreground">
           <summary className="cursor-pointer select-none">中文翻译署名</summary>
           <ul className="mt-2 space-y-1">
             {ACHIEVEMENT_TRANSLATION_CREDITS.map((credit) => (
@@ -1326,62 +1346,49 @@ export default function ProfilePage() {
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-foreground/3 opacity-70 blur-3xl" />
-        <div className="absolute right-10 bottom-20 h-80 w-80 rounded-full bg-foreground/3 opacity-70 blur-3xl" />
-      </div>
-
-      <main className="relative z-10 mx-auto max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground md:text-4xl">个人中心</h1>
-          <p className="mt-1 text-sm text-muted-foreground">查看你的账号信息</p>
-        </div>
+    <div className="min-h-screen bg-background">
+      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+        <header className="mb-10 border-b border-foreground/10 pb-6">
+          <p className={SECTION_LABEL}>My profile</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            个人中心
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">查看你的账号信息、游戏资料与成就进度</p>
+        </header>
 
         {error && (
-          <div className="mb-6 rounded-lg bg-destructive/5 px-4 py-3 text-sm text-destructive/80 shadow-sm">
+          <div className="mb-6 rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
             {error}
           </div>
         )}
 
         {isGithubUser && (
-          <div className="mb-6 rounded-xl border border-foreground/8 bg-card p-8 shadow-sm backdrop-blur-md">
+          <div className="mb-6 rounded-3xl border border-primary/25 bg-card p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-5">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-foreground text-3xl font-bold text-background shadow-sm">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-2xl font-bold text-primary sm:h-20 sm:w-20 sm:text-3xl">
                 {githubName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <h2 className="truncate text-xl font-bold text-foreground">{githubName}</h2>
-                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground/70">
+                <span className={`mt-2 inline-flex items-center gap-1 ${CHIP}`}>
                   通过 GitHub 登录
                 </span>
               </div>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={handleLogout}
-                className="ml-auto hidden shrink-0 items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm text-foreground/70 hover:bg-secondary/70 sm:inline-flex"
+                className="ml-auto hidden shrink-0 rounded-xl sm:inline-flex"
               >
                 <LogOutIcon className="h-4 w-4" />
                 退出登录
-              </button>
+              </Button>
             </div>
-            <div className="mt-6 flex items-start gap-3 rounded-lg bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-              <svg
-                className="mt-0.5 h-5 w-5 shrink-0 text-foreground/50"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+            <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
+              <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <p>
                 该账号由 GitHub 登录，与 Minecraft 游戏账号体系相互独立，
-                <span className="font-medium text-foreground/80">无法查询游戏资料</span>
+                <span className="font-medium text-foreground">无法查询游戏资料</span>
                 （如背包、统计、成就等）。如需查看游戏数据，请使用 Minecraft 用户名和密码登录。
               </p>
             </div>
@@ -1391,20 +1398,22 @@ export default function ProfilePage() {
         {userInfo && (
           <>
             {/* 顶部常驻：头像 + 用户名 */}
-            <div className="mb-6 rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
-              <div className="flex items-center gap-5">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-foreground text-3xl font-bold text-background shadow-sm">
+            <div className="rounded-3xl border border-primary/25 bg-card p-6 shadow-sm">
+              <div className="flex items-center gap-4 sm:gap-5">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-2xl font-bold text-primary sm:h-20 sm:w-20 sm:text-3xl">
                   {userInfo.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="truncate text-xl font-bold text-foreground">{userInfo.name}</h2>
+                  <h2 className="truncate text-xl font-bold text-foreground sm:text-2xl">
+                    {userInfo.name}
+                  </h2>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-foreground/70">
+                    <span className={`inline-flex items-center gap-1 ${CHIP}`}>
                       <ShieldIcon className="h-3 w-3" />
                       普通用户
                     </span>
                     {userInfo.ban && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-0.5 text-[11px] font-medium text-destructive">
                         <BanIcon className="h-3 w-3" />
                         已封禁
                       </span>
@@ -1415,39 +1424,47 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleLogout}
-                  className="ml-auto hidden shrink-0 items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm text-foreground/70 hover:bg-secondary/70 sm:inline-flex"
+                  className="ml-auto hidden shrink-0 rounded-xl sm:inline-flex"
                 >
                   <LogOutIcon className="h-4 w-4" />
                   退出登录
-                </button>
-              </div>
-
-              {/* 选项卡导航 */}
-              <div className="mt-6 grid grid-cols-3 gap-2 border-t border-foreground/5 pt-4 sm:grid-cols-5">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`w-full rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-                      activeTab === tab.id
-                        ? "bg-foreground text-background"
-                        : "bg-secondary text-foreground/70 hover:bg-secondary/70"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                </Button>
               </div>
             </div>
 
+            {/* 选项卡导航 */}
+            <nav
+              aria-label="个人中心导航"
+              className="mt-6 grid grid-cols-5 gap-1.5 rounded-2xl bg-secondary/50 p-1.5"
+            >
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-current={activeTab === tab.id ? "page" : undefined}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`rounded-xl px-1 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none sm:px-3 sm:text-sm ${
+                    activeTab === tab.id
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+
             {/* 选项卡内容 */}
             {activeTab === "info" && (
-              <div className="rounded-xl border border-foreground/8 bg-card p-6 shadow-sm backdrop-blur-md">
-                <div className="mb-6 flex items-center justify-between">
-                  <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                    <UserIcon className="h-5 w-5 text-foreground/60" />
+              <div className={`mt-6 ${PANEL_CARD}`}>
+                <div className="mb-6">
+                  <p className={SECTION_LABEL}>01 / Profile</p>
+                  <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    <UserIcon className="h-5 w-5 text-primary" />
                     基本信息
                   </h3>
                 </div>
@@ -1455,96 +1472,108 @@ export default function ProfilePage() {
                 {/* 双栏：电脑端左信息、右皮肤；手机端单栏（信息在上、皮肤在下） */}
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
                   {/* 左栏：基础信息 */}
-                  <div className="space-y-4">
-                    {[
-                      ["用户名", userInfo.name],
-                      ["UUID", userInfo.uuid],
-                      ["最后登录 IP", userInfo.ip],
-                      ["最后登录地点", userInfo.ipLocation],
-                      ["注册时间", formatTime(userInfo.createdAt)],
-                      [
-                        "最后登录",
-                        <>
-                          <span>{getRelativeTime(userInfo.lastActive)}</span>
-                          <p className="text-xs text-muted-foreground/70">
-                            {formatTime(userInfo.lastActive)}
-                          </p>
-                        </>,
-                      ],
-                    ].map(([label, value], idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between border-b border-foreground/5 py-3"
-                      >
-                        <span className="text-sm text-muted-foreground">{label}</span>
-                        <span className="text-sm font-medium text-foreground/80">{value}</span>
-                      </div>
-                    ))}
-                    {(() => {
-                      const extracted = extractTotalExpFromNbt(userInfo.nbt);
-                      if (extracted === undefined) {
-                        return <div className="pt-3 text-sm text-muted-foreground">无经验数据</div>;
-                      }
-                      const totalExp = Number(extracted);
-                      if (Number.isNaN(totalExp)) {
-                        return <div className="pt-3 text-sm text-muted-foreground">无经验数据</div>;
-                      }
-                      const level = getLevelByTotalExp(totalExp);
-                      return (
-                        <div className="border-b border-foreground/5">
-                          <div className="flex items-center justify-between py-3 text-sm text-muted-foreground">
-                            <span>经验等级：</span>
-                            <span className="font-medium text-foreground/80">{level}</span>
-                            <span>总经验：</span>
-                            <span className="font-medium text-foreground/80">
-                              {formatNumber(totalExp)}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                    {/* QQ */}
-                    <div className="flex items-center justify-between border-b border-foreground/5 py-3">
-                      <span className="text-sm text-muted-foreground">QQ 绑定</span>
-                      {userInfo.qq ? (
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={`https://q.qlogo.cn/g?b=qq&nk=${userInfo.qq.uuid}&s=640`}
-                            alt="QQ头像"
-                            className="h-8 w-8 rounded-full border border-foreground/10"
-                            onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                          />
-                          <div className="text-right">
-                            <span className="text-sm font-medium text-foreground/80">
-                              {userInfo.qq.name || userInfo.qq.uuid}
-                            </span>
-                            <p className="text-xs text-muted-foreground/70">
-                              QQ号: {userInfo.qq.uuid}
+                  <div className="min-w-0">
+                    <div className="divide-y divide-foreground/10 border-y border-foreground/10">
+                      {[
+                        ["用户名", userInfo.name],
+                        [
+                          "UUID",
+                          <span className="font-mono text-xs break-all">{userInfo.uuid}</span>,
+                        ],
+                        ["最后登录 IP", <span className="font-mono text-xs">{userInfo.ip}</span>],
+                        ["最后登录地点", userInfo.ipLocation],
+                        ["注册时间", formatTime(userInfo.createdAt)],
+                        [
+                          "最后登录",
+                          <>
+                            <span>{getRelativeTime(userInfo.lastActive)}</span>
+                            <p className="text-xs text-muted-foreground">
+                              {formatTime(userInfo.lastActive)}
                             </p>
-                          </div>
+                          </>,
+                        ],
+                      ].map(([label, value], idx) => (
+                        <div
+                          key={idx}
+                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3"
+                        >
+                          <span className="text-sm text-muted-foreground">{label}</span>
+                          <span className="text-right text-sm font-medium text-foreground">
+                            {value}
+                          </span>
                         </div>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">未绑定</span>
-                      )}
-                    </div>
+                      ))}
+                      {(() => {
+                        const extracted = extractTotalExpFromNbt(userInfo.nbt);
+                        const totalExp = extracted === undefined ? NaN : Number(extracted);
+                        if (extracted === undefined || Number.isNaN(totalExp)) {
+                          return (
+                            <div className="flex items-center justify-between py-3">
+                              <span className="text-sm text-muted-foreground">经验等级</span>
+                              <span className="text-sm text-muted-foreground">无经验数据</span>
+                            </div>
+                          );
+                        }
+                        const level = getLevelByTotalExp(totalExp);
+                        return (
+                          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3">
+                            <span className="text-sm text-muted-foreground">经验等级</span>
+                            <span className="text-right text-sm font-medium text-foreground tabular-nums">
+                              Lv.{level}
+                              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                总经验 {formatNumber(totalExp)}
+                              </span>
+                            </span>
+                          </div>
+                        );
+                      })()}
 
-                    {/* 封禁状态 */}
-                    <div className="flex items-center justify-between py-3">
-                      <span className="text-sm text-muted-foreground">封禁状态</span>
-                      <span
-                        className={`text-sm font-medium ${
-                          userInfo.ban ? "text-destructive" : "text-foreground/60"
-                        }`}
-                      >
-                        {userInfo.ban ? "已封禁" : "正常"}
-                      </span>
+                      {/* QQ */}
+                      <div className="flex items-center justify-between gap-4 py-3">
+                        <span className="text-sm text-muted-foreground">QQ 绑定</span>
+                        {userInfo.qq ? (
+                          <div className="flex min-w-0 items-center gap-3">
+                            <img
+                              src={`https://q.qlogo.cn/g?b=qq&nk=${userInfo.qq.uuid}&s=640`}
+                              alt="QQ头像"
+                              className="h-8 w-8 shrink-0 rounded-full border border-foreground/10"
+                              onError={(e) =>
+                                ((e.target as HTMLImageElement).style.display = "none")
+                              }
+                            />
+                            <div className="min-w-0 text-right">
+                              <span className="block truncate text-sm font-medium text-foreground">
+                                {userInfo.qq.name || userInfo.qq.uuid}
+                              </span>
+                              <p className="text-xs text-muted-foreground">
+                                QQ号: {userInfo.qq.uuid}
+                              </p>
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">未绑定</span>
+                        )}
+                      </div>
+
+                      {/* 封禁状态 */}
+                      <div className="flex items-center justify-between py-3">
+                        <span className="text-sm text-muted-foreground">封禁状态</span>
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            userInfo.ban
+                              ? "bg-destructive/10 text-destructive"
+                              : "bg-primary/10 text-primary"
+                          }`}
+                        >
+                          {userInfo.ban ? "已封禁" : "正常"}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   {/* 右栏：3D 皮肤预览（电脑端在右侧，手机端自动落到底部） */}
-                  <div className="flex justify-center md:sticky md:top-6 md:justify-start">
-                    <div className="rounded-xl border border-foreground/8 bg-linear-to-b from-secondary/30 to-transparent p-4">
+                  <div className="flex justify-center md:sticky md:top-24 md:justify-start">
+                    <div className="w-full max-w-xs rounded-2xl border border-foreground/10 bg-secondary/30 p-4">
                       {/* 用角色名查而不是 UUID：离线认证模式（LittleSkin 之类）的 UUID
                           是按名字哈希生成的，在各家皮肤站上都不存在，拿它去查必然空手而归。
                           角色名在正版与 LittleSkin 两边都能用。 */}
@@ -1561,7 +1590,7 @@ export default function ProfilePage() {
                       </p>
 
                       {/* 皮肤来源切换：官服用登录账号的 UUID，LittleSkin 需要角色名 */}
-                      <div className="mt-3 flex items-center justify-center gap-1 rounded-lg bg-secondary/60 p-1 text-xs">
+                      <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-secondary/60 p-1 text-xs">
                         {(
                           [
                             { key: "auto", label: "官服" },
@@ -1572,7 +1601,8 @@ export default function ProfilePage() {
                             key={option.key}
                             type="button"
                             onClick={() => setSkinSource(option.key)}
-                            className={`flex-1 rounded-md px-2 py-1.5 font-medium transition-colors ${
+                            aria-pressed={skinSource === option.key}
+                            className={`flex-1 rounded-lg px-2 py-1.5 font-medium transition-colors ${
                               skinSource === option.key
                                 ? "bg-card text-foreground shadow-sm"
                                 : "text-muted-foreground hover:text-foreground"
@@ -1595,15 +1625,15 @@ export default function ProfilePage() {
                             }}
                             placeholder="LittleSkin 角色名"
                             aria-label="LittleSkin 角色名"
-                            className="min-w-0 flex-1 rounded-md border border-foreground/10 bg-background px-2 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:border-foreground/20 focus:outline-none"
+                            className="min-w-0 flex-1 rounded-lg border border-foreground/10 bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
                           />
-                          <button
-                            type="button"
+                          <Button
+                            size="xs"
+                            className="shrink-0 rounded-lg"
                             onClick={() => setLittleSkinName(littleSkinInput.trim())}
-                            className="shrink-0 rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background transition-opacity hover:opacity-85"
                           >
                             查看
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -1623,13 +1653,14 @@ export default function ProfilePage() {
             {activeTab === "achievements" && <AchievementsPanel />}
 
             {/* 移动端退出登录按钮 */}
-            <button
+            <Button
+              variant="outline"
               onClick={handleLogout}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm text-foreground/70 hover:bg-secondary/70 sm:hidden"
+              className="mt-6 w-full rounded-xl sm:hidden"
             >
               <LogOutIcon className="h-4 w-4" />
               退出登录
-            </button>
+            </Button>
           </>
         )}
       </main>
