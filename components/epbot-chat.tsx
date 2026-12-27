@@ -30,6 +30,11 @@ import {
   ShieldCheck,
   Sparkles,
   Clock,
+  Server,
+  Package,
+  Backpack,
+  Coffee,
+  Users,
 } from "lucide-react";
 import { ModelIcon } from "@/components/model-icon";
 import { MODEL_CHANNELS, type ModelChannelId } from "@/lib/model-channels";
@@ -465,14 +470,19 @@ function groupSessions(sessions: Session[]): { label: SessionGroupLabel; items: 
   }));
 }
 
-/** 空对话欢迎页的快捷提问（元宝风格） */
+/** 空对话欢迎页的快捷提问，图标与问题语义对应 */
 const QUICK_PROMPTS = [
-  { label: "服务器怎么进？", prompt: "服务器地址是什么？怎么进服？" },
-  { label: "推荐哪个整合包？", prompt: "推荐哪个版本的官方整合包？", highlight: true },
-  { label: "我的背包里有什么？", prompt: "我的背包里有什么？" },
-  { label: "需要哪个 Java 版本？", prompt: "下载客户端需要哪个 Java 版本？" },
-  { label: "服务器在线人数", prompt: "服务器现在有多少人在线？" },
-  { label: "客服支持时间", prompt: "客服支持时间是什么时候？" },
+  { label: "服务器怎么进？", prompt: "服务器地址是什么？怎么进服？", icon: Server },
+  {
+    label: "推荐哪个整合包？",
+    prompt: "推荐哪个版本的官方整合包？",
+    highlight: true,
+    icon: Package,
+  },
+  { label: "我的背包里有什么？", prompt: "我的背包里有什么？", icon: Backpack },
+  { label: "需要哪个 Java 版本？", prompt: "下载客户端需要哪个 Java 版本？", icon: Coffee },
+  { label: "服务器在线人数", prompt: "服务器现在有多少人在线？", icon: Users },
+  { label: "客服支持时间", prompt: "客服支持时间是什么时候？", icon: Clock },
 ];
 
 const generateTitle = (messages: Message[]): string => {
@@ -2010,21 +2020,27 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   </div>
                 </div>
 
-                <div className="mt-4 flex max-w-xl flex-wrap justify-center gap-2">
-                  {QUICK_PROMPTS.map((item) => (
-                    <button
-                      key={item.label}
-                      onClick={() => void sendMessage(item.prompt)}
-                      className={cn(
-                        "rounded-full border px-3.5 py-1.5 text-xs transition-colors",
-                        item.highlight
-                          ? "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
-                          : "border-border bg-card text-foreground/80 hover:bg-secondary hover:text-foreground",
-                      )}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
+                <div className="mt-4 grid w-full max-w-xl grid-cols-1 gap-1 text-left sm:grid-cols-2">
+                  {QUICK_PROMPTS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.label}
+                        onClick={() => void sendMessage(item.prompt)}
+                        className="group flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-foreground/75 transition-colors hover:bg-secondary/60 hover:text-foreground"
+                      >
+                        <Icon
+                          className={cn(
+                            "h-3.5 w-3.5 shrink-0",
+                            item.highlight
+                              ? "text-primary"
+                              : "text-muted-foreground group-hover:text-foreground",
+                          )}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <p className="mt-5 text-[11px] text-muted-foreground/80">
                   {aiConsent
