@@ -535,7 +535,7 @@ const stripThinking = (content: string): string => {
 const ThinkingBlock = ({ thinking, streaming }: { thinking: string; streaming: boolean }) => {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className="not-prose mb-2.5 overflow-hidden rounded-lg border border-border/60 bg-muted/30 text-xs">
+    <div className="not-prose mb-2.5 overflow-hidden rounded-lg border border-border/60 bg-secondary/30 text-xs">
       <button
         onClick={() => setExpanded((v) => !v)}
         className="flex w-full items-center gap-2 px-3 py-2 text-muted-foreground transition-colors duration-200 hover:text-foreground"
@@ -1620,7 +1620,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                                     </div>
                                   </div>
                                   {selectedModel === model.id && (
-                                    <Check className="h-4 w-4 shrink-0 text-foreground" />
+                                    <Check className="h-4 w-4 shrink-0 text-primary" />
                                   )}
                                 </button>
                               </li>
@@ -1882,15 +1882,78 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             className="flex-1 space-y-5 overflow-y-auto scroll-smooth p-4 md:p-5"
           >
             {messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <MessageCircle className="h-7 w-7" />
+              <div className="flex h-full flex-col items-center justify-center px-2 py-6 text-center text-muted-foreground">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <MessageCircle className="h-5 w-5" />
                 </div>
-                <p className="text-xl font-semibold text-foreground">有什么我能帮你的吗？</p>
-                <p className="mt-1.5 text-xs text-muted-foreground">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                  有什么我能帮你的吗？
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
                   EndlessPixel 服务器 · EPBot 客服助手
                 </p>
-                <div className="mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+
+                {/* 空会话时输入框居中作为唯一焦点，快捷提问紧贴其下 */}
+                <div className="mt-6 w-full max-w-xl rounded-2xl border border-border bg-card p-2.5 text-left shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
+                  <textarea
+                    ref={textareaRef}
+                    className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    onCompositionStart={() => {
+                      composingRef.current = true;
+                    }}
+                    onCompositionEnd={() => {
+                      composingRef.current = false;
+                    }}
+                    placeholder="问我背包里有什么、有哪些成就、整合包怎么选…（Shift+Enter 换行）"
+                    disabled={loading}
+                    rows={1}
+                  />
+                  <div className="mt-1 flex items-center justify-between gap-2 px-1">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !deepThinking;
+                          setDeepThinking(next);
+                          localStorage.setItem(DEEP_THINKING_KEY, String(next));
+                        }}
+                        title="开启后 AI 会先输出可折叠的思考过程"
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
+                          deepThinking
+                            ? "bg-primary/15 text-primary hover:bg-primary/25"
+                            : "text-muted-foreground hover:bg-secondary",
+                        )}
+                      >
+                        <Brain className="h-3.5 w-3.5" />
+                        深度思考
+                      </button>
+                      <span className="hidden text-[11px] text-muted-foreground/60 sm:inline">
+                        AI 回复仅供参考
+                      </span>
+                    </div>
+                    <button
+                      onClick={loading ? cancelCurrentRequest : send}
+                      disabled={loading ? false : !input.trim()}
+                      aria-label={loading ? "停止生成" : "发送"}
+                      className={cn(
+                        "flex items-center justify-center rounded-xl p-2.5 transition-all",
+                        loading
+                          ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          : input.trim()
+                            ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                            : "cursor-not-allowed bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex max-w-xl flex-wrap justify-center gap-2">
                   {QUICK_PROMPTS.map((item) => (
                     <button
                       key={item.label}
@@ -1906,7 +1969,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     </button>
                   ))}
                 </div>
-                <p className="mt-6 text-[11px] text-muted-foreground/80">
+                <p className="mt-5 text-[11px] text-muted-foreground/80">
                   {aiConsent
                     ? "已授权 AI 读取你的玩家数据（背包、账号状态）"
                     : "想查个人背包 / 账号状态？点顶部「登录并授权」开启"}
@@ -2108,66 +2171,68 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             <div ref={bottomRef} />
           </div>
 
-          <div className="shrink-0 border-t border-foreground/10 bg-background/80 px-4 pt-3 pb-2 backdrop-blur-sm">
-            <div className="rounded-2xl border border-border bg-card p-2 shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
-              <textarea
-                ref={textareaRef}
-                className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onCompositionStart={() => {
-                  composingRef.current = true;
-                }}
-                onCompositionEnd={() => {
-                  composingRef.current = false;
-                }}
-                placeholder="问我背包里有什么、有哪些成就、整合包怎么选…（Shift+Enter 换行）"
-                disabled={loading}
-                rows={1}
-              />
-              <div className="mt-1 flex items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-1.5">
+          {messages.length > 0 && (
+            <div className="shrink-0 border-t border-foreground/10 bg-background/80 px-4 pt-3 pb-2 backdrop-blur-sm">
+              <div className="rounded-2xl border border-border bg-card p-2 shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
+                <textarea
+                  ref={textareaRef}
+                  className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  onCompositionStart={() => {
+                    composingRef.current = true;
+                  }}
+                  onCompositionEnd={() => {
+                    composingRef.current = false;
+                  }}
+                  placeholder="问我背包里有什么、有哪些成就、整合包怎么选…（Shift+Enter 换行）"
+                  disabled={loading}
+                  rows={1}
+                />
+                <div className="mt-1 flex items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !deepThinking;
+                        setDeepThinking(next);
+                        localStorage.setItem(DEEP_THINKING_KEY, String(next));
+                      }}
+                      title="开启后 AI 会先输出可折叠的思考过程"
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
+                        deepThinking
+                          ? "bg-primary/15 text-primary hover:bg-primary/25"
+                          : "text-muted-foreground hover:bg-secondary",
+                      )}
+                    >
+                      <Brain className="h-3.5 w-3.5" />
+                      深度思考
+                    </button>
+                    <span className="hidden text-[11px] text-muted-foreground/60 sm:inline">
+                      AI 回复仅供参考
+                    </span>
+                  </div>
                   <button
-                    type="button"
-                    onClick={() => {
-                      const next = !deepThinking;
-                      setDeepThinking(next);
-                      localStorage.setItem(DEEP_THINKING_KEY, String(next));
-                    }}
-                    title="开启后 AI 会先输出可折叠的思考过程"
+                    onClick={loading ? cancelCurrentRequest : send}
+                    disabled={loading ? false : !input.trim()}
+                    aria-label={loading ? "停止生成" : "发送"}
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
-                      deepThinking
-                        ? "bg-primary/15 text-primary hover:bg-primary/25"
-                        : "text-muted-foreground hover:bg-secondary",
+                      "flex items-center justify-center rounded-xl p-2.5 transition-all",
+                      loading
+                        ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        : input.trim()
+                          ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                          : "cursor-not-allowed bg-muted text-muted-foreground",
                     )}
                   >
-                    <Brain className="h-3.5 w-3.5" />
-                    深度思考
+                    {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
                   </button>
-                  <span className="hidden text-[11px] text-muted-foreground/60 sm:inline">
-                    AI 回复仅供参考
-                  </span>
                 </div>
-                <button
-                  onClick={loading ? cancelCurrentRequest : send}
-                  disabled={loading ? false : !input.trim()}
-                  aria-label={loading ? "停止生成" : "发送"}
-                  className={cn(
-                    "flex items-center justify-center rounded-xl p-2.5 transition-all",
-                    loading
-                      ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      : input.trim()
-                        ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-                        : "cursor-not-allowed bg-muted text-muted-foreground",
-                  )}
-                >
-                  {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
-                </button>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
