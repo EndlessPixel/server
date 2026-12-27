@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, memo, useMemo, type ComponentPropsWithoutRef } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -663,6 +664,11 @@ const AiHealthBoard = ({ model }: { model?: string }) => {
 };
 
 export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
+  const reduceMotion = useReducedMotion();
+  const viewTransition = reduceMotion
+    ? { duration: 0 }
+    : { duration: 0.22, ease: "easeOut" as const };
+  const viewExit = reduceMotion ? { duration: 0 } : { duration: 0.15, ease: "easeIn" as const };
   const [sessions, setSessions] = useState<Session[]>([]);
   /** null = 未登录；true/false = 已登录且已/未授权 AI 读取玩家数据 */
   const [aiConsent, setAiConsent] = useState<boolean | null>(null);
@@ -1946,23 +1952,349 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
             onScroll={handleChatScroll}
             className="flex-1 space-y-5 overflow-y-auto scroll-smooth p-4 md:p-5"
           >
-            {messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center px-2 py-6 text-center text-muted-foreground">
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <MessageCircle className="h-5 w-5" />
-                </div>
-                <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                  有什么我能帮你的吗？
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  EndlessPixel 服务器 · EPBot 客服助手
-                </p>
+            <AnimatePresence mode="wait" initial={false}>
+              {messages.length === 0 ? (
+                <motion.div
+                  key="empty"
+                  initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.99, transition: viewExit }}
+                  transition={viewTransition}
+                  className="flex h-full flex-col items-center justify-center px-2 py-6 text-center text-muted-foreground"
+                >
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <MessageCircle className="h-5 w-5" />
+                  </div>
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    有什么我能帮你的吗？
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    EndlessPixel 服务器 · EPBot 客服助手
+                  </p>
 
-                {/* 空会话时输入框居中作为唯一焦点，快捷提问紧贴其下 */}
-                <div className="mt-6 w-full max-w-xl rounded-2xl border border-border bg-card p-2.5 text-left shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
+                  {/* 空会话时输入框居中作为唯一焦点，快捷提问紧贴其下 */}
+                  <div className="mt-6 w-full max-w-xl rounded-2xl border border-border bg-card p-2.5 text-left shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
+                    <textarea
+                      ref={textareaRef}
+                      className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      onCompositionStart={() => {
+                        composingRef.current = true;
+                      }}
+                      onCompositionEnd={() => {
+                        composingRef.current = false;
+                      }}
+                      placeholder="问我背包里有什么、有哪些成就、整合包怎么选…（Shift+Enter 换行）"
+                      disabled={loading}
+                      rows={1}
+                    />
+                    <div className="mt-1 flex items-center justify-between gap-2 px-1">
+                      <div className="flex min-w-0 items-center gap-1">
+                        {consentButton}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = !deepThinking;
+                            setDeepThinking(next);
+                            localStorage.setItem(DEEP_THINKING_KEY, String(next));
+                          }}
+                          title="开启后 AI 会先输出可折叠的思考过程"
+                          className={cn(
+                            "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
+                            deepThinking
+                              ? "bg-primary/15 text-primary hover:bg-primary/25"
+                              : "text-muted-foreground hover:bg-secondary",
+                          )}
+                        >
+                          <Brain className="h-3.5 w-3.5" />
+                          深度思考
+                        </button>
+                        {modelTriggerButton}
+                      </div>
+                      <button
+                        onClick={loading ? cancelCurrentRequest : send}
+                        disabled={loading ? false : !input.trim()}
+                        aria-label={loading ? "停止生成" : "发送"}
+                        className={cn(
+                          "flex items-center justify-center rounded-xl p-2.5 transition-all",
+                          loading
+                            ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            : input.trim()
+                              ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                              : "cursor-not-allowed bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid w-full max-w-xl grid-cols-1 gap-1 text-left sm:grid-cols-2">
+                    {QUICK_PROMPTS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.label}
+                          onClick={() => void sendMessage(item.prompt)}
+                          className="group flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-foreground/75 transition-colors hover:bg-secondary/60 hover:text-foreground"
+                        >
+                          <Icon
+                            className={cn(
+                              "h-3.5 w-3.5 shrink-0",
+                              item.highlight
+                                ? "text-primary"
+                                : "text-muted-foreground group-hover:text-foreground",
+                            )}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-5 text-[10px] text-muted-foreground/60">AI 回复仅供参考</p>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="messages"
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, transition: viewExit }}
+                  transition={viewTransition}
+                  onAnimationComplete={() => {
+                    if (messages.length > 0 && !userScrolledUpRef.current) {
+                      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  className="space-y-5"
+                >
+                  {messages.map((m, i) =>
+                    m.role === "user" ? (
+                      <motion.div
+                        key={i}
+                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={viewTransition}
+                        className="flex flex-col items-end gap-1"
+                      >
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{m.senderName}</span>
+                          <span>{formatTime(m.timestamp)}</span>
+                          <button
+                            onClick={() => startEdit(i, m.content)}
+                            className="p-1 transition-colors duration-200 hover:text-foreground/70"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => deleteMessage(i)}
+                            className="p-1 transition-colors duration-200 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        {editId === i ? (
+                          <div className="flex max-w-[80%] items-center gap-2 rounded-xl bg-secondary px-3 py-2">
+                            <textarea
+                              autoFocus
+                              value={editContent}
+                              onChange={(e) => setEditContent(e.target.value)}
+                              className="min-h-10 w-full flex-1 resize-none bg-transparent text-sm text-foreground outline-none"
+                            />
+                            <button
+                              onClick={() => saveEdit(i)}
+                              className="p-1 text-foreground/70 transition-colors duration-200 hover:text-foreground"
+                            >
+                              <Check className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => setEditId(null)}
+                              className="p-1 text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                            >
+                              <XIcon className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="max-w-[80%] rounded-xl rounded-br-md border border-primary/15 bg-primary/10 px-3.5 py-2.5 text-sm wrap-break-word text-foreground">
+                            {m.content}
+                          </div>
+                        )}
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={i}
+                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={viewTransition}
+                        className="flex flex-col items-start gap-1"
+                      >
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{m.senderName}</span>
+                          <span
+                            title={
+                              typeof m.waitMs === "number"
+                                ? `首字等待 ${(m.waitMs / 1000).toFixed(1)} 秒（${m.waitMs} ms）`
+                                : undefined
+                            }
+                          >
+                            {formatTime(m.timestamp)}
+                          </span>
+                          {m.failed && i === messages.length - 1 && (
+                            <button
+                              onClick={retryLast}
+                              className="flex items-center gap-1 p-1 transition-colors duration-200 hover:text-foreground"
+                              title="重试"
+                            >
+                              <RotateCw className="h-3.5 w-3.5" />
+                              <span>重试</span>
+                            </button>
+                          )}
+                          <button
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(m.content);
+                                setCopiedId(String(i));
+                                showToast("✅ 已复制回答");
+                                setTimeout(() => {
+                                  setCopiedId((cur) => (cur === String(i) ? null : cur));
+                                }, 1500);
+                              } catch {
+                                showToast("❌ 复制失败");
+                              }
+                            }}
+                            className="p-1 transition-colors duration-200 hover:text-foreground/70"
+                            title="复制回答"
+                          >
+                            {copiedId === String(i) ? (
+                              <Check className="h-3.5 w-3.5 text-green-500" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (speakingId === String(i)) {
+                                speech.cancel();
+                                setSpeakingId(null);
+                                return;
+                              }
+                              const text = markdownToPlainText(
+                                parseThinking(m.content).answer || m.content,
+                              );
+                              if (!speech.isSupported()) {
+                                showToast("❌ 当前浏览器不支持朗读");
+                                return;
+                              }
+                              speech.speak(text, {
+                                onStart: () => setSpeakingId(String(i)),
+                                onEnd: () =>
+                                  setSpeakingId((cur) => (cur === String(i) ? null : cur)),
+                                onError: () => {
+                                  setSpeakingId((cur) => (cur === String(i) ? null : cur));
+                                  showToast("❌ 朗读出错");
+                                },
+                              });
+                            }}
+                            className={cn(
+                              "p-1 transition-colors duration-200",
+                              speakingId === String(i)
+                                ? "text-primary"
+                                : "hover:text-foreground/70",
+                            )}
+                            title={speakingId === String(i) ? "停止朗读" : "朗读回答"}
+                          >
+                            {speakingId === String(i) ? (
+                              <Square className="h-3.5 w-3.5" />
+                            ) : (
+                              <Volume2 className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => deleteMessage(i)}
+                            className="p-1 transition-colors duration-200 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div
+                          className="prose prose-sm max-w-[85%] rounded-xl rounded-bl-md border border-foreground/10 bg-card px-4 py-3 wrap-break-word text-foreground shadow-sm"
+                          // 流式输出中（有内容时）：给气泡挂上打字光标（见 globals.css）
+                          data-streaming={
+                            loading && i === messages.length - 1 && m.content !== ""
+                              ? "true"
+                              : undefined
+                          }
+                        >
+                          {(() => {
+                            const isStreamingLast = loading && i === messages.length - 1;
+                            if (m.content === "" && isStreamingLast) {
+                              return <TypingIndicator />;
+                            }
+                            const parsed = parseThinking(m.content);
+                            // 询问卡片之后不渲染任何文本；卡片本体由列表底部固定呈现
+                            const visibleAnswer = splitAtAskTag(parsed.answer).before;
+                            return (
+                              <>
+                                {(parsed.thinking || !parsed.thinkingDone) && (
+                                  <ThinkingBlock
+                                    thinking={parsed.thinking}
+                                    streaming={!parsed.thinkingDone && isStreamingLast}
+                                  />
+                                )}
+                                {visibleAnswer.trim() ? (
+                                  // During streaming, <widget> tags are often incomplete
+                                  // (only `<widget name="server_` has arrived). A complete
+                                  // widget is rendered immediately (WidgetTag is memoized,
+                                  // so later tokens won't remount it / re-fire fetches).
+                                  // Incomplete trailing widget tags are hidden until done.
+                                  isStreamingLast ? (
+                                    <WidgetsWithText
+                                      text={hideIncompleteWidget(visibleAnswer)}
+                                      onClarification={handleClarification}
+                                    />
+                                  ) : (
+                                    <WidgetsWithText
+                                      text={visibleAnswer}
+                                      onClarification={handleClarification}
+                                    />
+                                  )
+                                ) : isStreamingLast ? (
+                                  <TypingIndicator />
+                                ) : null}
+                              </>
+                            );
+                          })()}
+                        </div>
+                        {m.serverSideFailed && <AiHealthBoard model={m.model} />}
+                      </motion.div>
+                    ),
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {askCard && (
+              <div className="sticky bottom-2 z-10">
+                <WidgetTag {...parseWidgetAttrs(askCard)} onClarification={handleClarification} />
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          <AnimatePresence initial={false}>
+            {messages.length > 0 && (
+              <motion.div
+                key="composer"
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10, transition: viewExit }}
+                transition={reduceMotion ? { duration: 0 } : { ...viewTransition, delay: 0.15 }}
+                className="shrink-0 border-t border-foreground/10 bg-background/80 px-4 pt-3 pb-2 backdrop-blur-sm"
+              >
+                <div className="rounded-2xl border border-border bg-card p-2 shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
                   <textarea
                     ref={textareaRef}
-                    className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+                    className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -2016,291 +2348,12 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     </button>
                   </div>
                 </div>
-
-                <div className="mt-4 grid w-full max-w-xl grid-cols-1 gap-1 text-left sm:grid-cols-2">
-                  {QUICK_PROMPTS.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.label}
-                        onClick={() => void sendMessage(item.prompt)}
-                        className="group flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-foreground/75 transition-colors hover:bg-secondary/60 hover:text-foreground"
-                      >
-                        <Icon
-                          className={cn(
-                            "h-3.5 w-3.5 shrink-0",
-                            item.highlight
-                              ? "text-primary"
-                              : "text-muted-foreground group-hover:text-foreground",
-                          )}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-5 text-[10px] text-muted-foreground/60">AI 回复仅供参考</p>
-              </div>
-            ) : (
-              messages.map((m, i) =>
-                m.role === "user" ? (
-                  <div key={i} className="flex flex-col items-end gap-1">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>{m.senderName}</span>
-                      <span>{formatTime(m.timestamp)}</span>
-                      <button
-                        onClick={() => startEdit(i, m.content)}
-                        className="p-1 transition-colors duration-200 hover:text-foreground/70"
-                      >
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        onClick={() => deleteMessage(i)}
-                        className="p-1 transition-colors duration-200 hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                    {editId === i ? (
-                      <div className="flex max-w-[80%] items-center gap-2 rounded-xl bg-secondary px-3 py-2">
-                        <textarea
-                          autoFocus
-                          value={editContent}
-                          onChange={(e) => setEditContent(e.target.value)}
-                          className="min-h-10 w-full flex-1 resize-none bg-transparent text-sm text-foreground outline-none"
-                        />
-                        <button
-                          onClick={() => saveEdit(i)}
-                          className="p-1 text-foreground/70 transition-colors duration-200 hover:text-foreground"
-                        >
-                          <Check className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => setEditId(null)}
-                          className="p-1 text-muted-foreground transition-colors duration-200 hover:text-foreground"
-                        >
-                          <XIcon className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="max-w-[80%] rounded-xl rounded-br-md border border-primary/15 bg-primary/10 px-3.5 py-2.5 text-sm wrap-break-word text-foreground">
-                        {m.content}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div key={i} className="flex flex-col items-start gap-1">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>{m.senderName}</span>
-                      <span
-                        title={
-                          typeof m.waitMs === "number"
-                            ? `首字等待 ${(m.waitMs / 1000).toFixed(1)} 秒（${m.waitMs} ms）`
-                            : undefined
-                        }
-                      >
-                        {formatTime(m.timestamp)}
-                      </span>
-                      {m.failed && i === messages.length - 1 && (
-                        <button
-                          onClick={retryLast}
-                          className="flex items-center gap-1 p-1 transition-colors duration-200 hover:text-foreground"
-                          title="重试"
-                        >
-                          <RotateCw className="h-3.5 w-3.5" />
-                          <span>重试</span>
-                        </button>
-                      )}
-                      <button
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(m.content);
-                            setCopiedId(String(i));
-                            showToast("✅ 已复制回答");
-                            setTimeout(() => {
-                              setCopiedId((cur) => (cur === String(i) ? null : cur));
-                            }, 1500);
-                          } catch {
-                            showToast("❌ 复制失败");
-                          }
-                        }}
-                        className="p-1 transition-colors duration-200 hover:text-foreground/70"
-                        title="复制回答"
-                      >
-                        {copiedId === String(i) ? (
-                          <Check className="h-3.5 w-3.5 text-green-500" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (speakingId === String(i)) {
-                            speech.cancel();
-                            setSpeakingId(null);
-                            return;
-                          }
-                          const text = markdownToPlainText(
-                            parseThinking(m.content).answer || m.content,
-                          );
-                          if (!speech.isSupported()) {
-                            showToast("❌ 当前浏览器不支持朗读");
-                            return;
-                          }
-                          speech.speak(text, {
-                            onStart: () => setSpeakingId(String(i)),
-                            onEnd: () => setSpeakingId((cur) => (cur === String(i) ? null : cur)),
-                            onError: () => {
-                              setSpeakingId((cur) => (cur === String(i) ? null : cur));
-                              showToast("❌ 朗读出错");
-                            },
-                          });
-                        }}
-                        className={cn(
-                          "p-1 transition-colors duration-200",
-                          speakingId === String(i) ? "text-primary" : "hover:text-foreground/70",
-                        )}
-                        title={speakingId === String(i) ? "停止朗读" : "朗读回答"}
-                      >
-                        {speakingId === String(i) ? (
-                          <Square className="h-3.5 w-3.5" />
-                        ) : (
-                          <Volume2 className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => deleteMessage(i)}
-                        className="p-1 transition-colors duration-200 hover:text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                    <div
-                      className="prose prose-sm max-w-[85%] rounded-xl rounded-bl-md border border-foreground/10 bg-card px-4 py-3 wrap-break-word text-foreground shadow-sm"
-                      // 流式输出中（有内容时）：给气泡挂上打字光标（见 globals.css）
-                      data-streaming={
-                        loading && i === messages.length - 1 && m.content !== ""
-                          ? "true"
-                          : undefined
-                      }
-                    >
-                      {(() => {
-                        const isStreamingLast = loading && i === messages.length - 1;
-                        if (m.content === "" && isStreamingLast) {
-                          return <TypingIndicator />;
-                        }
-                        const parsed = parseThinking(m.content);
-                        // 询问卡片之后不渲染任何文本；卡片本体由列表底部固定呈现
-                        const visibleAnswer = splitAtAskTag(parsed.answer).before;
-                        return (
-                          <>
-                            {(parsed.thinking || !parsed.thinkingDone) && (
-                              <ThinkingBlock
-                                thinking={parsed.thinking}
-                                streaming={!parsed.thinkingDone && isStreamingLast}
-                              />
-                            )}
-                            {visibleAnswer.trim() ? (
-                              // During streaming, <widget> tags are often incomplete
-                              // (only `<widget name="server_` has arrived). A complete
-                              // widget is rendered immediately (WidgetTag is memoized,
-                              // so later tokens won't remount it / re-fire fetches).
-                              // Incomplete trailing widget tags are hidden until done.
-                              isStreamingLast ? (
-                                <WidgetsWithText
-                                  text={hideIncompleteWidget(visibleAnswer)}
-                                  onClarification={handleClarification}
-                                />
-                              ) : (
-                                <WidgetsWithText
-                                  text={visibleAnswer}
-                                  onClarification={handleClarification}
-                                />
-                              )
-                            ) : isStreamingLast ? (
-                              <TypingIndicator />
-                            ) : null}
-                          </>
-                        );
-                      })()}
-                    </div>
-                    {m.serverSideFailed && <AiHealthBoard model={m.model} />}
-                  </div>
-                ),
-              )
+                <p className="mt-1 text-center text-[10px] text-muted-foreground/60">
+                  AI 回复仅供参考
+                </p>
+              </motion.div>
             )}
-            {askCard && (
-              <div className="sticky bottom-2 z-10">
-                <WidgetTag {...parseWidgetAttrs(askCard)} onClarification={handleClarification} />
-              </div>
-            )}
-            <div ref={bottomRef} />
-          </div>
-
-          {messages.length > 0 && (
-            <div className="shrink-0 border-t border-foreground/10 bg-background/80 px-4 pt-3 pb-2 backdrop-blur-sm">
-              <div className="rounded-2xl border border-border bg-card p-2 shadow-sm transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20">
-                <textarea
-                  ref={textareaRef}
-                  className="max-h-36 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  onCompositionStart={() => {
-                    composingRef.current = true;
-                  }}
-                  onCompositionEnd={() => {
-                    composingRef.current = false;
-                  }}
-                  placeholder="问我背包里有什么、有哪些成就、整合包怎么选…（Shift+Enter 换行）"
-                  disabled={loading}
-                  rows={1}
-                />
-                <div className="mt-1 flex items-center justify-between gap-2 px-1">
-                  <div className="flex min-w-0 items-center gap-1">
-                    {consentButton}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = !deepThinking;
-                        setDeepThinking(next);
-                        localStorage.setItem(DEEP_THINKING_KEY, String(next));
-                      }}
-                      title="开启后 AI 会先输出可折叠的思考过程"
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
-                        deepThinking
-                          ? "bg-primary/15 text-primary hover:bg-primary/25"
-                          : "text-muted-foreground hover:bg-secondary",
-                      )}
-                    >
-                      <Brain className="h-3.5 w-3.5" />
-                      深度思考
-                    </button>
-                    {modelTriggerButton}
-                  </div>
-                  <button
-                    onClick={loading ? cancelCurrentRequest : send}
-                    disabled={loading ? false : !input.trim()}
-                    aria-label={loading ? "停止生成" : "发送"}
-                    className={cn(
-                      "flex items-center justify-center rounded-xl p-2.5 transition-all",
-                      loading
-                        ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        : input.trim()
-                          ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-                          : "cursor-not-allowed bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {loading ? <Square className="h-4 w-4" /> : <Send className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-              <p className="mt-1 text-center text-[10px] text-muted-foreground/60">
-                AI 回复仅供参考
-              </p>
-            </div>
-          )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
