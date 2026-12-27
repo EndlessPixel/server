@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, memo, useMemo, type ComponentPropsWithoutRef } from "react";
+import { createPortal } from "react-dom";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -674,6 +675,12 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [loadingModels, setLoadingModels] = useState(false);
   const [showModelPanel, setShowModelPanel] = useState(false);
+  const [modelPopoverPos, setModelPopoverPos] = useState<{
+    left: number;
+    top?: number;
+    bottom?: number;
+    maxHeight: number;
+  } | null>(null);
   const [modelSearchQuery, setModelSearchQuery] = useState("");
   const [sessionSearchQuery, setSessionSearchQuery] = useState("");
   const [modelSortBy, setModelSortBy] = useState<"recommended" | "name" | "size">("recommended");
@@ -684,6 +691,8 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const loadingRef = useRef(loading);
   const messagesRef = useRef(messages);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const modelTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const modelPopoverRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const mountedRef = useRef(true);
   const sendingRef = useRef(false);
@@ -1430,16 +1439,55 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
     el.style.height = `${input ? Math.min(el.scrollHeight, maxHeight) : 42}px`;
   }, [input]);
 
+  const toggleModelPanel = () => {
+    if (showModelPanel) {
+      setShowModelPanel(false);
+      return;
+    }
+    if (!modelsLoaded) loadModels();
+    const rect = modelTriggerRef.current?.getBoundingClientRect();
+    const width = Math.min(384, window.innerWidth - 24);
+    const left = rect
+      ? Math.max(12, Math.min(rect.left - 12, window.innerWidth - width - 12))
+      : Math.max(12, (window.innerWidth - width) / 2);
+    // 触发器上方空间够就向上展开，否则向下展开，避免被视口边缘裁切
+    const above = !rect || rect.top > 320;
+    const maxHeight = Math.max(
+      220,
+      Math.min(
+        460,
+        above ? (rect ? rect.top - 96 : 420) : window.innerHeight - (rect ? rect.bottom : 0) - 24,
+      ),
+    );
+    setModelPopoverPos({
+      left,
+      maxHeight,
+      ...(above
+        ? { bottom: rect ? window.innerHeight - rect.top + 8 : 96 }
+        : { top: rect ? rect.bottom + 8 : 96 }),
+    });
+    setShowModelPanel(true);
+  };
+
   useEffect(() => {
     if (!showModelPanel) return;
     const timer = setTimeout(() => searchInputRef.current?.focus(), 50);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setShowModelPanel(false);
     };
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (modelPopoverRef.current?.contains(target) || modelTriggerRef.current?.contains(target)) {
+        return;
+      }
+      setShowModelPanel(false);
+    };
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onMouseDown);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onMouseDown);
     };
   }, [showModelPanel]);
 
@@ -1448,6 +1496,54 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
   const lastMessage = messages[messages.length - 1];
   const askCard =
     lastMessage?.role === "assistant" ? splitAtAskTag(lastMessage.content).askTag : undefined;
+
+  // 授权与模型选择放在输入框下沿，两种输入框状态共用同一组控件
+  const consentButton = (
+    <button
+      onClick={handleConsentClick}
+      title={
+        aiConsent === null
+          ? "登录后授权 AI 读取你的玩家数据（背包/账号状态）"
+          : aiConsent
+            ? "已允许 AI 读取你的玩家数据（背包/账号状态），点击关闭"
+            : "允许 AI 读取你的玩家数据（背包/账号状态），点击开启"
+      }
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors duration-200",
+        aiConsent
+          ? "bg-primary/15 text-primary hover:bg-primary/25"
+          : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+      )}
+    >
+      <ShieldCheck className="h-3.5 w-3.5" />
+      <span className="hidden sm:inline">
+        {aiConsent ? "玩家数据已授权" : aiConsent === null ? "登录并授权" : "授权玩家数据"}
+      </span>
+    </button>
+  );
+
+  const modelTriggerButton = (
+    <button
+      ref={modelTriggerRef}
+      onClick={toggleModelPanel}
+      title={
+        currentModel?.channel
+          ? `切换模型 · 供应商：${MODEL_CHANNELS[currentModel.channel]?.label ?? ""}`
+          : "切换模型"
+      }
+      className="inline-flex min-w-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+    >
+      {selectedModel && <ModelIcon modelId={selectedModel} size={14} />}
+      <span className="max-w-28 truncate font-medium text-foreground">
+        {currentModel?.name || selectedModel || "选择模型"}
+      </span>
+      <span className="hidden sm:inline-flex">
+        <ChannelBadge channel={currentModel?.channel} />
+      </span>
+      <ChevronDown className="h-3 w-3 shrink-0" />
+    </button>
+  );
+
   if (!isOpen) return null;
 
   return (
@@ -1508,16 +1604,21 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
         </div>
       )}
 
-      {showModelPanel && (
-        <div
-          className="fixed inset-0 z-70 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onClick={() => setShowModelPanel(false)}
-        >
+      {showModelPanel &&
+        modelPopoverPos &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="flex max-h-[76vh] w-full max-w-lg animate-in flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl duration-200 zoom-in-95"
-            onClick={(e) => e.stopPropagation()}
+            ref={modelPopoverRef}
+            style={{
+              left: modelPopoverPos.left,
+              top: modelPopoverPos.top,
+              bottom: modelPopoverPos.bottom,
+              maxHeight: modelPopoverPos.maxHeight,
+            }}
+            className="fixed z-70 flex w-[min(24rem,calc(100vw-1.5rem))] animate-in flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl duration-150 zoom-in-95 fade-in"
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2.5">
               <h4 className="text-sm font-semibold text-foreground">选择模型</h4>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <span>共 {filteredModels.length} 个</span>
@@ -1633,9 +1734,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
       <div className="relative flex h-full w-full overflow-hidden border border-foreground/15 bg-background shadow-xl md:h-[90vh] md:w-[80%] md:max-w-300 md:min-w-100 md:rounded-xl">
         {/* 移动端侧边栏遮罩 */}
@@ -1796,7 +1897,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     {aiConsent === null ? "未登录" : "已登录 · EndlessPixel"}
                   </div>
                   <div className="truncate text-[11px] text-muted-foreground">
-                    {aiConsent ? "玩家数据已授权" : "点击顶部「登录并授权」"}
+                    {aiConsent ? "玩家数据已授权" : "点输入框下方「登录并授权」"}
                   </div>
                 </div>
               </div>
@@ -1820,59 +1921,13 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   {currentSession?.title || "EPBot 客服助手"}
                 </h3>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleConsentClick}
-                  title={
-                    aiConsent === null
-                      ? "登录后授权 AI 读取你的玩家数据（背包/账号状态）"
-                      : aiConsent
-                        ? "已允许 AI 读取你的玩家数据（背包/账号状态），点击关闭"
-                        : "允许 AI 读取你的玩家数据（背包/账号状态），点击开启"
-                  }
-                  className={cn(
-                    "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors duration-200",
-                    aiConsent
-                      ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25 dark:text-emerald-400"
-                      : "text-muted-foreground hover:bg-secondary",
-                  )}
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  <span className="hidden sm:inline">
-                    {aiConsent
-                      ? "玩家数据已授权"
-                      : aiConsent === null
-                        ? "登录并授权"
-                        : "授权玩家数据"}
-                  </span>
-                </button>
-                <button
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-sm transition-colors duration-200 hover:bg-secondary/60"
-                  title={
-                    currentModel?.channel
-                      ? `切换模型 · 供应商：${MODEL_CHANNELS[currentModel.channel]?.label ?? ""}`
-                      : "切换模型"
-                  }
-                  onClick={() => {
-                    if (!modelsLoaded) loadModels();
-                    setShowModelPanel(!showModelPanel);
-                  }}
-                >
-                  {selectedModel && <ModelIcon modelId={selectedModel} size={16} />}
-                  <span className="hidden max-w-48 truncate sm:inline">
-                    {currentModel?.name || selectedModel || "选择模型"}
-                  </span>
-                  <ChannelBadge channel={currentModel?.channel} />
-                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-                <button
-                  onClick={onClose}
-                  className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
-                  title="关闭聊天"
-                >
-                  <Minimize2 className="h-5 w-5" />
-                </button>
-              </div>
+              <button
+                onClick={onClose}
+                className="rounded-lg p-1.5 transition-colors duration-200 hover:bg-secondary"
+                title="关闭聊天"
+              >
+                <Minimize2 className="h-5 w-5" />
+              </button>
             </div>
           </div>
 
@@ -1912,7 +1967,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                     rows={1}
                   />
                   <div className="mt-1 flex items-center justify-between gap-2 px-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex min-w-0 items-center gap-1">
+                      {consentButton}
+                      {modelTriggerButton}
                       <button
                         type="button"
                         onClick={() => {
@@ -1922,7 +1979,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                         }}
                         title="开启后 AI 会先输出可折叠的思考过程"
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
+                          "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
                           deepThinking
                             ? "bg-primary/15 text-primary hover:bg-primary/25"
                             : "text-muted-foreground hover:bg-secondary",
@@ -1931,7 +1988,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                         <Brain className="h-3.5 w-3.5" />
                         深度思考
                       </button>
-                      <span className="hidden text-[11px] text-muted-foreground/60 sm:inline">
+                      <span className="hidden text-[11px] text-muted-foreground/60 lg:inline">
                         AI 回复仅供参考
                       </span>
                     </div>
@@ -1972,7 +2029,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 <p className="mt-5 text-[11px] text-muted-foreground/80">
                   {aiConsent
                     ? "已授权 AI 读取你的玩家数据（背包、账号状态）"
-                    : "想查个人背包 / 账号状态？点顶部「登录并授权」开启"}
+                    : "想查个人背包 / 账号状态？点输入框下方「登录并授权」开启"}
                 </p>
               </div>
             ) : (
@@ -2191,7 +2248,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                   rows={1}
                 />
                 <div className="mt-1 flex items-center justify-between gap-2 px-1">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex min-w-0 items-center gap-1">
+                    {consentButton}
+                    {modelTriggerButton}
                     <button
                       type="button"
                       onClick={() => {
@@ -2201,7 +2260,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       }}
                       title="开启后 AI 会先输出可折叠的思考过程"
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
+                        "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] transition-colors",
                         deepThinking
                           ? "bg-primary/15 text-primary hover:bg-primary/25"
                           : "text-muted-foreground hover:bg-secondary",
@@ -2210,7 +2269,7 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                       <Brain className="h-3.5 w-3.5" />
                       深度思考
                     </button>
-                    <span className="hidden text-[11px] text-muted-foreground/60 sm:inline">
+                    <span className="hidden text-[11px] text-muted-foreground/60 lg:inline">
                       AI 回复仅供参考
                     </span>
                   </div>
