@@ -17,6 +17,7 @@ import {
 } from "@/lib/paid-upstream";
 import { formatWikiContext, searchWiki } from "@/lib/wiki-knowledge";
 import { getZuluMajorVersions } from "@/lib/zulu-versions";
+import { getStickerCatalogLine } from "@/lib/axo-stickers";
 import { MODPACK_REPO, availableModpackVersions, fetchReleaseList } from "@/lib/modpack-releases";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -467,11 +468,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (deepThinking) systemParts.push(THINKING_PROMPT);
-    const [zuluVersions, modpackVersionLine] = await Promise.all([
+    const [zuluVersions, modpackVersionLine, stickerCatalogLine] = await Promise.all([
       getZuluMajorVersions(),
       getModpackVersionLine(),
+      getStickerCatalogLine(),
     ]);
     systemParts.push(
+      stickerCatalogLine || "【表情包】本次表情包清单不可用，不要输出 sticker 标签。",
       '【卡片语言】每个 <widget> 标签必须带 lang="zh-CN" 或 lang="en-US"，与用户消息语言一致；ask 卡片的 options 同步使用该语言。',
       `【Zulu JDK 可下载版本（Azul 实时清单）】Java 主版本：${zuluVersions.join("、")}。输出 java_download 标签时 version 必须取自此清单且只填主版本号，不得编造其它版本；具体安装包格式由卡片按系统与架构自动查询。`,
       modpackVersionLine,

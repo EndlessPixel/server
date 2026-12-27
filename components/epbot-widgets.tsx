@@ -94,6 +94,8 @@ const WIDGET_I18N = {
     discordMembers: "成员",
     discordOnline: "在线",
     joinServer: "加入服务器",
+    stickerLabel: "表情包",
+    stickerError: "表情包加载失败",
   },
   "en-US": {
     clockTitle: "Current time",
@@ -156,6 +158,8 @@ const WIDGET_I18N = {
     discordMembers: "members",
     discordOnline: "online",
     joinServer: "Join server",
+    stickerLabel: "Sticker",
+    stickerError: "Sticker failed to load",
   },
 } as const satisfies Record<WidgetLang, Record<string, string>>;
 
@@ -586,6 +590,55 @@ function AskWidget({
   );
 }
 
+/** 表情包卡片：AI 自行按情绪输出 id，前端经 /api/stickers/{id} 加载 AxoStickers 动图 */
+const STICKER_ID_RE = /^\d{1,3}$/;
+function StickerWidget({ id, lang }: { id?: string; lang: WidgetLang }) {
+  const t = WIDGET_I18N[lang];
+  const stickerId = (id ?? "").trim();
+  const [state, setState] = useState<"loading" | "ok" | "err">("loading");
+  const [retryKey, setRetryKey] = useState(0);
+  const src = `/api/stickers/${stickerId}${retryKey ? `?_r=${retryKey}` : ""}`;
+
+  useEffect(() => {
+    setState("loading");
+  }, [stickerId, retryKey]);
+
+  if (!STICKER_ID_RE.test(stickerId)) return null;
+
+  return (
+    <div className="my-2 inline-flex w-40 flex-col items-center gap-1 rounded-2xl border border-foreground/10 bg-secondary/30 p-2">
+      {state === "err" ? (
+        <button
+          type="button"
+          onClick={() => setRetryKey((k) => k + 1)}
+          className="grid h-32 w-full place-items-center text-center text-xs text-muted-foreground hover:text-foreground"
+        >
+          {t.stickerError} · {t.retry}
+        </button>
+      ) : (
+        <div className="relative h-32 w-full">
+          {state === "loading" && (
+            <div className="absolute inset-0 grid place-items-center rounded-xl bg-secondary/60">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          )}
+          <img
+            src={src}
+            alt={t.stickerLabel}
+            onLoad={() => setState("ok")}
+            onError={() => setState("err")}
+            className={cn(
+              "h-full w-full rounded-xl object-contain",
+              state === "loading" && "opacity-0",
+            )}
+          />
+        </div>
+      )}
+      <span className="text-[10px] text-muted-foreground">{t.stickerLabel}</span>
+    </div>
+  );
+}
+
 /** 根据 widget 描述渲染对应卡片 */
 export function WidgetBlock({
   widget,
@@ -631,6 +684,8 @@ export function WidgetBlock({
       );
     case "ask":
       return <AskWidget options={widget.attrs.options} onSubmit={onClarification} lang={lang} />;
+    case "sticker":
+      return <StickerWidget id={widget.attrs.id} lang={lang} />;
     default:
       return null;
   }
