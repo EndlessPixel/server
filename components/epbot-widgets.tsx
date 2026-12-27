@@ -203,7 +203,10 @@ export type WidgetDescriptor = {
  * HTML 属性经 rehype-raw 传递后保留原始小写名称（name/host/repo/...）。
  */
 export const WidgetTag = memo(function WidgetTag(
-  props: HTMLAttributes<HTMLElement> & { onClarification?: (payload: string) => void },
+  props: HTMLAttributes<HTMLElement> & {
+    onClarification?: (payload: string) => void;
+    widgetDisabled?: boolean;
+  },
 ) {
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries(props)) {
@@ -216,6 +219,7 @@ export const WidgetTag = memo(function WidgetTag(
       <WidgetBlock
         widget={{ name: attrs.name ?? "", attrs }}
         onClarification={props.onClarification}
+        widgetDisabled={props.widgetDisabled}
       />
     </div>
   );
@@ -525,10 +529,12 @@ function AskWidget({
   options,
   onSubmit,
   lang,
+  disabled = false,
 }: {
   options?: string;
   onSubmit?: (payload: string) => void;
   lang: WidgetLang;
+  disabled?: boolean;
 }) {
   const t = WIDGET_I18N[lang];
   const [answer, setAnswer] = useState("");
@@ -539,13 +545,18 @@ function AskWidget({
 
   const submit = (value: string) => {
     const text = value.trim();
-    if (!text || !onSubmit) return;
+    if (!text || !onSubmit || disabled) return;
     onSubmit(JSON.stringify({ type: "clarification", answer: text }));
     setAnswer("");
   };
 
   return (
-    <div className="my-2 rounded-xl border border-primary/30 bg-secondary/30 p-3">
+    <div
+      className={cn(
+        "my-2 rounded-xl border border-primary/30 bg-secondary/30 p-3",
+        disabled && "opacity-60",
+      )}
+    >
       <div className="flex items-start gap-3">
         <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
           <HelpCircle className="h-4 w-4" />
@@ -557,8 +568,9 @@ function AskWidget({
               <button
                 key={choice}
                 type="button"
+                disabled={disabled}
                 onClick={() => submit(choice)}
-                className="rounded-lg border border-foreground/10 bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:border-primary/50"
+                className="rounded-lg border border-foreground/10 bg-card px-2.5 py-1 text-xs text-foreground transition-colors hover:border-primary/50 disabled:cursor-not-allowed"
               >
                 {choice}
               </button>
@@ -568,17 +580,18 @@ function AskWidget({
             <input
               type="text"
               value={answer}
+              disabled={disabled}
               onChange={(e) => setAnswer(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) submit(answer);
               }}
               placeholder={t.answerPlaceholder}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-foreground/10 bg-card px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none"
+              className="h-9 min-w-0 flex-1 rounded-lg border border-foreground/10 bg-card px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary/40 focus:outline-none disabled:cursor-not-allowed"
             />
             <button
               type="button"
               onClick={() => submit(answer)}
-              disabled={!answer.trim()}
+              disabled={disabled || !answer.trim()}
               className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-foreground px-3 text-xs font-medium text-background disabled:opacity-40"
             >
               {t.send} <ArrowRight className="h-3.5 w-3.5" />
@@ -643,9 +656,11 @@ function StickerWidget({ id, lang }: { id?: string; lang: WidgetLang }) {
 export function WidgetBlock({
   widget,
   onClarification,
+  widgetDisabled = false,
 }: {
   widget: WidgetDescriptor;
   onClarification?: (payload: string) => void;
+  widgetDisabled?: boolean;
 }) {
   const lang = resolveWidgetLang(widget.attrs.lang);
   switch (widget.name) {
@@ -683,7 +698,14 @@ export function WidgetBlock({
         />
       );
     case "ask":
-      return <AskWidget options={widget.attrs.options} onSubmit={onClarification} lang={lang} />;
+      return (
+        <AskWidget
+          options={widget.attrs.options}
+          onSubmit={onClarification}
+          lang={lang}
+          disabled={widgetDisabled}
+        />
+      );
     case "sticker":
       return <StickerWidget id={widget.attrs.id} lang={lang} />;
     default:
