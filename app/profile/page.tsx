@@ -549,7 +549,7 @@ const ItemSlot = ({
 
   if (!item) {
     return (
-      <div className="aspect-square w-full max-w-12 rounded-lg border border-foreground/10 bg-secondary/50" />
+      <div className="aspect-square w-full rounded-lg border border-foreground/10 bg-secondary/30" />
     );
   }
 
@@ -635,7 +635,7 @@ const ItemSlot = ({
         showTooltip(event);
       }}
       onMouseLeave={scheduleHide}
-      className="relative flex aspect-square w-full max-w-12 items-center justify-center rounded-lg border border-foreground/10 bg-secondary/50 transition-colors hover:border-foreground/20"
+      className="relative flex aspect-square w-full items-center justify-center rounded-lg border border-foreground/10 bg-secondary/50 transition-colors hover:border-foreground/20"
     >
       {imgSrc && (
         <img
@@ -899,7 +899,7 @@ export default function ProfilePage() {
           </div>
 
           {showArmor && (
-            <div className="mb-4 flex max-w-36 items-center gap-1.5">
+            <div className="mb-4 grid w-full max-w-md grid-cols-5 gap-1.5 sm:gap-2">
               {[39, 38, 37, 36].map((slot) => (
                 <ItemSlot
                   key={`armor-${slot}`}
@@ -908,7 +908,6 @@ export default function ProfilePage() {
                   onInspect={setInspectItem}
                 />
               ))}
-              <div className="w-3" />
               <ItemSlot
                 key="offhand"
                 item={getItemBySlotLocal(40)}
@@ -918,7 +917,7 @@ export default function ProfilePage() {
             </div>
           )}
 
-          <div className="mb-4 grid grid-cols-9 gap-1 sm:gap-1.5">
+          <div className="grid w-full max-w-md grid-cols-9 gap-1.5 sm:gap-2">
             {Array.from({ length: 27 }, (_, i) => {
               const slot = 9 + i;
               return (
@@ -932,7 +931,7 @@ export default function ProfilePage() {
             })}
           </div>
 
-          <div className="grid grid-cols-9 gap-1 sm:gap-1.5">
+          <div className="mt-1.5 grid w-full max-w-md grid-cols-9 gap-1.5 border-t border-foreground/10 pt-3 sm:mt-2 sm:pt-4">
             {Array.from({ length: 9 }, (_, i) => {
               const slot = i;
               return (
