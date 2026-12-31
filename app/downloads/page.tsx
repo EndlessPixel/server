@@ -6,7 +6,7 @@ import { BRAND_ASSETS } from "@/lib/brand";
 import { HelpSection } from "@/components/help-section";
 
 export const metadata: Metadata = {
-  title: "资源下载 - EndlessPixel Minecraft 服务器",
+  title: "资源下载",
   description:
     "下载 EndlessPixel Minecraft 服务器客户端整合包、MC 插件、成就语言包与自定义物品材质包。支持 26.2 最新版及 1.21.x 稳定版，提供主分支和 Real 分支。",
   keywords: [
@@ -24,13 +24,14 @@ export const metadata: Metadata = {
     "EndlessPixel",
     "整合包",
   ],
+  alternates: { canonical: "https://www.endlesspixel.cn/downloads" },
   openGraph: {
     title: "资源下载 | EndlessPixel Minecraft 服务器",
     description: "下载 EndlessPixel 的客户端、模组包和下载工具，挑你需要的就行。",
     url: "https://www.endlesspixel.cn/downloads",
     images: [
       {
-        url: "/og-downloads.jpg",
+        url: "/banner.jpg",
         width: 1200,
         height: 630,
         alt: "EndlessPixel 资源下载",

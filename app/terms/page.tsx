@@ -1,8 +1,9 @@
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
 
 export const metadata = {
-  title: "用户协议 - EndlessPixel",
+  title: "用户协议",
   description: "EndlessPixel 服务器使用条款、用户行为规范及权利义务约定，适用于所有玩家。",
+  alternates: { canonical: "https://www.endlesspixel.cn/terms" },
 };
 
 export default function TermsPage() {

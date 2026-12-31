@@ -1,117 +1,117 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { launcherRepos } from "@/lib/launcherMeta";
 
-const config = {
-  siteUrl: "https://www.endlesspixel.cn",
-  lastModified: new Date(),
-  revalidate: 86400,
-};
+const SITE_URL = "https://www.endlesspixel.cn";
+
+/**
+ * 只收录本站可被索引的页面：全部使用无尾斜杠 URL（与 Next.js 默认路由一致），
+ * 不包含 noindex 页面（/profile、/login、/ai_link、Issue 页）和外部域名页面。
+ */
+const STATIC_ENTRIES: MetadataRoute.Sitemap = [
+  {
+    url: `${SITE_URL}/`,
+    changeFrequency: "daily",
+    priority: 1.0,
+  },
+  {
+    url: `${SITE_URL}/downloads`,
+    changeFrequency: "weekly",
+    priority: 0.9,
+  },
+  {
+    url: `${SITE_URL}/downloads/launcher`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/downloads/modpack`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/downloads/modpack_app`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/downloads/resource-packs`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/downloads/custom_downloads`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/status`,
+    changeFrequency: "hourly",
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/status/mcserverstatus`,
+    changeFrequency: "hourly",
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/quiz`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/about`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/about/repository`,
+    changeFrequency: "weekly",
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/join`,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/gallery`,
+    changeFrequency: "weekly",
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/live`,
+    changeFrequency: "hourly",
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/changelog`,
+    changeFrequency: "weekly",
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/skin`,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/terms`,
+    changeFrequency: "yearly",
+    priority: 0.3,
+  },
+  {
+    url: `${SITE_URL}/privacy`,
+    changeFrequency: "yearly",
+    priority: 0.3,
+  },
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: `${config.siteUrl}/`,
-      lastModified: config.lastModified,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${config.siteUrl}/downloads/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${config.siteUrl}/downloads/launcher/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${config.siteUrl}/downloads/modpack/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${config.siteUrl}/downloads/modpack_app/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${config.siteUrl}/downloads/resource-packs/`,
-      lastModified: config.lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${config.siteUrl}/downloads/custom_downloads/`,
-      lastModified: config.lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${config.siteUrl}/status/`,
-      lastModified: config.lastModified,
-      changeFrequency: "hourly",
-      priority: 0.7,
-    },
-    {
-      url: `${config.siteUrl}/status/mcserverstatus/`,
-      lastModified: config.lastModified,
-      changeFrequency: "hourly",
-      priority: 0.7,
-    },
-    {
-      url: `${config.siteUrl}/quiz/`,
-      lastModified: config.lastModified,
-      changeFrequency: "monthly",
+    ...STATIC_ENTRIES,
+    ...launcherRepos.map((launcher) => ({
+      url: `${SITE_URL}/downloads/launcher/${launcher.key}`,
+      changeFrequency: "monthly" as const,
       priority: 0.6,
-    },
-    {
-      url: `${config.siteUrl}/about/`,
-      lastModified: config.lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${config.siteUrl}/about/repository/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
-    {
-      url: `${config.siteUrl}/join/`,
-      lastModified: config.lastModified,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${config.siteUrl}/gallery/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
-    {
-      url: `${config.siteUrl}/live/`,
-      lastModified: config.lastModified,
-      changeFrequency: "hourly",
-      priority: 0.5,
-    },
-    {
-      url: `${config.siteUrl}/changelog/`,
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
-    // 外部链接
-    {
-      url: "https://wiki.endlesspixel.cn/",
-      lastModified: config.lastModified,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    },
+    })),
   ];
 }
-
-export const revalidate = 86400;

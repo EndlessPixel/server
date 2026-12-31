@@ -1,12 +1,42 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { LauncherDownloadPage } from "@/components/launcher-download-page";
 import { launcherRepos } from "@/lib/launcherMeta";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export function generateStaticParams() {
   return launcherRepos.map((item) => ({
     launcher: item.key,
   }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ launcher: string }>;
+}): Promise<Metadata> {
+  const { launcher: rawKey } = await params;
+  const key = (rawKey || "").trim();
+  const meta = launcherRepos.find((item) => item.key === key);
+  if (!meta) return {};
+
+  const title = `${meta.displayName} 启动器下载`;
+  const description = `在 EndlessPixel 官网查看 ${meta.displayName} 的最新版本、发布说明与下载入口，快速安装并进入服务器。`;
+  const url = `https://www.endlesspixel.cn/downloads/launcher/${meta.key}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${title} | EndlessPixel Minecraft 服务器`,
+      description,
+      url,
+      type: "website",
+      images: [
+        { url: "/banner.jpg", width: 1200, height: 630, alt: `${meta.displayName} 启动器下载` },
+      ],
+    },
+  };
 }
 
 export default async function Page({ params }: { params: Promise<{ launcher: string }> }) {
@@ -20,17 +50,7 @@ export default async function Page({ params }: { params: Promise<{ launcher: str
   const meta = launcherRepos.find((item) => item.key === key);
 
   if (!meta) {
-    return (
-      <div style={{ padding: "20px", textAlign: "center" }}>
-        <h2>未知的启动器</h2>
-        <p>你访问的启动器「{key}」不存在</p>
-        <p>
-          <Link href="/downloads/launcher" style={{ color: "#0070f3" }}>
-            返回启动器列表
-          </Link>
-        </p>
-      </div>
-    );
+    notFound();
   }
 
   return (

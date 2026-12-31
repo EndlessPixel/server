@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import { SkinLab } from "./SkinLab";
 
 export const metadata: Metadata = {
-  title: "皮肤预览 - EndlessPixel Minecraft 服务器",
+  title: "皮肤预览",
   description: "输入角色名即可查看 Minecraft 皮肤 3D 预览，支持正版与 LittleSkin 两种来源。",
   keywords: ["Minecraft皮肤", "皮肤预览", "LittleSkin", "EndlessPixel"],
   alternates: {
-    canonical: "https://www.endlesspixel.cn/skin/",
+    canonical: "https://www.endlesspixel.cn/skin",
   },
   openGraph: {
     title: "皮肤预览 | EndlessPixel Minecraft 服务器",
     description: "输入角色名查看 Minecraft 皮肤 3D 预览，支持正版与 LittleSkin。",
-    url: "https://www.endlesspixel.cn/skin/",
+    url: "https://www.endlesspixel.cn/skin",
     type: "website",
+    images: [{ url: "/banner.jpg", width: 1200, height: 630, alt: "EndlessPixel 皮肤预览" }],
   },
 };
 

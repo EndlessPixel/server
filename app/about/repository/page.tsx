@@ -5,15 +5,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "仓库信息 - EndlessPixel Minecraft 服务器",
+  title: "仓库信息",
   description:
     "查看 EndlessPixel 官网仓库的开源信息：Stars、Forks、语言构成、最新版本、贡献者与开源许可证（AGPL-3.0）。",
   keywords: ["EndlessPixel", "仓库信息", "开源", "GitHub", "AGPL-3.0", "源代码"],
+  alternates: { canonical: "https://www.endlesspixel.cn/about/repository" },
   openGraph: {
     title: "仓库信息 | EndlessPixel Minecraft 服务器",
     description: "本站源码完全开源，实时同步 GitHub 仓库数据与开源许可证信息。",
     url: "https://www.endlesspixel.cn/about/repository",
-    images: [{ url: "/og-about.jpg", width: 1200, height: 630, alt: "EndlessPixel 仓库信息" }],
+    images: [{ url: "/banner.jpg", width: 1200, height: 630, alt: "EndlessPixel 仓库信息" }],
   },
   robots: { index: true, follow: true },
 };

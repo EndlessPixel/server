@@ -7,18 +7,19 @@ import { BackButton, HelpSection } from "@/components/help-section";
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
 
 export const metadata: Metadata = {
-  title: "资源下载 - EndlessPixel Minecraft 服务器",
+  title: "整合包下载工具",
   description:
     "下载 EndlessPixel Minecraft Modpack Downloader Tools。支持下载最新版 EndlessPixel 客户端整合包。",
   keywords: ["Minecraft", "模组包下载", "EndlessPixel", "整合包"],
+  alternates: { canonical: "https://www.endlesspixel.cn/downloads/modpack_app" },
   openGraph: {
-    title: "资源下载 | EndlessPixel Minecraft 服务器",
+    title: "整合包下载工具 | EndlessPixel Minecraft 服务器",
     description:
       "下载 EndlessPixel Minecraft Modpack Downloader Tools。支持下载最新版 EndlessPixel 客户端整合包。",
-    url: "https://www.endlesspixel.cn/downloads/modpack_app/",
+    url: "https://www.endlesspixel.cn/downloads/modpack_app",
     images: [
       {
-        url: "/og-downloads.jpg",
+        url: "/banner.jpg",
         width: 1200,
         height: 630,
         alt: "EndlessPixel 资源下载 - EndlessPixel Modpack APP",

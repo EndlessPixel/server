@@ -8,7 +8,6 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { Toaster } from "@/components/ui/toaster";
 import { AppearanceProvider } from "@/lib/appearance-context";
 import { AppearanceSettingsManager } from "@/components/appearance-settings-container";
-import Script from "next/script";
 import clsx from "clsx";
 import { MotionConfig } from "framer-motion";
 import "./globals.css";
@@ -83,9 +82,6 @@ export const metadata: Metadata = {
   authors: [{ name: BRAND_NAME }],
   creator: BRAND_NAME,
   publisher: BRAND_NAME,
-  alternates: {
-    canonical: DOMAIN,
-  },
 
   openGraph: {
     type: "website",
@@ -125,18 +121,6 @@ export const metadata: Metadata = {
       },
     ],
   },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
 };
 
 // 结构化数据 注入全站社交矩阵 sameAs
@@ -150,7 +134,7 @@ const jsonLd = [
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "客服社区",
-      url: `${DOMAIN}/contact`,
+      url: `${DOMAIN}/join`,
     },
     sameAs: [
       SOCIAL_LINKS.bilibili,
@@ -169,33 +153,25 @@ const jsonLd = [
     "@type": "WebSite",
     name: "EndlessPixel",
     url: DOMAIN,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${DOMAIN}/search?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    inLanguage: "zh-CN",
   },
   {
     "@context": "https://schema.org",
     "@type": "GameServer",
     name: "EndlessPixel Minecraft 服务器",
     url: DOMAIN,
+    description: "免费纯净的 Minecraft Java 服务器，不用正版验证，支持多版本直连。",
     game: {
       "@type": "VideoGame",
       name: "Minecraft",
       genre: "Sandbox",
       gamePlatform: ["PC", "Java Edition"],
     },
-    serverStatus: "Online",
-    playersOnline: 0,
-    maximumAttendance: 200,
-    address: [
-      {
-        "@type": "ContactPoint",
-        contactType: "游戏服务器地址",
-        url: "mc.endlesspixel.cn",
-      },
-    ],
+    owner: {
+      "@type": "Organization",
+      name: "EndlessPixel",
+      url: DOMAIN,
+    },
   },
 ];
 
@@ -207,7 +183,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
-        <link rel="canonical" href={DOMAIN} />
         <meta name="referrer" content="no-referrer" />
         <meta name="msvalidate.01" content="B9D8B7001682D3FB5F699A38C4C6DAF4" />
         <meta name="copyright" content={`© ${CURRENT_YEAR} ${BRAND_NAME}`} />
@@ -220,16 +195,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Some features of this site require JavaScript. Please enable JS for the best experience.
         </noscript>
 
-        {/* JSON-LD 结构化数据 */}
+        {/* JSON-LD 结构化数据：由服务端直接输出，保证不执行 JS 的抓取端也能读到 */}
         {jsonLd.map((ld, index) => (
-          <Script
+          <script
             key={index}
-            id={`json-ld-${index}`}
             type="application/ld+json"
-            strategy="afterInteractive"
-          >
-            {JSON.stringify(ld)}
-          </Script>
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(ld).replace(/</g, "\\u003c"),
+            }}
+          />
         ))}
 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>

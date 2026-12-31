@@ -1,9 +1,10 @@
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
 
 export const metadata = {
-  title: "隐私政策 - EndlessPixel",
+  title: "隐私政策",
   description:
     "EndlessPixel 网站及服务器如何收集、使用、存储与保护您的个人信息，以及您所拥有的数据权利。",
+  alternates: { canonical: "https://www.endlesspixel.cn/privacy" },
 };
 
 export default function PrivacyPage() {

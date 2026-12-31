@@ -7,7 +7,7 @@ import { PageHeader, ContentContainer } from "@/components/page-primitives";
 import { ExternalLink } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "资源下载 - EndlessPixel Minecraft 服务器 - EndlessPixel 整合包",
+  title: "客户端整合包下载",
   description:
     "下载 EndlessPixel Minecraft 服务器最新客户端整合包。当前最新版为 26.2。兼容 26.1.2、26.1.1、26.1、1.21.11、1.21.10、1.21.9、1.21.8、1.21.4 等历史稳定版，包含 Fabric 模组包和优化配置。提供主分支和 Real 分支两种版本选择。",
   keywords: [
@@ -27,14 +27,15 @@ export const metadata: Metadata = {
     "1.21.6",
     "1.21.4",
   ],
+  alternates: { canonical: "https://www.endlesspixel.cn/downloads/modpack" },
   openGraph: {
-    title: "资源下载 | EndlessPixel Minecraft 服务器",
+    title: "客户端整合包下载 | EndlessPixel Minecraft 服务器",
     description:
       "下载 EndlessPixel Minecraft 服务器最新客户端整合包，体验优化的游戏内容和丰富的模组功能。",
-    url: "https://www.endlesspixel.cn/downloads/modpack/",
+    url: "https://www.endlesspixel.cn/downloads/modpack",
     images: [
       {
-        url: "/og-downloads.jpg",
+        url: "/banner.jpg",
         width: 1200,
         height: 630,
         alt: "EndlessPixel 资源下载",

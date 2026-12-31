@@ -6,7 +6,7 @@ import { RESOURCE_PACKS } from "@/lib/resource-packs";
 import { BRAND_ASSETS } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "资源包下载 - EndlessPixel Minecraft 服务器",
+  title: "资源包下载",
   description:
     "下载 EndlessPixel 成就语言包、模组语言包与 Vane 自定义物品材质包。语言包按需安装，材质包按需安装。",
   keywords: [
@@ -18,11 +18,11 @@ export const metadata: Metadata = {
     "EndlessPixel",
     "资源包下载",
   ],
-  alternates: { canonical: "https://www.endlesspixel.cn/downloads/resource-packs/" },
+  alternates: { canonical: "https://www.endlesspixel.cn/downloads/resource-packs" },
   openGraph: {
     title: "资源包下载 | EndlessPixel Minecraft 服务器",
     description: "成就语言包、模组语言包与自定义物品贴图，按需安装。",
-    url: "https://www.endlesspixel.cn/downloads/resource-packs/",
+    url: "https://www.endlesspixel.cn/downloads/resource-packs",
     images: [{ url: "/banner.jpg", width: 1200, height: 630, alt: "EndlessPixel 资源包下载" }],
   },
   icons: { icon: BRAND_ASSETS.faviconIco },

@@ -19,15 +19,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "关于我们 - EndlessPixel Minecraft 服务器",
+  title: "关于我们",
   description:
     "了解 EndlessPixel 团队和我们的故事。一个玩家自发组织的 Minecraft 社区服务器，不收费、不用正版。",
   keywords: ["EndlessPixel团队", "关于我们", "服务器历史", "联系方式", "Minecraft社区"],
+  alternates: { canonical: "https://www.endlesspixel.cn/about" },
   openGraph: {
     title: "关于我们 | EndlessPixel Minecraft 服务器",
     description: "了解 EndlessPixel 团队和我们的故事。",
     url: "https://www.endlesspixel.cn/about",
-    images: [{ url: "/og-about.jpg", width: 1200, height: 630, alt: "EndlessPixel 关于我们" }],
+    images: [{ url: "/banner.jpg", width: 1200, height: 630, alt: "EndlessPixel 关于我们" }],
   },
   robots: { index: true, follow: true },
 };

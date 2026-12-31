@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import GitHubIssuesList from "@/components/github-issues-list";
+
+export const metadata: Metadata = {
+  title: "整合包下载工具问题反馈",
+  robots: { index: false, follow: true },
+};
 
 const MODPACK_APP_REPO = {
   owner: "EndlessPixel",

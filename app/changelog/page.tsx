@@ -7,10 +7,11 @@ import { CHANGELOG_SOURCE, fetchChangelog } from "@/lib/changelog";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "更新日志 - EndlessPixel Minecraft 服务器",
+  title: "更新日志",
   description:
     "查看 EndlessPixel 服务器历史更新记录：核心升级、插件与模组变更、配置优化和问题修复。数据同步自 PCL2 更新日志。",
   keywords: ["EndlessPixel", "更新日志", "服务器更新", "插件更新", "核心升级"],
+  alternates: { canonical: "https://www.endlesspixel.cn/changelog" },
   openGraph: {
     title: "更新日志 | EndlessPixel Minecraft 服务器",
     description: "服务器历史更新记录，无需 PCL2 也能在官网查看。",

@@ -23,17 +23,17 @@ import { StatusTzSelect } from "@/components/status-tz-select";
 import { DomainStatus } from "@/components/domain-status";
 
 export const metadata: Metadata = {
-  title: "服务状态 - EndlessPixel Minecraft 服务器",
+  title: "服务状态",
   description:
     "实时查看 EndlessPixel Minecraft 服务器及各项服务的运行状态、性能监控与技术支持入口。",
   keywords: ["服务器状态", "Minecraft状态", "EndlessPixel", "服务监控", "在线状态"],
   alternates: {
-    canonical: "https://www.endlesspixel.cn/status/",
+    canonical: "https://www.endlesspixel.cn/status",
   },
   openGraph: {
     title: "服务状态 | EndlessPixel Minecraft 服务器",
     description: "实时查看 EndlessPixel 服务器及各项服务的运行状态。",
-    url: "https://www.endlesspixel.cn/status/",
+    url: "https://www.endlesspixel.cn/status",
     type: "website",
     images: [{ url: "/banner.jpg", width: 1200, height: 630, alt: "EndlessPixel 服务状态" }],
   },

@@ -22,10 +22,11 @@ import {
 } from "@/lib/recruitment";
 
 export const metadata: Metadata = {
-  title: "加入我们 - EndlessPixel Minecraft 服务器",
+  title: "加入我们",
   description:
     "EndlessPixel 公益志愿岗位招募：开源项目协作者、服务器维护者、AI 知识维护者与宣传部成员。无薪资报酬，不收取任何费用。",
   keywords: ["EndlessPixel", "加入我们", "招募", "志愿服务", "开源协作", "社区管理"],
+  alternates: { canonical: "https://www.endlesspixel.cn/join" },
   openGraph: {
     title: "加入我们 | EndlessPixel Minecraft 服务器",
     description: "公益志愿岗位招募，和我们一起维护项目与社区。",
