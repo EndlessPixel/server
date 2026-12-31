@@ -70,6 +70,10 @@ export default function DownloadsPage() {
           </div>
         }
       />
+      <p className="mb-8 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+        EndlessPixel 整合包提供 main（持续维护）与 Real（历史分支）两条发布线，覆盖新版 26.x 与旧版
+        1.x 两套版本号格式；按 Minecraft 版本选择对应发布即可下载，整合包含 Fabric 模组与优化配置。
+      </p>
       <DownloadSection />
       <HelpSection githubIssueUrl="https://github.com/EndlessPixel/EndlessPixel-Modpack/issues">
         <Link href="/downloads/modpack/issues">Issue 列表</Link>

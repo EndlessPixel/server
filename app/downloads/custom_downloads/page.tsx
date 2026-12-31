@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import CustomDownloadsPage from "./client-page";
 
@@ -20,9 +19,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return (
-    <Suspense fallback={<div className="min-h-screen" />}>
-      <CustomDownloadsPage />
-    </Suspense>
-  );
+  return <CustomDownloadsPage />;
 }

@@ -237,8 +237,21 @@ export default function LiveClient() {
     <>
       <Suspense
         fallback={
-          <div className="flex min-h-[calc(100vh-80px)] items-center justify-center text-lg text-muted-foreground">
-            加载中...
+          <div className="relative min-h-[calc(100vh-80px)] bg-background">
+            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+              <div className="mb-6 text-center md:text-left">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+                  EndlessPixel 服务器实况
+                </h1>
+                <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+                  观看 EndlessPixel Minecraft
+                  服务器的实况录像与精彩回放，回顾服务器建设、活动与社区故事。
+                </p>
+              </div>
+              <div className="flex min-h-[40vh] items-center justify-center text-muted-foreground">
+                加载中...
+              </div>
+            </div>
           </div>
         }
       >

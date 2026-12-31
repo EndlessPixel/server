@@ -129,6 +129,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "EndlessPixel",
+    alternateName: "无尽像素",
     url: DOMAIN,
     logo: LOGO,
     contactPoint: {
@@ -152,6 +153,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "EndlessPixel",
+    alternateName: ["无尽像素", "EndlessPixel Minecraft 服务器"],
     url: DOMAIN,
     inLanguage: "zh-CN",
   },

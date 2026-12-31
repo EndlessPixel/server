@@ -480,7 +480,24 @@ function GalleryContent() {
 export default function GalleryClient() {
   return (
     <Suspense
-      fallback={<div className="flex min-h-screen items-center justify-center">加载中...</div>}
+      fallback={
+        <main className="min-h-screen bg-background py-12 md:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <header className="mb-10 border-b border-foreground/10 pb-6">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                玩家截图图册
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+                浏览 EndlessPixel Minecraft 服务器玩家社区上传的游戏截图，支持多加速节点下载，遵循
+                CC BY-NC-SA 4.0 协议。
+              </p>
+            </header>
+            <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+              加载中...
+            </div>
+          </div>
+        </main>
+      }
     >
       <GalleryContent />
     </Suspense>

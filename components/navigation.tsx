@@ -46,7 +46,32 @@ function useLockBody(lock: boolean) {
   }, [lock]);
 }
 
-const formatLabel = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const BREADCRUMB_LABELS: Record<string, string> = {
+  downloads: "下载",
+  launcher: "启动器",
+  modpack: "整合包",
+  modpack_app: "整合包下载工具",
+  "resource-packs": "资源包",
+  custom_downloads: "资源合集",
+  status: "服务状态",
+  mcserverstatus: "MC 服务器状态",
+  about: "关于我们",
+  repository: "仓库信息",
+  gallery: "玩家图册",
+  live: "服务器实况",
+  quiz: "服务器考试",
+  skin: "皮肤预览",
+  join: "加入我们",
+  changelog: "更新日志",
+  terms: "用户协议",
+  privacy: "隐私政策",
+  login: "登录",
+  profile: "个人主页",
+  issues: "问题反馈",
+};
+
+const formatLabel = (s: string) =>
+  BREADCRUMB_LABELS[s] ?? s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 const MotionLink = motion.create(Link);
 
@@ -166,24 +191,33 @@ function ExplorerBar() {
       <div className="flex h-12 items-center gap-4">
         {settings.showBreadcrumb && !editMode && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
-            {crumbs.map((c, i) => (
-              <motion.div
-                key={c.href}
-                onClick={() => router.push(c.href)}
-                className={cn(
-                  "flex items-center gap-1.5 transition-colors",
-                  i === crumbs.length - 1
-                    ? "font-medium text-foreground"
-                    : "cursor-pointer hover:text-foreground",
-                )}
-                whileHover={{ scale: 1.03 }}
-              >
-                <span className="max-w-48 truncate">{c.label}</span>
-                {i !== crumbs.length - 1 && (
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />
-                )}
-              </motion.div>
-            ))}
+            {crumbs.map((c, i) =>
+              i === crumbs.length - 1 ? (
+                <motion.div
+                  key={c.href}
+                  className="flex items-center gap-1.5 font-medium text-foreground"
+                  whileHover={{ scale: 1.03 }}
+                >
+                  <span className="max-w-48 truncate" aria-current="page">
+                    {c.label}
+                  </span>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={c.href}
+                  className="flex items-center gap-1.5 transition-colors"
+                  whileHover={{ scale: 1.03 }}
+                >
+                  <Link
+                    href={c.href}
+                    className="flex cursor-pointer items-center gap-1.5 hover:text-foreground"
+                  >
+                    <span className="max-w-48 truncate">{c.label}</span>
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />
+                  </Link>
+                </motion.div>
+              ),
+            )}
           </div>
         )}
 

@@ -57,6 +57,7 @@ export default async function Page({ params }: { params: Promise<{ launcher: str
     <LauncherDownloadPage
       repoOwner={meta.owner}
       repoName={meta.repo}
+      description={`${meta.displayName} 是一款 Minecraft 启动器。本页同步其 GitHub 仓库的最新发布版本与下载入口，方便快速安装并进入 EndlessPixel 服务器。`}
       issuesHref={`/downloads/launcher/${key}/issues`}
     />
   );

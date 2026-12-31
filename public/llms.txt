@@ -1,0 +1,37 @@
+# EndlessPixel
+
+> EndlessPixel（无尽像素）是免费纯净的 Minecraft Java 版公益服务器，支持 1.7.2–26.4 多版本直连，离线模式无需正版账号，使用 Purpur 核心，不收费、无广告。
+
+## 服务器信息
+
+- 游戏类型：Minecraft Java 版（不支持基岩版 Bedrock 与网页版）
+- 支持版本：1.7.2 至 26.4 多版本直连
+- 加入地址：`epmc.top`（备用地址：`mc.endlesspixel.cn`、`epmc.qzz.io`、`epmc.cc.cd`）
+- 登录方式：离线模式，无需正版验证，客户端支持所有版本
+- 收费情况：完全免费，无任何付费内容
+- 服务端核心：Purpur
+- 服务器特色：连锁采集、席地而坐、箱子分类、领地旗帜、私人保险箱、超限附魔等 12+ 项玩法增强；300+ 新结构、1000+ 新成就、500+ 切石机配方、20+ 新附魔
+- 官方 Wiki：https://wiki.endlesspixel.cn/
+- 社区与联系：QQ 群 870594910、Discord https://discord.gg/k63hRWt3fF、邮箱 support@endlesspixel.cn
+- 源码仓库：https://github.com/EndlessPixel
+
+## 主要页面
+
+- [首页](https://www.endlesspixel.cn/)：服务器介绍、特色功能与加入地址
+- [资源下载](https://www.endlesspixel.cn/downloads)：客户端整合包、启动器、资源包与自定义下载入口
+- [启动器下载](https://www.endlesspixel.cn/downloads/launcher)：HMCL、PCL2 等第三方 Minecraft 启动器合集与下载说明
+- [客户端整合包下载](https://www.endlesspixel.cn/downloads/modpack)：EndlessPixel 整合包发布记录，提供 main 与 Real 分支
+- [整合包下载工具](https://www.endlesspixel.cn/downloads/modpack_app)：EndlessPixel Modpack Downloader Tools
+- [资源包下载](https://www.endlesspixel.cn/downloads/resource-packs)：成就语言包、模组语言包与 Vane 自定义物品材质包
+- [资源合集下载](https://www.endlesspixel.cn/downloads/custom_downloads)：按 GitHub 仓库查看并下载 Release 资源
+- [服务状态](https://www.endlesspixel.cn/status)：各项服务实时运行状态与可用率历史
+- [MC 服务器实时状态](https://www.endlesspixel.cn/status/mcserverstatus)：在线人数、延迟、版本与 MOTD 等实时信息
+- [玩家截图图册](https://www.endlesspixel.cn/gallery)：玩家投稿的服务器截图，遵循 CC BY-NC-SA 4.0 协议
+- [服务器实况](https://www.endlesspixel.cn/live)：服务器实况录像与精彩回放
+- [更新日志](https://www.endlesspixel.cn/changelog)：服务器核心、插件与模组的历次变更
+- [服务器考试](https://www.endlesspixel.cn/quiz)：EndlessPixel 服务器知识测验
+- [皮肤预览](https://www.endlesspixel.cn/skin)：Minecraft 皮肤 3D 预览，支持正版与 LittleSkin
+- [关于我们](https://www.endlesspixel.cn/about)：服务器故事、团队成员与联系方式
+- [仓库信息](https://www.endlesspixel.cn/about/repository)：官网开源仓库信息与 AGPL-3.0 许可证
+- [加入我们](https://www.endlesspixel.cn/join)：公益志愿岗位招募说明
+- [用户协议](https://www.endlesspixel.cn/terms) / [隐私政策](https://www.endlesspixel.cn/privacy)
