@@ -137,17 +137,21 @@ export function HeroSection() {
         <div className="text-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary/80 px-4 py-2 text-sm font-medium text-foreground/70">
             <span className="h-2 w-2 rounded-full bg-primary" />
-            欢迎来到 Minecraft 26.3 新世界
+            欢迎来到 Minecraft 26.4 新世界
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
             无尽像素 <span className="text-primary">|</span> EndlessPixel
+            <span className="mt-3 block text-xl font-semibold text-muted-foreground sm:text-2xl">
+              免费纯净的 Minecraft Java 服务器
+            </span>
           </h1>
           <p className="mx-auto mt-4 max-w-4xl text-xl font-light text-muted-foreground sm:text-2xl">
             一个创造<span className="font-semibold text-foreground">无限可能</span>的 Minecraft
             服务器
           </p>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">
-            一个玩家自发组织的 Minecraft 社区。不用正版也能进服，想来随时加，怎么玩都行。
+            一个玩家自发组织的 Minecraft Java 服务器，支持 1.7.2–26.4
+            多版本直连，离线模式无需正版账号，完全免费、无广告，想来随时加。
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
