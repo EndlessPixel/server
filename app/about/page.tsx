@@ -169,7 +169,7 @@ type ServiceNode = {
   labelOffset: [number, number];
 };
 
-/** 按服务重要性排列，与地图上的 1–5 编号一一对应。 */
+/** 按服务重要性排列，与地图上的 1–4 编号一一对应。 */
 const SERVICE_NODES: ServiceNode[] = [
   {
     id: 1,
@@ -197,20 +197,8 @@ const SERVICE_NODES: ServiceNode[] = [
   },
   {
     id: 3,
-    name: "系统监控 / 登录 / 数据",
-    summary: "承载账号登录、运行状态监控与站点数据。",
-    location: "英国 · 英格兰伦敦",
-    network: "AS48266 Catixs Ltd",
-    ip: "194.147.16.88",
-    coords: "51.5164, -0.093",
-    lat: 51.5164,
-    lon: -0.093,
-    labelOffset: [0, -18],
-  },
-  {
-    id: 4,
-    name: "备份服务",
-    summary: "保存世界存档与定期备份。",
+    name: "系统监控 / 登录 / 数据 / 备份",
+    summary: "承载账号登录、运行状态监控、站点数据与世界存档备份。",
     location: "中国香港 · 九龙",
     network: "AS152918 Liberally Network LLC",
     ip: "23.147.68.176",
@@ -220,7 +208,7 @@ const SERVICE_NODES: ServiceNode[] = [
     labelOffset: [0, 18],
   },
   {
-    id: 5,
+    id: 4,
     name: "其余部分服务",
     summary: "其他配套服务。",
     location: "美国 · 加利福尼亚旧金山",
