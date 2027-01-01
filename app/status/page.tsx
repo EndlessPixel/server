@@ -1,15 +1,7 @@
 import Link from "next/link";
 import React from "react";
 import type { Metadata } from "next";
-import {
-  Server,
-  Globe,
-  Activity,
-  ArrowRight,
-  Bot,
-  AlertTriangle,
-  CheckCircle2,
-} from "lucide-react";
+import { Server, Globe, Activity, ArrowRight, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { probeAllServices, type ServiceProbe, type ServiceState } from "@/lib/status-probes";
 import {
   fetchStatusHistory,
@@ -62,8 +54,6 @@ const STATE_META: Record<ServiceState, { label: string; dot: string; text: strin
 const SERVICE_ICONS: Record<string, React.ElementType> = {
   web: Globe,
   mc: Server,
-  openrouter: Bot,
-  huancheng: Bot,
   monitor: Activity,
 };
 

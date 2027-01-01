@@ -7,8 +7,7 @@
  *   真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
  * - 硅基流动：0 元模型清单（其 `/v1/models` 不返回价格，无法动态筛免费），
  *   仅在配置 SILICONFLOW_API_KEY 时启用，作为国内直连的稳定备用线路。
- * - DemorApi（朋友的中转）：配置 KMSZ_API_KEY 时动态拉取 `/v1/models`，
- *   过滤掉已确认的别名模型，作为可选渠道与回退候选。
+ * - V36 中转：配置 V36_API_KEY 时动态拉取 `/v1/models`，作为可选渠道与回退候选。
  *
  * `markModelUnavailable` 记录实测不可用的模型，避免把 404 的目录条目继续推给玩家。
  */
@@ -51,16 +50,20 @@ export function isSiliconFlowModel(modelId: string): boolean {
   return hasSiliconFlowKey() && (SILICONFLOW_FREE_MODEL_IDS as readonly string[]).includes(modelId);
 }
 
-/** DemorApi 里已确认只是 agnes-3.0-flash 别名的条目，不重复展示 */
-const KMSZ_IGNORE_MODEL_IDS = new Set(["demo-1.0-flash"]);
+/**
+ * V36 中转里实测不可用的模型（2027-01-02 验证：gpt-4o-mini 返回 403 无权访问分组，
+ * gpt-4.1-nano / gpt-4o-mini-2024-07-18 返回 503 无可用渠道，仅 gpt-4.1-mini 正常）。
+ * 上游恢复后可从列表移除。
+ */
+const V36_IGNORE_MODEL_IDS = new Set(["gpt-4o-mini", "gpt-4o-mini-2024-07-18", "gpt-4.1-nano"]);
 
 const DYNAMIC_MODELS_TTL = 5 * 60_000;
 /** 上游 /models 抖动时不要每次请求都重试，30 秒后再探测一次 */
 const DYNAMIC_MODELS_RETRY_TTL = 30_000;
 
-let kmszModelIds: string[] = [];
-let kmszRefreshAt = 0;
-let kmszLoading: Promise<string[]> | null = null;
+let v36ModelIds: string[] = [];
+let v36RefreshAt = 0;
+let v36Loading: Promise<string[]> | null = null;
 
 let openrouterFreeIds: string[] = [];
 let openrouterRefreshAt = 0;
@@ -126,62 +129,62 @@ function siliconFlowCredentials(): { baseUrl: string; apiKey: string } {
   return { baseUrl, apiKey };
 }
 
-export function hasKmszKey(): boolean {
-  return Boolean(process.env.KMSZ_API_KEY?.trim());
+export function hasV36Key(): boolean {
+  return Boolean(process.env.V36_API_KEY?.trim());
 }
 
-function kmszCredentials(): { baseUrl: string; apiKey: string } {
-  const baseUrl =
-    process.env.KMSZ_API_BASE_URL?.trim().replace(/\/+$/, "") || "http://ai.kmsz.club/v1";
-  const apiKey = process.env.KMSZ_API_KEY?.trim() || "";
+function v36Credentials(): { baseUrl: string; apiKey: string } {
+  const baseUrl = process.env.V36_API_BASE_URL?.trim().replace(/\/+$/, "") || "https://free.v36.cm";
+  const apiKey = process.env.V36_API_KEY?.trim() || "";
   return { baseUrl, apiKey };
 }
 
-/** 从 DemorApi 动态拉取可用模型；失败时保留上次缓存并降级为空列表，绝不拖垮整站模型列表 */
-export async function loadKmszModelIds(): Promise<string[]> {
+/** 从 V36 动态拉取可用模型；失败时保留上次缓存并降级为空列表，绝不拖垮整站模型列表 */
+export async function loadV36ModelIds(): Promise<string[]> {
   const now = Date.now();
-  if (now < kmszRefreshAt) return kmszModelIds;
-  if (kmszLoading) return kmszLoading;
+  if (now < v36RefreshAt) return v36ModelIds;
+  if (v36Loading) return v36Loading;
 
-  kmszLoading = (async () => {
-    const { baseUrl, apiKey } = kmszCredentials();
+  v36Loading = (async () => {
+    const { baseUrl, apiKey } = v36Credentials();
     if (!apiKey) {
-      kmszRefreshAt = now + DYNAMIC_MODELS_TTL;
-      return kmszModelIds;
+      v36RefreshAt = now + DYNAMIC_MODELS_TTL;
+      return v36ModelIds;
     }
     try {
-      const res = await fetch(`${baseUrl}/models`, {
+      const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
+      const res = await fetch(modelsUrl, {
         headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
         signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) throw new Error(`DemorApi /models 返回 ${res.status}`);
+      if (!res.ok) throw new Error(`V36 /models 返回 ${res.status}`);
       const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
       const list = Array.isArray(json?.data) ? json.data : [];
-      kmszModelIds = list
+      v36ModelIds = list
         .map((m) => m?.id)
-        .filter((id): id is string => typeof id === "string" && !KMSZ_IGNORE_MODEL_IDS.has(id));
-      kmszRefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
+        .filter((id): id is string => typeof id === "string" && !V36_IGNORE_MODEL_IDS.has(id));
+      v36RefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
     } catch (err) {
       console.warn(
-        `[models] DemorApi 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
+        `[models] V36 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
       );
-      kmszRefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
+      v36RefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
     }
-    return kmszModelIds;
+    return v36ModelIds;
   })().finally(() => {
-    kmszLoading = null;
+    v36Loading = null;
   });
 
-  return kmszLoading;
+  return v36Loading;
 }
 
-export async function isKmszModel(modelId: string): Promise<boolean> {
-  if (!hasKmszKey()) return false;
-  return (await loadKmszModelIds()).includes(modelId);
+export async function isV36Model(modelId: string): Promise<boolean> {
+  if (!hasV36Key()) return false;
+  return (await loadV36ModelIds()).includes(modelId);
 }
 
-export async function getAvailableKmszIds(): Promise<string[]> {
-  const ids = await loadKmszModelIds();
+export async function getAvailableV36Ids(): Promise<string[]> {
+  const ids = await loadV36ModelIds();
   return ids.filter((id) => !isModelTemporarilyUnavailable(id));
 }
 
@@ -246,7 +249,7 @@ export async function isOpenRouterModel(modelId: string): Promise<boolean> {
 export async function isPaidModel(modelId: string): Promise<boolean> {
   return (
     HCNSEC_MODEL_IDS.has(modelId) ||
-    (await isKmszModel(modelId)) ||
+    (await isV36Model(modelId)) ||
     (await isOpenRouterModel(modelId))
   );
 }
@@ -256,14 +259,14 @@ export async function isFreeChannelModel(modelId: string): Promise<boolean> {
   return (
     isHcnsecFreeModel(modelId) ||
     isSiliconFlowModel(modelId) ||
-    (await isKmszModel(modelId)) ||
+    (await isV36Model(modelId)) ||
     (await isOpenRouterModel(modelId))
   );
 }
 
 /**
  * 为免费模型挑选最多 2 个回退候选：优先硅基流动与 OpenRouter（实测响应快），
- * 其次 DemorApi，最后才试幻城免费；绝不回退到幻城付费模型。
+ * 其次 V36，最后才试幻城免费；绝不回退到幻城付费模型。
  * excludeHosts 可排除本次请求中已经超时/故障的上游，避免在挂掉的家门口反复等。
  */
 export async function fallbackModelIdsFor(
@@ -276,7 +279,7 @@ export async function fallbackModelIdsFor(
   const ordered = [
     ...getAvailableSiliconFlowIds(),
     ...(await getAvailableOpenRouterIds()),
-    ...(await getAvailableKmszIds()),
+    ...(await getAvailableV36Ids()),
     ...[...HCNSEC_FREE_MODEL_IDS].filter((id) => !isModelTemporarilyUnavailable(id)),
   ];
 
@@ -313,8 +316,8 @@ export async function upstreamForModel(modelId: string): Promise<UpstreamCredent
     return { baseUrl, apiKey, model: modelId };
   }
 
-  if (await isKmszModel(modelId)) {
-    const { baseUrl, apiKey } = kmszCredentials();
+  if (await isV36Model(modelId)) {
+    const { baseUrl, apiKey } = v36Credentials();
     return { baseUrl, apiKey, model: modelId };
   }
 
