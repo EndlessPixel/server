@@ -62,12 +62,14 @@ export default function LoginContent() {
       .split("; ")
       .find((c) => c.startsWith("ep_provider="))
       ?.split("=")[1];
-    if (provider === "github") {
+    if (provider === "github" || provider === "github-linked") {
       router.push(redirect || "/");
       return;
     }
     const ghErr = searchParams.get("error");
-    if (ghErr?.startsWith("github_")) {
+    if (ghErr === "github_bind_session") {
+      setError("请先用游戏账号登录，再在个人中心绑定 GitHub");
+    } else if (ghErr?.startsWith("github_")) {
       setError("GitHub 登录失败，请重试或使用用户名密码登录");
     }
   }, [router, searchParams]);
@@ -292,7 +294,7 @@ export default function LoginContent() {
               使用 GitHub 登录
             </a>
             <p className="mt-2 text-center text-xs text-muted-foreground">
-              GitHub 登录为独立身份，无法查询 Minecraft 游戏资料
+              已绑定玩家账号的 GitHub 可直接登录；未绑定的为独立身份，无法查询游戏资料
             </p>
 
             <div className="my-6 flex items-center gap-3">

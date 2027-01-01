@@ -16,6 +16,7 @@ import {
 import { getEnchantmentDisplayName } from "@/lib/enchantments";
 import { getItemDisplayName, getEntityDisplayName } from "@/lib/items";
 import SkinViewer from "@/components/skin-viewer";
+import { GithubIcon } from "@/components/icons";
 import { AiDataConsent } from "@/components/ai-data-consent";
 import { Button } from "@/components/ui/button";
 import {
@@ -736,6 +737,15 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [isGithubUser, setIsGithubUser] = useState(false);
   const [githubName, setGithubName] = useState("");
+  // GitHub 绑定状态（仅玩家账号查询；GitHub 独立身份不查）
+  const [githubLink, setGithubLink] = useState<{
+    bound: boolean;
+    github_login: string | null;
+  } | null>(null);
+  const [githubBusy, setGithubBusy] = useState(false);
+  const [githubNotice, setGithubNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null,
+  );
   const [activeTab, setActiveTab] = useState<
     "info" | "inventory" | "ender" | "stats" | "achievements"
   >("info");
@@ -836,9 +846,48 @@ export default function ProfilePage() {
     fetchUserInfo();
   }, [router]);
 
+  // 查询当前玩家绑定的 GitHub（GitHub 独立身份不会走到这里）
+  useEffect(() => {
+    if (!userInfo) return;
+    let cancelled = false;
+    fetch("/api/auth/github/status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data || typeof data.bound !== "boolean") return;
+        setGithubLink({ bound: data.bound, github_login: data.github_login ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [userInfo]);
+
+  // GitHub 绑定回调跳转回来的结果提示（?github=bound / ?github=error&message=...）
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const gh = params.get("github");
+    if (gh === "bound") {
+      setGithubNotice({ kind: "ok", text: "GitHub 账号绑定成功" });
+    } else if (gh === "error") {
+      setGithubNotice({ kind: "error", text: params.get("message") || "GitHub 绑定失败，请重试" });
+    }
+    if (gh) {
+      // 清掉查询参数，避免刷新后重复提示
+      params.delete("github");
+      params.delete("message");
+      const query = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+      );
+    }
+  }, []);
+
   const handleLogout = async () => {
     // 清除前端显示态
     document.cookie = "mc_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "ep_provider=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     // 清除服务端 HttpOnly 签名会话 cookie
     try {
       await fetch("/api/auth/logout", { method: "POST" });
@@ -847,6 +896,29 @@ export default function ProfilePage() {
     }
     router.push("/");
     router.refresh();
+  };
+
+  const handleUnbindGithub = async () => {
+    if (githubBusy) return;
+    if (!window.confirm("确定要解绑当前 GitHub 账号吗？解绑后将无法用 GitHub 登录该玩家账号。")) {
+      return;
+    }
+    setGithubBusy(true);
+    setGithubNotice(null);
+    try {
+      const res = await fetch("/api/auth/github/status", { method: "DELETE" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.success !== true) {
+        setGithubNotice({ kind: "error", text: data?.message || "解绑失败，请稍后重试" });
+        return;
+      }
+      setGithubLink({ bound: false, github_login: null });
+      setGithubNotice({ kind: "ok", text: "已解绑 GitHub 账号" });
+    } catch {
+      setGithubNotice({ kind: "error", text: "网络请求失败，请稍后重试" });
+    } finally {
+      setGithubBusy(false);
+    }
   };
 
   if (loading) {
@@ -1388,9 +1460,10 @@ export default function ProfilePage() {
             <div className="mt-6 flex items-start gap-3 rounded-2xl bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
               <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <p>
-                该账号由 GitHub 登录，与 Minecraft 游戏账号体系相互独立，
+                该 GitHub 账号尚未绑定 Minecraft 玩家账号，因此
                 <span className="font-medium text-foreground">无法查询游戏资料</span>
-                （如背包、统计、成就等）。如需查看游戏数据，请使用 Minecraft 用户名和密码登录。
+                （如背包、统计、成就等）。请先使用 Minecraft 用户名和密码登录，在个人中心完成 GitHub
+                绑定；绑定后即可直接用 GitHub 登录并查看游戏数据。
               </p>
             </div>
           </div>
@@ -1436,6 +1509,61 @@ export default function ProfilePage() {
                 </Button>
               </div>
             </div>
+
+            {/* GitHub 绑定 */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-foreground/10 bg-card px-6 py-4 shadow-sm">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-foreground">
+                  <GithubIcon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">GitHub 绑定</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {githubLink === null
+                      ? "正在检查绑定状态…"
+                      : githubLink.bound
+                        ? `已绑定 @${githubLink.github_login ?? ""}，可直接用 GitHub 登录本账号`
+                        : "未绑定：绑定后可直接用 GitHub 登录本账号"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {githubLink === null ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
+                    检查中
+                  </span>
+                ) : githubLink.bound ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-xl"
+                    onClick={handleUnbindGithub}
+                    disabled={githubBusy}
+                  >
+                    {githubBusy && <Loader2Icon className="h-3.5 w-3.5 animate-spin" />}
+                    解绑
+                  </Button>
+                ) : (
+                  <Button asChild size="sm" className="rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 需要整页跳转到 OAuth 路由，不能用客户端路由 */}
+                    <a href="/api/auth/github?mode=bind">绑定 GitHub</a>
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {githubNotice && (
+              <div
+                className={`mt-3 rounded-2xl border px-4 py-2.5 text-sm ${
+                  githubNotice.kind === "ok"
+                    ? "border-primary/25 bg-primary/5 text-primary"
+                    : "border-destructive/20 bg-destructive/5 text-destructive"
+                }`}
+              >
+                {githubNotice.text}
+              </div>
+            )}
 
             {/* 选项卡导航 */}
             <nav

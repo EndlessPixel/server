@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { SESSION_COOKIE, verifySessionToken, isGithubIndependentName } from "@/lib/session";
 import {
   CONSENT_COOKIE,
   CONSENT_MAX_AGE,
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const cookieStore = await cookies();
   const name = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
-  if (!name) {
+  if (!name || isGithubIndependentName(name)) {
     return NextResponse.json({ error: "未登录或登录已失效" }, { status: 401 });
   }
   const current = verifyConsentToken(cookieStore.get(CONSENT_COOKIE)?.value);
@@ -28,7 +28,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
   const name = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
-  if (!name) {
+  if (!name || isGithubIndependentName(name)) {
     return NextResponse.json({ error: "未登录或登录已失效" }, { status: 401 });
   }
 

@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { SESSION_COOKIE, verifySessionToken, isGithubIndependentName } from "@/lib/session";
 
 const USER_INFO_API_URL = `https://login-and-data.epmc.qzz.io/v1/api/users/info`;
 
@@ -25,6 +25,14 @@ export async function GET(request: NextRequest) {
         }
       }
       return NextResponse.json({ error: "未登录或登录已失效" }, { status: 401 });
+    }
+
+    // GitHub 独立身份（未绑定玩家账号）不是玩家，不能读取任何玩家数据。
+    if (isGithubIndependentName(name)) {
+      return NextResponse.json(
+        { error: "github_independent", message: "GitHub 独立身份未绑定玩家账号，无法查询游戏数据" },
+        { status: 403 },
+      );
     }
 
     const url = new URL(USER_INFO_API_URL);

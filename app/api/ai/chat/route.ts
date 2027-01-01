@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { SESSION_COOKIE, verifySessionToken, isGithubIndependentName } from "@/lib/session";
 import { CONSENT_COOKIE, checkAiDataConsent } from "@/lib/ai-data-consent";
 import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
 import { DEFAULT_MODEL_ID, fetchAvailableModels, isModelAllowed } from "@/lib/available-models";
@@ -173,8 +173,8 @@ async function getPlayerContextBlock(req: NextRequest): Promise<string> {
   try {
     const token = req.cookies.get(SESSION_COOKIE)?.value;
     const name = verifySessionToken(token);
-    // 未登录属正常状态，不注入也不告警
-    if (!name) return "";
+    // 未登录属正常状态，不注入也不告警；GitHub 独立身份不是玩家，同样跳过
+    if (!name || isGithubIndependentName(name)) return "";
 
     // 用户没授权 AI 读自己的数据时，连基础身份都不给 —— 默认关闭。
     // 授权 cookie 用 SESSION_SECRET 签名，且必须绑定当前会话账号。

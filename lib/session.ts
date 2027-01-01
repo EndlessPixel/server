@@ -15,6 +15,19 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 天（秒）
 /** 登录来源标记 cookie：minecraft=原账号密码登录 / github=GitHub OAuth 登录 */
 export const PROVIDER_COOKIE = "ep_provider";
 
+/**
+ * GitHub 独立身份（未绑定玩家账号）的会话名前缀。
+ * 形如 `gh:<github_login>`：这类会话只代表 GitHub 身份、不是玩家，
+ * 任何依赖玩家名的接口（用户信息、AI 玩家数据、数据授权）都必须拒绝，
+ * 否则 GitHub 用户名若与某玩家同名就会越权读到该玩家的数据。
+ */
+export const GITHUB_INDEPENDENT_PREFIX = "gh:";
+
+/** 该会话名是否为 GitHub 独立身份（非玩家）。 */
+export function isGithubIndependentName(name: string): boolean {
+  return name.startsWith(GITHUB_INDEPENDENT_PREFIX);
+}
+
 /** 供其它模块（如验证码）派生自己的密钥，避免再引入一个环境变量 */
 export function getSessionSecret(): string {
   const secret = process.env.SESSION_SECRET;

@@ -26,6 +26,14 @@ export default function PrivacyPage() {
               传输至登录服务后以哈希方式保存，我们不以明文存储密码。
             </li>
             <li>
+              <strong>GitHub 绑定信息：</strong>
+              当您在个人中心主动绑定 GitHub 时，我们会通过 GitHub OAuth 获取您的 GitHub 数字用户 ID
+              与用户名（login），并将「玩家账号 — GitHub
+              账号」的一一绑定关系保存在登录服务的本地数据库中，用于后续直接使用 GitHub
+              登录同一玩家账号。您可随时在个人中心解绑；未绑定玩家账号的 GitHub
+              登录将作为独立身份，仅用于登录，无法查询任何游戏数据。
+            </li>
+            <li>
               <strong>游戏与账户数据：</strong>为提供联机功能，我们会记录您的游戏内 ID、登录 IP
               地址及大致地理位置（仅精确到城市级别），以及服务器运行所需的游戏进度数据（如背包物品、角色位置、成就记录等）。
             </li>
@@ -146,6 +154,7 @@ export default function PrivacyPage() {
               EPBot
               对话记录保存在您本地浏览器中，本站服务器不留存；删除浏览器数据或清除站点存储即可移除。
             </li>
+            <li>GitHub 绑定关系会保留至您在个人中心主动解绑，或您的玩家账号被删除时一并清除。</li>
           </ul>
           <p className="mt-2">
             当您注销账户或提出删除请求后，我们会在合理期限内（通常为 30
@@ -169,7 +178,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>撤回同意：</strong>
-              您对某项数据处理活动的同意可以随时撤回（不影响撤回前基于同意的处理效力）；
+              您对某项数据处理活动的同意可以随时撤回（不影响撤回前基于同意的处理效力），例如在个人中心随时解绑
+              GitHub 账号；
             </li>
             <li>
               <strong>投诉与申诉：</strong>
@@ -222,7 +232,7 @@ export default function PrivacyPage() {
             Discord、QQ 群或邮件）与我们联系。我们的运营团队会在 15 个工作日内对您的请求做出响应。
           </p>
         </section>
-        <p>本隐私政策最终解释权归 EndlessPixel Studio 所有。 最后更新：2026/12/26</p>
+        <p>本隐私政策最终解释权归 EndlessPixel Studio 所有。 最后更新：2027/01/01</p>
       </div>
     </ContentContainer>
   );

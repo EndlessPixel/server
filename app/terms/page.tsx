@@ -22,6 +22,13 @@ export default function TermsPage() {
             GitHub OAuth 登录，用于查看个人数据、参与社区功能与使用
             EPBot。登录或创建账号即视为您同意本协议。
           </p>
+          <p className="mb-2">
+            您可以在个人中心将 GitHub 账号绑定到自己的玩家账号，绑定后即可直接使用 GitHub
+            登录该玩家账号；每个玩家账号与每个 GitHub
+            账号仅支持一对一绑定，且绑定需在已登录玩家账号的前提下发起。未绑定玩家账号的 GitHub
+            登录仅作为独立身份，不能查询或操作任何玩家数据。您可随时在个人中心解绑 GitHub
+            账号，解绑后该 GitHub 登录将恢复为独立身份。
+          </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>账号所有权：</strong>
@@ -220,7 +227,7 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <p>本用户协议最终解释权归 EndlessPixel Studio 所有。 最后更新：2026/12/26</p>
+        <p>本用户协议最终解释权归 EndlessPixel Studio 所有。 最后更新：2027/01/01</p>
       </div>
     </ContentContainer>
   );
