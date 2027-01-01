@@ -1479,9 +1479,16 @@ export default function ProfilePage() {
                         ["用户名", userInfo.name],
                         [
                           "UUID",
-                          <span className="font-mono text-xs break-all">{userInfo.uuid}</span>,
+                          <span key="uuid" className="font-mono text-xs break-all">
+                            {userInfo.uuid}
+                          </span>,
                         ],
-                        ["最后登录 IP", <span className="font-mono text-xs">{userInfo.ip}</span>],
+                        [
+                          "最后登录 IP",
+                          <span key="ip" className="font-mono text-xs">
+                            {userInfo.ip}
+                          </span>,
+                        ],
                         ["最后登录地点", userInfo.ipLocation],
                         ["注册时间", formatTime(userInfo.createdAt)],
                         [
