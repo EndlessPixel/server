@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, Check, Eye, EyeOff } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 
 /** 左侧品牌区展示的登录后可用功能（均为站内真实功能）。 */
@@ -13,6 +14,13 @@ const FEATURES = [
   { title: "皮肤 3D 预览", desc: "输入角色名即可预览正版与 LittleSkin 皮肤。" },
   { title: "玩家社区", desc: "浏览玩家图册、服务器实况与更新日志。" },
 ];
+
+/** 表单输入框统一样式：柔和描边 + hover/focus 反馈。 */
+const INPUT_CLASS =
+  "w-full rounded-xl border bg-card px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 hover:border-foreground/20 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 focus:outline-none";
+
+/** 错误态描边（由条件类控制，避免 aria 变体工具类优先级不确定）。 */
+const INPUT_INVALID_CLASS = "border-destructive/40 ring-4 ring-destructive/10";
 
 /**
  * 登录后端的直接入口（浏览器直连）。
@@ -28,6 +36,7 @@ export default function LoginContent() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -192,17 +201,20 @@ export default function LoginContent() {
   return (
     <div className="relative flex min-h-screen bg-background">
       {/* 桌面端左侧品牌展示区（移动端隐藏） */}
-      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-foreground p-10 text-background lg:flex xl:p-14">
+      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden border-r border-foreground/10 bg-gradient-to-br from-primary/[0.08] via-background to-secondary/80 p-10 lg:flex xl:p-14">
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-primary/25 blur-3xl"
+          className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-primary/15 blur-3xl"
+          className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-primary/[0.06] blur-3xl"
         />
 
-        <Link href="/" className="relative z-10 inline-flex w-fit items-center">
+        <Link
+          href="/"
+          className="relative z-10 inline-flex w-fit items-center transition-opacity hover:opacity-80"
+        >
           <BrandLogo>
             <span className="text-lg font-bold tracking-tight">无尽像素</span>
           </BrandLogo>
@@ -210,18 +222,18 @@ export default function LoginContent() {
 
         <div className="relative z-10 max-w-md">
           <h2 className="text-3xl font-bold tracking-tight xl:text-4xl">欢迎回到无尽像素</h2>
-          <p className="mt-4 text-sm leading-relaxed text-background/70">
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             登录你的账号，继续你的 Minecraft 旅程。
           </p>
           <ul className="mt-8 space-y-5">
             {FEATURES.map((feature) => (
               <li key={feature.title} className="flex gap-3">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/25 text-primary">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <Check className="h-3 w-3" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">{feature.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-background/60">
+                  <p className="text-sm font-semibold text-foreground">{feature.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     {feature.desc}
                   </p>
                 </div>
@@ -230,7 +242,7 @@ export default function LoginContent() {
           </ul>
         </div>
 
-        <p className="relative z-10 font-mono text-[11px] text-background/50">
+        <p className="relative z-10 font-mono text-[11px] text-muted-foreground/80">
           mc.endlesspixel.cn · Java 1.7.2–26.4 · 免费公益服
         </p>
       </aside>
@@ -240,9 +252,9 @@ export default function LoginContent() {
         <div className="flex items-center justify-end px-6 py-5 sm:px-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
             返回首页
           </Link>
         </div>
@@ -267,7 +279,7 @@ export default function LoginContent() {
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/api/auth/github"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-foreground/15 bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-foreground/10 bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-200 hover:border-foreground/20 hover:bg-secondary active:scale-[0.99]"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -289,7 +301,13 @@ export default function LoginContent() {
               <div className="h-px flex-1 bg-foreground/10" />
             </div>
 
-            <div className="mb-5 flex rounded-xl bg-secondary p-1">
+            <div className="relative mb-5 flex rounded-xl bg-secondary p-1">
+              <span
+                aria-hidden
+                className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-card shadow-sm transition-transform duration-300 ease-out ${
+                  loginMode === "email" ? "translate-x-full" : "translate-x-0"
+                }`}
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -297,9 +315,9 @@ export default function LoginContent() {
                   setEmail("");
                   setError("");
                 }}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
+                className={`relative z-10 flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ${
                   loginMode === "username"
-                    ? "bg-card text-foreground shadow-sm"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -312,9 +330,9 @@ export default function LoginContent() {
                   setUsername("");
                   setError("");
                 }}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
+                className={`relative z-10 flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 ${
                   loginMode === "email"
-                    ? "bg-card text-foreground shadow-sm"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -323,14 +341,21 @@ export default function LoginContent() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4" noValidate>
-              {error && (
-                <div
-                  className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
-                  role="alert"
-                >
-                  {error}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {error && (
+                  <motion.div
+                    key="login-error"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18 }}
+                    className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
+                    role="alert"
+                  >
+                    {error}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {loginMode === "username" ? (
                 <div className="space-y-2">
@@ -341,8 +366,11 @@ export default function LoginContent() {
                     type="text"
                     id="username"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (error) setError("");
+                    }}
+                    className={`${INPUT_CLASS} ${error ? INPUT_INVALID_CLASS : "border-foreground/10"}`}
                     placeholder="输入用户名（3-16位）"
                     autoComplete="username"
                     disabled={loading}
@@ -359,8 +387,11 @@ export default function LoginContent() {
                     type="email"
                     id="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (error) setError("");
+                    }}
+                    className={`${INPUT_CLASS} ${error ? INPUT_INVALID_CLASS : "border-foreground/10"}`}
                     placeholder="输入邮箱地址"
                     autoComplete="email"
                     disabled={loading}
@@ -374,17 +405,31 @@ export default function LoginContent() {
                 <label htmlFor="password" className="block text-sm font-medium text-foreground">
                   密码
                 </label>
-                <input
-                  type="password"
-                  id="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
-                  placeholder="输入密码（至少6位）"
-                  autoComplete="current-password"
-                  disabled={loading}
-                  minLength={6}
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError("");
+                    }}
+                    className={`${INPUT_CLASS} pr-11 ${error ? INPUT_INVALID_CLASS : "border-foreground/10"}`}
+                    placeholder="输入密码（至少6位）"
+                    autoComplete="current-password"
+                    disabled={loading}
+                    minLength={6}
+                    aria-invalid={error ? "true" : "false"}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "隐藏密码" : "显示密码"}
+                    className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -396,8 +441,11 @@ export default function LoginContent() {
                     type="text"
                     id="captcha"
                     value={captchaInput}
-                    onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
-                    className="w-full rounded-lg bg-secondary px-4 py-2.5 tracking-widest text-foreground uppercase transition-all duration-200 placeholder:tracking-normal placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                    onChange={(e) => {
+                      setCaptchaInput(e.target.value.toUpperCase());
+                      if (error) setError("");
+                    }}
+                    className={`${INPUT_CLASS} tracking-widest uppercase placeholder:tracking-normal ${error ? INPUT_INVALID_CLASS : "border-foreground/10"}`}
                     placeholder="输入图中 4 位字符"
                     autoComplete="off"
                     autoCapitalize="characters"
@@ -413,7 +461,7 @@ export default function LoginContent() {
                     width={120}
                     height={40}
                     onClick={refreshCaptcha}
-                    className="h-10 w-30 shrink-0 cursor-pointer rounded-lg bg-secondary object-contain"
+                    className="h-10 w-30 shrink-0 cursor-pointer rounded-lg border border-foreground/10 bg-card object-contain transition-all duration-200 hover:border-foreground/25 hover:opacity-85 active:scale-95"
                   />
                 </div>
               </div>
@@ -423,8 +471,11 @@ export default function LoginContent() {
                   type="checkbox"
                   id="agreeTerms"
                   checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded accent-foreground focus:ring-2 focus:ring-ring/30"
+                  onChange={(e) => {
+                    setAgreeTerms(e.target.checked);
+                    if (error) setError("");
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded accent-primary focus:ring-2 focus:ring-ring/30"
                   disabled={loading}
                 />
                 <label htmlFor="agreeTerms" className="text-sm text-muted-foreground select-none">
@@ -454,7 +505,7 @@ export default function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-foreground px-4 py-2.5 font-medium text-background shadow-sm transition-all duration-200 hover:bg-foreground/90 focus:ring-2 focus:ring-ring/30 focus:ring-offset-2 focus:outline-none active:scale-[0.98] disabled:opacity-70"
+                className="w-full rounded-xl bg-foreground px-4 py-2.5 font-medium text-background shadow-sm transition-all duration-200 hover:bg-foreground/90 focus:ring-2 focus:ring-ring/30 focus:ring-offset-2 focus:outline-none active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
                 aria-busy={loading}
               >
                 {loading ? (
