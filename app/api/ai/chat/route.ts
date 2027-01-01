@@ -31,9 +31,9 @@ const UPSTREAM_HEADER_TIMEOUT_MS = 30_000;
 const FREE_HEADER_TIMEOUT_MS = 10_000;
 
 const RATE_WINDOW_MS = 60 * 1000;
-const RATE_MAX_REQUESTS = 10;
-/** 两次请求至少间隔 5 秒，防止脚本连续刷额度 */
-const RATE_MIN_INTERVAL_MS = 5 * 1000;
+const RATE_MAX_REQUESTS = 20;
+/** 两次请求至少间隔 2.5 秒，防止脚本连续刷额度 */
+const RATE_MIN_INTERVAL_MS = 2500;
 
 function isRateLimited(ip: string | null): boolean {
   if (!ip) return false;
@@ -56,11 +56,11 @@ function isRateLimited(ip: string | null): boolean {
   return false;
 }
 
-/** 付费模型仅 ￥1000 全站共享额度：每 IP 每分钟最多 2 次、两次至少间隔 20 秒 */
+/** 付费模型仅 ￥1000 全站共享额度：每 IP 每分钟最多 4 次、两次至少间隔 10 秒 */
 const paidIpRequestMap = new Map<string, { times: number[]; last: number }>();
 const PAID_RATE_WINDOW_MS = 60 * 1000;
-const PAID_RATE_MAX_REQUESTS = 2;
-const PAID_RATE_MIN_INTERVAL_MS = 20 * 1000;
+const PAID_RATE_MAX_REQUESTS = 4;
+const PAID_RATE_MIN_INTERVAL_MS = 10 * 1000;
 
 function isPaidRateLimited(ip: string | null): boolean {
   if (!ip) return false;
@@ -409,7 +409,7 @@ export async function POST(req: NextRequest) {
     const ip = getClientIP(req);
     if (isRateLimited(ip)) {
       return sseError(
-        buildError("rate_limited", "请求过于频繁，请至少间隔 5 秒再试", { serverSide: false }),
+        buildError("rate_limited", "请求过于频繁，请至少间隔 2.5 秒再试", { serverSide: false }),
       );
     }
     const body = await req.json().catch(() => null);
@@ -520,7 +520,7 @@ export async function POST(req: NextRequest) {
     }
     if (isHcnsecPaidModel(selectedModel) && isPaidRateLimited(ip)) {
       return sseError(
-        buildError("rate_limited", "付费模型共享额度有限，请至少间隔 20 秒再试", {
+        buildError("rate_limited", "付费模型共享额度有限，请至少间隔 10 秒再试", {
           serverSide: false,
         }),
       );

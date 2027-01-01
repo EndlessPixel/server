@@ -1683,13 +1683,13 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     category: "开发",
     question: "AI 客服接口的限流策略是？",
     options: [
-      "每个 IP 每 60 秒最多 10 次",
+      "每个 IP 每 60 秒最多 20 次",
       "每个 IP 每 10 秒最多 60 次",
       "每个账号每天 100 次",
       "没有限流",
     ],
     answer: 0,
-    explanation: "限流按 IP 计，每 60 秒最多 10 次，用进程内的内存 Map 实现。",
+    explanation: "限流按 IP 计，每 60 秒最多 20 次，用进程内的内存 Map 实现。",
   },
   {
     id: "dev-ai-sse-events",

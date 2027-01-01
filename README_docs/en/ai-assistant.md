@@ -252,10 +252,11 @@ Users see a confirmation page before leaving, avoiding direct jumps to untrusted
 
 In-process `Map<ip, { times, last }>`:
 
-- Window **60s**, max **10** requests per IP, with a **5s minimum gap** between requests.
+- Window **60s**, max **20** requests per IP, with a **2.5s minimum gap** between requests.
+- Paid shared-quota models are stricter: max **4** requests per 60s per IP with a **10s minimum gap**.
 - IP from the first `x-forwarded-for` value, falling back to `x-real-ip`.
 - Entries are cleaned up once the Map exceeds 1000 items.
-- Over the limit: `请求过于频繁，请至少间隔 5 秒再试`.
+- Over the limit: `请求过于频繁，请至少间隔 2.5 秒再试` (paid models: `付费模型共享额度有限，请至少间隔 10 秒再试`).
 
 > This limiter is **per-process in memory** — with multiple instances, each counts independently and they don't share state.
 
