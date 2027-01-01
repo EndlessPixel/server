@@ -8,6 +8,7 @@
  * - 硅基流动：0 元模型清单（其 `/v1/models` 不返回价格，无法动态筛免费），
  *   仅在配置 SILICONFLOW_API_KEY 时启用，作为国内直连的稳定备用线路。
  * - V36 中转：配置 V36_API_KEY 时动态拉取 `/v1/models`，作为可选渠道与回退候选。
+ * - 2048 中转：配置 FREE2048_API_KEY 时动态拉取 `/v1/models`，作为可选渠道与回退候选。
  *
  * `markModelUnavailable` 记录实测不可用的模型，避免把 404 的目录条目继续推给玩家。
  */
@@ -64,6 +65,10 @@ const DYNAMIC_MODELS_RETRY_TTL = 30_000;
 let v36ModelIds: string[] = [];
 let v36RefreshAt = 0;
 let v36Loading: Promise<string[]> | null = null;
+
+let free2048ModelIds: string[] = [];
+let free2048RefreshAt = 0;
+let free2048Loading: Promise<string[]> | null = null;
 
 let openrouterFreeIds: string[] = [];
 let openrouterRefreshAt = 0;
@@ -188,6 +193,66 @@ export async function getAvailableV36Ids(): Promise<string[]> {
   return ids.filter((id) => !isModelTemporarilyUnavailable(id));
 }
 
+export function hasFree2048Key(): boolean {
+  return Boolean(process.env.FREE2048_API_KEY?.trim());
+}
+
+function free2048Credentials(): { baseUrl: string; apiKey: string } {
+  const baseUrl =
+    process.env.FREE2048_API_BASE_URL?.trim().replace(/\/+$/, "") || "https://free.2048443.xyz";
+  const apiKey = process.env.FREE2048_API_KEY?.trim() || "";
+  return { baseUrl, apiKey };
+}
+
+/** 从 2048 中转动态拉取可用模型；失败时保留上次缓存并降级为空列表，绝不拖垮整站模型列表 */
+export async function loadFree2048ModelIds(): Promise<string[]> {
+  const now = Date.now();
+  if (now < free2048RefreshAt) return free2048ModelIds;
+  if (free2048Loading) return free2048Loading;
+
+  free2048Loading = (async () => {
+    const { baseUrl, apiKey } = free2048Credentials();
+    if (!apiKey) {
+      free2048RefreshAt = now + DYNAMIC_MODELS_TTL;
+      return free2048ModelIds;
+    }
+    try {
+      const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
+      const res = await fetch(modelsUrl, {
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`2048 /models 返回 ${res.status}`);
+      const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
+      const list = Array.isArray(json?.data) ? json.data : [];
+      free2048ModelIds = list
+        .map((m) => m?.id)
+        .filter((id): id is string => typeof id === "string");
+      free2048RefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
+    } catch (err) {
+      console.warn(
+        `[models] 2048 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
+      );
+      free2048RefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
+    }
+    return free2048ModelIds;
+  })().finally(() => {
+    free2048Loading = null;
+  });
+
+  return free2048Loading;
+}
+
+export async function isFree2048Model(modelId: string): Promise<boolean> {
+  if (!hasFree2048Key()) return false;
+  return (await loadFree2048ModelIds()).includes(modelId);
+}
+
+export async function getAvailableFree2048Ids(): Promise<string[]> {
+  const ids = await loadFree2048ModelIds();
+  return ids.filter((id) => !isModelTemporarilyUnavailable(id));
+}
+
 /** 从 OpenRouter 动态拉取所有 :free 模型，对外 ID 去掉后缀；失败时保留上次缓存并降级 */
 export async function loadOpenRouterFreeIds(): Promise<string[]> {
   const now = Date.now();
@@ -250,6 +315,7 @@ export async function isPaidModel(modelId: string): Promise<boolean> {
   return (
     HCNSEC_MODEL_IDS.has(modelId) ||
     (await isV36Model(modelId)) ||
+    (await isFree2048Model(modelId)) ||
     (await isOpenRouterModel(modelId))
   );
 }
@@ -260,13 +326,14 @@ export async function isFreeChannelModel(modelId: string): Promise<boolean> {
     isHcnsecFreeModel(modelId) ||
     isSiliconFlowModel(modelId) ||
     (await isV36Model(modelId)) ||
+    (await isFree2048Model(modelId)) ||
     (await isOpenRouterModel(modelId))
   );
 }
 
 /**
  * 为免费模型挑选最多 2 个回退候选：优先硅基流动与 OpenRouter（实测响应快），
- * 其次 V36，最后才试幻城免费；绝不回退到幻城付费模型。
+ * 其次 V36 与 2048 中转，最后才试幻城免费；绝不回退到幻城付费模型。
  * excludeHosts 可排除本次请求中已经超时/故障的上游，避免在挂掉的家门口反复等。
  */
 export async function fallbackModelIdsFor(
@@ -280,6 +347,7 @@ export async function fallbackModelIdsFor(
     ...getAvailableSiliconFlowIds(),
     ...(await getAvailableOpenRouterIds()),
     ...(await getAvailableV36Ids()),
+    ...(await getAvailableFree2048Ids()),
     ...[...HCNSEC_FREE_MODEL_IDS].filter((id) => !isModelTemporarilyUnavailable(id)),
   ];
 
@@ -318,6 +386,11 @@ export async function upstreamForModel(modelId: string): Promise<UpstreamCredent
 
   if (await isV36Model(modelId)) {
     const { baseUrl, apiKey } = v36Credentials();
+    return { baseUrl, apiKey, model: modelId };
+  }
+
+  if (await isFree2048Model(modelId)) {
+    const { baseUrl, apiKey } = free2048Credentials();
     return { baseUrl, apiKey, model: modelId };
   }
 

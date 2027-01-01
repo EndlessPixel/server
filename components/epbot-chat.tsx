@@ -1694,7 +1694,9 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {(["huancheng", "siliconflow", "v36", "openrouter"] as ModelChannelId[]).map(
+                  {(
+                    ["huancheng", "siliconflow", "v36", "free2048", "openrouter"] as ModelChannelId[]
+                  ).map(
                     (channel, index) => {
                       const list = filteredModels.filter((m) => m.channel === channel);
                       if (list.length === 0) return null;

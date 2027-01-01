@@ -118,15 +118,19 @@ const openaiBody = {
 };
 ```
 
-> These are server-side default values; **no configuration is needed by users**. The model list no longer calls any proxy `/v1/models` and applies no filtering — it only returns the 8 manually specified models in code.
+> These are server-side default values; **no configuration is needed by users**. The model list is aggregated from all channels:
 >
-> Specified models use two upstreams: `Qwen3.8-Flash-Next`, `step-5-preview`, and `MiniMax-M3.1-Flash` use Xinjiang Huancheng and require `PAID_API_BASE_URL` and `PAID_API_KEY`; `recursive/flint-v1.1:free`, `baidu/ernie-5.5-flash-preview:free`, `particle-ai/particle-1:free`, `nvidia/nemotron-3.5-lightning:free`, and `nvidia/nemotron-3-ultra-550b-a55b:free` use OpenRouter and require `OPENROUTER_API_KEY` (`OPENROUTER_API_BASE_URL` is optional and defaults to `https://openrouter.ai/api/v1`). Missing credentials only break that group of models.
+> - Xinjiang Huancheng: manually specified `Qwen3.8-Flash-Next`, `MiniMax-M3.1-Flash` (free) and `DeepSeek-V4.1-Flash`, `glm-5.3-flash`, `step-5` (shared ¥1000 quota, with `quotaNote`); requires `PAID_API_BASE_URL` and `PAID_API_KEY`;
+> - SiliconFlow: a manually maintained list of free models; requires `SILICONFLOW_API_KEY` (optional `SILICONFLOW_API_BASE_URL`);
+> - V36, 2048 relay, and OpenRouter: dynamically fetched from each `/v1/models`; require `V36_API_KEY`, `FREE2048_API_KEY`, and `OPENROUTER_API_KEY` respectively (optional `*_API_BASE_URL`). OpenRouter only takes `:free` models and strips the suffix externally.
 >
-> Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant. Chat only accepts the specified model IDs returned by `/api/ai/models`; hand-typed IDs are rejected.
+> Missing credentials only break that group of models. Upstream 4xx / 429 temporarily blacklists the model and `/api/ai/models` filters it out automatically.
 >
-> The picker shows channel tags: `Xinjiang Huancheng · Partly free` (small provider, fairly stable, medium speed) and `OpenRouter · Paid` (large provider, stable, fast). Hover a tag for the full description.
+> Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant. Chat only accepts the model IDs returned by `/api/ai/models`; hand-typed IDs are rejected.
+>
+> The picker shows channel tags: `新疆幻城`, `硅基流动`, `V36 Free`, `2048 Free`, `OpenRouter`. Hover a tag for the full description.
 
-- Upstream: selected by `upstreamForModel()` — either Xinjiang Huancheng or OpenRouter, authenticated with `Authorization: Bearer`.
+- Upstream: selected by `upstreamForModel()` across Xinjiang Huancheng, SiliconFlow, V36, 2048, and OpenRouter, authenticated with `Authorization: Bearer`.
 - The server keeps only the **last 20** history messages to bound the context.
 
 ---
@@ -278,7 +282,7 @@ Broken at "Upstream"
 |-------|------|
 | Browser | always ✔ — rendering the message proves it is alive |
 | Backend | always ✔ — receiving this response proves it is alive |
-| Model upstream | Selects Xinjiang Huancheng or OpenRouter by model ID and reads `/v1/models` with a Bearer key. Non-2xx → ❌ |
+| Model upstream | Selects the channel (Huancheng / SiliconFlow / V36 / 2048 / OpenRouter) by model ID and reads `/v1/models` with a Bearer key. Non-2xx → ❌ |
 | Upstream | **not probed**, always ❌ (see below) |
 
 Upstream is deliberately not probed: reaching the self-check means the chat has already

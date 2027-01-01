@@ -1,11 +1,17 @@
 import {
   HCNSEC_MODEL_IDS,
   isV36Model,
+  isFree2048Model,
   isOpenRouterModel,
   isSiliconFlowModel,
 } from "@/lib/paid-upstream";
 
-export type ModelChannelId = "huancheng" | "siliconflow" | "v36" | "openrouter";
+export type ModelChannelId =
+  | "huancheng"
+  | "siliconflow"
+  | "v36"
+  | "free2048"
+  | "openrouter";
 
 export const MODEL_CHANNELS: Record<
   ModelChannelId,
@@ -32,6 +38,13 @@ export const MODEL_CHANNELS: Record<
     badgeClass: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
     dotClass: "bg-rose-500",
   },
+  free2048: {
+    label: "2048 Free",
+    short: "2048 Free",
+    description: "免费中转，动态获取可用模型",
+    badgeClass: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+    dotClass: "bg-violet-500",
+  },
   openrouter: {
     label: "OpenRouter",
     short: "OpenRouter",
@@ -46,6 +59,7 @@ export async function resolveModelChannel(modelId: string): Promise<ModelChannel
   if (HCNSEC_MODEL_IDS.has(modelId)) return "huancheng";
   if (isSiliconFlowModel(modelId)) return "siliconflow";
   if (await isV36Model(modelId)) return "v36";
+  if (await isFree2048Model(modelId)) return "free2048";
   if (await isOpenRouterModel(modelId)) return "openrouter";
   return null;
 }

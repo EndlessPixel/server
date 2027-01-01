@@ -86,7 +86,7 @@ export default function PrivacyPage() {
             <li>
               <strong>AI 模型上游：</strong>
               当您使用 EPBot
-              时，您的对话内容会发送至所选的第三方模型服务（如幻城、硅基流动、OpenRouter、V36
+              时，您的对话内容会发送至所选的第三方模型服务（如幻城、硅基流动、OpenRouter、V36、2048
               等）以生成回复；仅在您主动点击「登录并授权」后，才会将本人游戏
               ID、账号状态、背包等玩家资料提供给 AI
               上游用于回答本人相关问题。未授权时不会提供任何玩家数据，您可随时在 EPBot

@@ -116,13 +116,17 @@ const openaiBody = {
 };
 ```
 
-> 以上为服务端内置默认参数，**使用者 / 读者无需配置**。模型列表不再拉取任何代理的 `/v1/models`，也不做过滤，只返回代码中人工指定的 8 个模型。
+> 以上为服务端内置默认参数，**使用者 / 读者无需配置**。模型列表由各渠道汇总：
 >
-> 指定的模型分两路上游：`Qwen3.8-Flash-Next`、`step-5-preview`、`MiniMax-M3.1-Flash` 走新疆幻城，需配置 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；`recursive/flint-v1.1:free`、`baidu/ernie-5.5-flash-preview:free`、`particle-ai/particle-1:free`、`nvidia/nemotron-3.5-lightning:free`、`nvidia/nemotron-3-ultra-550b-a55b:free` 走 OpenRouter，需配置 `OPENROUTER_API_KEY`（可选 `OPENROUTER_API_BASE_URL`，默认 `https://openrouter.ai/api/v1`）。未配置对应上游时只有该组模型报错，其他模型不受影响。
+> - 新疆幻城：人工指定 `Qwen3.8-Flash-Next`、`MiniMax-M3.1-Flash`（免费）与 `DeepSeek-V4.1-Flash`、`glm-5.3-flash`、`step-5`（￥1000 全站共享额度，带 `quotaNote`），需 `PAID_API_BASE_URL` 与 `PAID_API_KEY`；
+> - 硅基流动：人工维护的 0 元模型清单，需 `SILICONFLOW_API_KEY`（可选 `SILICONFLOW_API_BASE_URL`）；
+> - V36、2048 中转与 OpenRouter：从各自 `/v1/models` 动态拉取，分别需 `V36_API_KEY`、`FREE2048_API_KEY`、`OPENROUTER_API_KEY`（可选各自 `*_API_BASE_URL`）。OpenRouter 只取 `:free` 模型并对外去掉后缀。
 >
-> temperature、top_p、限流、模型名校验等均为代码写死的常量。对话只接受 `/api/ai/models` 列出的指定模型 ID，手填其它 ID 会被拒绝。
+> 未配置对应上游时只有该组模型报错，其他模型不受影响。上游 4xx / 429 会临时拉黑对应模型，`/api/ai/models` 自动过滤。
 >
-> 模型面板会显示渠道标签：`新疆幻城·半免费`（小厂半免费、较稳定、响应中等）、`OpenRouter·付费`（大厂付费、稳定、响应快）。鼠标悬停标签可看到完整说明。
+> temperature、top_p、限流、模型名校验等均为代码写死的常量。对话只接受 `/api/ai/models` 列出的模型 ID，手填其它 ID 会被拒绝。
+>
+> 模型面板会显示渠道标签：`新疆幻城`、`硅基流动`、`V36 Free`、`2048 Free`、`OpenRouter`。鼠标悬停标签可看到完整说明。
 
 ---
 
@@ -272,7 +276,7 @@ AI 请求失败、且**属于服务端问题**时，失败消息下方会出现�
 |------|------|
 | 浏览器 | 恒 ✔ —— 能把这条消息渲染出来就说明它在 |
 | 网站后端 | 恒 ✔ —— 能拿到自检接口的响应就说明它在 |
-| 模型上游 | 按模型 ID 选幻城或 OpenRouter，读 `/v1/models`（带 Bearer key）。非 2xx 即 ❌ |
+| 模型上游 | 按模型 ID 选对应渠道（幻城 / 硅基流动 / V36 / 2048 / OpenRouter），读 `/v1/models`（带 Bearer key）。非 2xx 即 ❌ |
 | 上游服务 | **不单独探测**，恒 ❌（原因见下） |
 
 上游不探测的原因：走到自检这一步说明本次对话已经失败了 ——

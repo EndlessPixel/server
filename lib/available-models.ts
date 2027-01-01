@@ -2,7 +2,7 @@
  * 本站可用的模型列表。
  *
  * 幻城 5 个模型人工指定；硅基流动 0 元模型人工维护清单（仅配置 Key 时启用）；
- * V36 与 OpenRouter 动态从 `/v1/models` 拉取并剔除实测不可用的条目。
+ * V36、2048 中转与 OpenRouter 动态从 `/v1/models` 拉取并剔除实测不可用的条目。
  * 对外 ID 统一去掉 `:free` 后缀。`GET /api/ai/models` 与对话白名单都使用这份列表。
  */
 
@@ -10,9 +10,11 @@ import {
   HCNSEC_MODEL_IDS,
   HCNSEC_PAID_QUOTA_NOTE,
   getAvailableV36Ids,
+  getAvailableFree2048Ids,
   getAvailableOpenRouterIds,
   getAvailableSiliconFlowIds,
   isV36Model,
+  isFree2048Model,
   isOpenRouterModel,
   isSiliconFlowModel,
 } from "@/lib/paid-upstream";
@@ -79,14 +81,16 @@ async function safeCall<T>(name: string, fallback: T, load: () => Promise<T>): P
 }
 
 export async function fetchAvailableModels(): Promise<AvailableModel[]> {
-  const [v36Ids, openrouterIds] = await Promise.all([
+  const [v36Ids, free2048Ids, openrouterIds] = await Promise.all([
     safeCall("V36 模型列表", [], getAvailableV36Ids),
+    safeCall("2048 模型列表", [], getAvailableFree2048Ids),
     safeCall("OpenRouter 模型列表", [], getAvailableOpenRouterIds),
   ]);
   return [
     ...HCNSEC_MODELS,
     ...toModels(getAvailableSiliconFlowIds(), "siliconflow"),
     ...toModels(v36Ids, "v36"),
+    ...toModels(free2048Ids, "free2048"),
     ...toModels(openrouterIds, "openrouter"),
   ];
 }
@@ -94,9 +98,10 @@ export async function fetchAvailableModels(): Promise<AvailableModel[]> {
 /** 只接受白名单内的模型 ID，杜绝手填 ID 打到其它上游。 */
 export async function isModelAllowed(modelId: string): Promise<boolean> {
   if (HCNSEC_MODEL_IDS.has(modelId) || isSiliconFlowModel(modelId)) return true;
-  const [v36Ok, openrouterOk] = await Promise.all([
+  const [v36Ok, free2048Ok, openrouterOk] = await Promise.all([
     safeCall("V36 模型校验", false, () => isV36Model(modelId)),
+    safeCall("2048 模型校验", false, () => isFree2048Model(modelId)),
     safeCall("OpenRouter 模型校验", false, () => isOpenRouterModel(modelId)),
   ]);
-  return v36Ok || openrouterOk;
+  return v36Ok || free2048Ok || openrouterOk;
 }
