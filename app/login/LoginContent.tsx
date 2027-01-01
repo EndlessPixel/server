@@ -3,6 +3,16 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, Check } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
+
+/** 左侧品牌区展示的登录后可用功能（均为站内真实功能）。 */
+const FEATURES = [
+  { title: "个人游戏数据", desc: "查看背包、末影箱、成就进度与游玩统计。" },
+  { title: "EPBot AI 助手", desc: "查服务器状态、模组版本、Java 下载与游戏攻略。" },
+  { title: "皮肤 3D 预览", desc: "输入角色名即可预览正版与 LittleSkin 皮肤。" },
+  { title: "玩家社区", desc: "浏览玩家图册、服务器实况与更新日志。" },
+];
 
 /**
  * 登录后端的直接入口（浏览器直连）。
@@ -180,254 +190,297 @@ export default function LoginContent() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      <main className="relative z-10 flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-8">
+    <div className="relative flex min-h-screen bg-background">
+      {/* 桌面端左侧品牌展示区（移动端隐藏） */}
+      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-foreground p-10 text-background lg:flex xl:p-14">
         <div
-          className={`w-full max-w-md rounded-2xl bg-card p-6 shadow-lg backdrop-blur-md transition-all duration-700 sm:p-8 ${
-            showForm ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
-        >
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-              <svg
-                className="h-8 w-8 text-foreground/60"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
-              </svg>
-            </div>
-            <h1 className="mb-2 text-2xl font-bold text-foreground">欢迎回来</h1>
-            <p className="text-sm text-muted-foreground">
-              {loginMode === "email" ? "使用邮箱登录你的账号" : "使用用户名登录你的账号"}
-            </p>
-          </div>
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-primary/25 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-primary/15 blur-3xl"
+        />
 
-          <div className="mb-6 flex rounded-lg bg-secondary p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setLoginMode("username");
-                setEmail("");
-                setError("");
-              }}
-              className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200 ${
-                loginMode === "username"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              用户名
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setLoginMode("email");
-                setUsername("");
-                setError("");
-              }}
-              className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200 ${
-                loginMode === "email"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              邮箱
-            </button>
-          </div>
+        <Link href="/" className="relative z-10 inline-flex w-fit items-center">
+          <BrandLogo>
+            <span className="text-lg font-bold tracking-tight">无尽像素</span>
+          </BrandLogo>
+        </Link>
 
-          <form onSubmit={handleLogin} className="space-y-4" noValidate>
-            {error && (
-              <div
-                className="rounded-lg bg-destructive/10 px-4 py-2.5 text-sm text-destructive/90 shadow-sm"
-                role="alert"
-              >
-                {error}
-              </div>
-            )}
-
-            {loginMode === "username" ? (
-              <div className="space-y-2">
-                <label htmlFor="username" className="block text-sm font-medium text-foreground">
-                  用户名
-                </label>
-                <input
-                  type="text"
-                  id="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-background focus:ring-2 focus:ring-ring/30 focus:outline-none"
-                  placeholder="输入用户名（3-16位）"
-                  autoComplete="username"
-                  disabled={loading}
-                  maxLength={16}
-                  aria-invalid={error ? "true" : "false"}
-                />
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <label htmlFor="email" className="block text-sm font-medium text-foreground">
-                  邮箱
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-background focus:ring-2 focus:ring-ring/30 focus:outline-none"
-                  placeholder="输入邮箱地址"
-                  autoComplete="email"
-                  disabled={loading}
-                  maxLength={254}
-                  aria-invalid={error ? "true" : "false"}
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <label htmlFor="password" className="block text-sm font-medium text-foreground">
-                密码
-              </label>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-background focus:ring-2 focus:ring-ring/30 focus:outline-none"
-                placeholder="输入密码（至少6位）"
-                autoComplete="current-password"
-                disabled={loading}
-                minLength={6}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="captcha" className="block text-sm font-medium text-foreground">
-                验证码
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="text"
-                  id="captcha"
-                  value={captchaInput}
-                  onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
-                  className="w-full rounded-lg bg-secondary px-4 py-2.5 tracking-widest text-foreground uppercase transition-all duration-200 placeholder:tracking-normal placeholder:text-muted-foreground/50 focus:bg-background focus:ring-2 focus:ring-ring/30 focus:outline-none"
-                  placeholder="输入图中 4 位字符"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  disabled={loading}
-                  maxLength={4}
-                  aria-invalid={error ? "true" : "false"}
-                />
-                <img
-                  src={`/api/auth/captcha?t=${captchaSeed}`}
-                  alt="验证码，点击可刷新"
-                  title="看不清？点击刷新"
-                  width={120}
-                  height={40}
-                  onClick={refreshCaptcha}
-                  className="h-10 w-30 shrink-0 cursor-pointer rounded-lg bg-secondary object-contain"
-                />
-              </div>
-            </div>
-
-            <div className="mt-2 flex items-start gap-2.5">
-              <input
-                type="checkbox"
-                id="agreeTerms"
-                checked={agreeTerms}
-                onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded accent-foreground focus:ring-2 focus:ring-ring/30"
-                disabled={loading}
-              />
-              <label htmlFor="agreeTerms" className="text-sm text-muted-foreground select-none">
-                我已阅读并同意
-                <Link
-                  href="/terms"
-                  target="_blank"
-                  className="mx-1 font-medium text-foreground hover:underline"
-                >
-                  《用户协议》
-                </Link>
-                与
-                <Link
-                  href="/privacy"
-                  target="_blank"
-                  className="mx-1 font-medium text-foreground hover:underline"
-                >
-                  《隐私政策》
-                </Link>
-              </label>
-            </div>
-
-            <p className="text-sm text-muted-foreground">
-              为保障账号与数据安全，暂不支持网页直接注册。请先加入服务器，再使用注册指令完成创建。
-            </p>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-lg bg-foreground px-4 py-2.5 font-medium text-background shadow-sm transition-all duration-200 hover:bg-foreground/90 focus:ring-2 focus:ring-ring/30 focus:ring-offset-2 focus:outline-none active:scale-[0.98] disabled:opacity-70"
-              aria-busy={loading}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeDasharray="30 10"
-                    />
-                  </svg>
-                  正在登录中...
-                </span>
-              ) : (
-                "立即登录"
-              )}
-            </button>
-          </form>
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-border/60" />
-            <span className="text-xs text-muted-foreground">或使用第三方登录</span>
-            <div className="h-px flex-1 bg-border/60" />
-          </div>
-
-          {/* GitHub OAuth 入口是 API 重定向路由（不是页面），必须整页跳转；
-              用 next/link 的客户端导航反而会中断 OAuth 流程，这里保留原生 <a>。 */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
-            href="/api/auth/github"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-secondary px-4 py-2.5 font-medium text-secondary-foreground transition-colors duration-200 hover:bg-secondary/70"
-          >
-            <img
-              src="https://cdn.simpleicons.org/github/white"
-              width="18"
-              height="18"
-              alt="GitHub"
-            />
-            使用 GitHub 登录
-          </a>
-
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            GitHub 登录为独立身份，无法查询 Minecraft 游戏资料
+        <div className="relative z-10 max-w-md">
+          <h2 className="text-3xl font-bold tracking-tight xl:text-4xl">欢迎回到无尽像素</h2>
+          <p className="mt-4 text-sm leading-relaxed text-background/70">
+            登录你的账号，继续你的 Minecraft 旅程。
           </p>
+          <ul className="mt-8 space-y-5">
+            {FEATURES.map((feature) => (
+              <li key={feature.title} className="flex gap-3">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/25 text-primary">
+                  <Check className="h-3 w-3" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">{feature.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-background/60">
+                    {feature.desc}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            <Link href="/" className="font-medium text-foreground transition-all hover:underline">
-              ← 返回首页
-            </Link>
+        <p className="relative z-10 font-mono text-[11px] text-background/50">
+          mc.endlesspixel.cn · Java 1.7.2–26.4 · 免费公益服
+        </p>
+      </aside>
+
+      {/* 右侧表单区 */}
+      <main className="relative flex min-h-screen w-full flex-col lg:w-[54%]">
+        <div className="flex items-center justify-end px-6 py-5 sm:px-10">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            返回首页
+          </Link>
+        </div>
+
+        <div className="flex flex-1 items-center justify-center px-4 pb-12 sm:px-8">
+          <div
+            className={`w-full max-w-sm transition-all duration-700 ${
+              showForm ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+            }`}
+          >
+            <div className="mb-8">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                登录 EndlessPixel
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                使用游戏账号登录，查看个人数据并使用 EPBot。
+              </p>
+            </div>
+
+            {/* GitHub OAuth 入口是 API 重定向路由（不是页面），必须整页跳转；
+                用 next/link 的客户端导航反而会中断 OAuth 流程，这里保留原生 <a>。 */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/api/auth/github"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-foreground/15 bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-[18px] w-[18px]"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 2.9-.39c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+              </svg>
+              使用 GitHub 登录
+            </a>
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              GitHub 登录为独立身份，无法查询 Minecraft 游戏资料
+            </p>
+
+            <div className="my-6 flex items-center gap-3">
+              <div className="h-px flex-1 bg-foreground/10" />
+              <span className="text-xs text-muted-foreground">或使用账号密码</span>
+              <div className="h-px flex-1 bg-foreground/10" />
+            </div>
+
+            <div className="mb-5 flex rounded-xl bg-secondary p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginMode("username");
+                  setEmail("");
+                  setError("");
+                }}
+                className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
+                  loginMode === "username"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                用户名
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginMode("email");
+                  setUsername("");
+                  setError("");
+                }}
+                className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ${
+                  loginMode === "email"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                邮箱
+              </button>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-4" noValidate>
+              {error && (
+                <div
+                  className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
+                  role="alert"
+                >
+                  {error}
+                </div>
+              )}
+
+              {loginMode === "username" ? (
+                <div className="space-y-2">
+                  <label htmlFor="username" className="block text-sm font-medium text-foreground">
+                    用户名
+                  </label>
+                  <input
+                    type="text"
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                    placeholder="输入用户名（3-16位）"
+                    autoComplete="username"
+                    disabled={loading}
+                    maxLength={16}
+                    aria-invalid={error ? "true" : "false"}
+                  />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-foreground">
+                    邮箱
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                    placeholder="输入邮箱地址"
+                    autoComplete="email"
+                    disabled={loading}
+                    maxLength={254}
+                    aria-invalid={error ? "true" : "false"}
+                  />
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <label htmlFor="password" className="block text-sm font-medium text-foreground">
+                  密码
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-lg bg-secondary px-4 py-2.5 text-foreground transition-all duration-200 placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                  placeholder="输入密码（至少6位）"
+                  autoComplete="current-password"
+                  disabled={loading}
+                  minLength={6}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="captcha" className="block text-sm font-medium text-foreground">
+                  验证码
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="text"
+                    id="captcha"
+                    value={captchaInput}
+                    onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
+                    className="w-full rounded-lg bg-secondary px-4 py-2.5 tracking-widest text-foreground uppercase transition-all duration-200 placeholder:tracking-normal placeholder:text-muted-foreground/50 focus:bg-card focus:ring-2 focus:ring-ring/30 focus:outline-none"
+                    placeholder="输入图中 4 位字符"
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    disabled={loading}
+                    maxLength={4}
+                    aria-invalid={error ? "true" : "false"}
+                  />
+                  <img
+                    src={`/api/auth/captcha?t=${captchaSeed}`}
+                    alt="验证码，点击可刷新"
+                    title="看不清？点击刷新"
+                    width={120}
+                    height={40}
+                    onClick={refreshCaptcha}
+                    className="h-10 w-30 shrink-0 cursor-pointer rounded-lg bg-secondary object-contain"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  id="agreeTerms"
+                  checked={agreeTerms}
+                  onChange={(e) => setAgreeTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded accent-foreground focus:ring-2 focus:ring-ring/30"
+                  disabled={loading}
+                />
+                <label htmlFor="agreeTerms" className="text-sm text-muted-foreground select-none">
+                  我已阅读并同意
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    className="mx-1 font-medium text-foreground hover:underline"
+                  >
+                    《用户协议》
+                  </Link>
+                  与
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    className="mx-1 font-medium text-foreground hover:underline"
+                  >
+                    《隐私政策》
+                  </Link>
+                </label>
+              </div>
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                为保障账号与数据安全，暂不支持网页直接注册。请先加入服务器，再使用注册指令完成创建。
+              </p>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-foreground px-4 py-2.5 font-medium text-background shadow-sm transition-all duration-200 hover:bg-foreground/90 focus:ring-2 focus:ring-ring/30 focus:ring-offset-2 focus:outline-none active:scale-[0.98] disabled:opacity-70"
+                aria-busy={loading}
+              >
+                {loading ? (
+                  <span className="flex items-center justify-center">
+                    <svg
+                      className="mr-2 h-4 w-4 animate-spin"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeDasharray="30 10"
+                      />
+                    </svg>
+                    正在登录中...
+                  </span>
+                ) : (
+                  "立即登录"
+                )}
+              </button>
+            </form>
           </div>
         </div>
       </main>
