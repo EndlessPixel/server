@@ -43,6 +43,7 @@ import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { cn } from "@/lib/utils";
 import { speech, markdownToPlainText } from "@/lib/speech";
 import { WidgetTag } from "@/components/epbot-widgets";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * 直接渲染模型输出的 Markdown（含独立行的 <widget> 标签）。
@@ -1667,7 +1668,18 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
 
             <div className="flex-1 overflow-y-auto p-2">
               {loadingModels ? (
-                <div className="py-8 text-center text-xs text-muted-foreground">加载模型中...</div>
+                <div className="space-y-3" role="status" aria-label="加载模型中">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="rounded-lg border border-foreground/10 p-3">
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-4 w-4 rounded-md" />
+                        <Skeleton className="h-4 w-40" />
+                        <Skeleton className="ml-auto h-3 w-12" />
+                      </div>
+                      <Skeleton className="mt-2 h-3 w-2/3" />
+                    </div>
+                  ))}
+                </div>
               ) : filteredModels.length === 0 ? (
                 <div className="py-8 text-center">
                   <p className="text-sm text-muted-foreground">未找到匹配的模型</p>

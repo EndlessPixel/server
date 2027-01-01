@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Star, GitBranch, Eye, Clock, Archive, Loader2, WifiOff, XCircle } from "lucide-react";
+import { Star, GitBranch, Eye, Clock, Archive, WifiOff, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Toolbar,
@@ -344,10 +344,7 @@ export function DownloadSectionLauncher({
             <div className="relative flex-1">
               <Skeleton className="h-10 w-full rounded-xl" />
             </div>
-            <Button variant="outline" disabled className="lg:w-auto">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              加载中...
-            </Button>
+            <Skeleton className="h-10 w-24 rounded-lg" />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs text-muted-foreground">排序</span>

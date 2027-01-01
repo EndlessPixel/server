@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
-  Loader2,
   AlertCircle,
   CheckCircle,
   MessageSquare,
@@ -16,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
+import { IssuesListSkeleton } from "@/components/ui/skeleton-templates";
 import { formatTimeAgo, getContrastColor } from "@/lib/format";
 
 interface GitHubIssue {
@@ -202,12 +202,7 @@ export default function GitHubIssuesList({
   const closeCnt = issues.filter((i) => i.state === "closed" && !i.pull_request).length;
   const openPRCnt = issues.filter((i) => i.state === "open" && !!i.pull_request).length;
   const totalCmt = issues.reduce((a, i) => a + i.comments, 0);
-  if (loading)
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="h-12 w-12 animate-spin text-foreground/40" />
-      </div>
-    );
+  if (loading) return <IssuesListSkeleton />;
   if (error && !issues.length)
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">

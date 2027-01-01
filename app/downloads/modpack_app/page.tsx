@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { DownloadSection } from "@/components/download-section-launcher";
 import { BackButton, HelpSection } from "@/components/help-section";
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
+import { ReleasesSkeleton } from "@/components/ui/skeleton-templates";
 
 export const metadata: Metadata = {
   title: "整合包下载工具",
@@ -43,7 +44,7 @@ export default function DownloadsPage() {
         description="下载最新版 EndlessPixel 客户端整合包。"
         actions={<BackButton href="/downloads" label="返回下载页面" />}
       />
-      <Suspense fallback={<div className="py-12 text-sm text-muted-foreground">加载中...</div>}>
+      <Suspense fallback={<ReleasesSkeleton />}>
         <DownloadSection
           title="EndlessPixel Modpack APP"
           githubApiUrl="https://api.github.com/repos/EndlessPixel/EndlessPixel-ModpackAPP/releases"

@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { MirrorConfig, DEFAULT_MIRRORS, DEFAULT_MIRROR_DOMAINS } from "@/lib/mirrors";
 import type { ParsedRelease } from "@/lib/github";
+import { ReleasesSkeleton } from "@/components/ui/skeleton-templates";
 
 // ============ 类型定义 ============
 
@@ -557,23 +558,8 @@ interface LoadingStateProps {
   className?: string;
 }
 
-export function LoadingState({
-  message = "正在加载 GitHub 数据...",
-  className = "",
-}: LoadingStateProps) {
-  return (
-    <div
-      className={`flex flex-col items-center justify-center gap-4 py-16 ${className}`}
-      role="status"
-      aria-live="polite"
-    >
-      <div
-        className="h-12 w-12 animate-spin rounded-full border-4 border-foreground/20 border-t-foreground/50"
-        aria-hidden="true"
-      />
-      <p className="text-muted-foreground">{message}</p>
-    </div>
-  );
+export function LoadingState({ className = "mb-10 space-y-6" }: LoadingStateProps) {
+  return <ReleasesSkeleton className={className} />;
 }
 
 // ============ 发布版本列表组件 ============

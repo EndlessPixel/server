@@ -19,6 +19,8 @@ import SkinViewer from "@/components/skin-viewer";
 import { GithubIcon } from "@/components/icons";
 import { AiDataConsent } from "@/components/ai-data-consent";
 import { Button } from "@/components/ui/button";
+import { ProfileSkeleton } from "@/components/ui/skeleton-templates";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -922,14 +924,7 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2Icon className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">加载中...</p>
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   /* 背包 / 末影箱 格子区块 */
@@ -1518,21 +1513,20 @@ export default function ProfilePage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">GitHub 绑定</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {githubLink === null
-                      ? "正在检查绑定状态…"
-                      : githubLink.bound
+                  {githubLink === null ? (
+                    <Skeleton className="mt-1 h-3 w-48 rounded-full" />
+                  ) : (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {githubLink.bound
                         ? `已绑定 @${githubLink.github_login ?? ""}，可直接用 GitHub 登录本账号`
                         : "未绑定：绑定后可直接用 GitHub 登录本账号"}
-                  </p>
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {githubLink === null ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
-                    检查中
-                  </span>
+                  <Skeleton className="h-8 w-24 rounded-xl" />
                 ) : githubLink.bound ? (
                   <Button
                     variant="outline"

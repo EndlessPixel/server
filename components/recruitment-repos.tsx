@@ -5,6 +5,7 @@ import { ExternalLink, GitFork, Star } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { formatCount } from "@/lib/format";
 import { RECRUITMENT_REPOS } from "@/lib/recruitment";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type RepoStat = { stars?: number; forks?: number; language?: string | null };
 
@@ -73,11 +74,23 @@ export function RecruitmentRepos() {
             <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Star className="h-3.5 w-3.5" />
-                {loading ? "…" : stat?.stars !== undefined ? formatCount(stat.stars) : "—"}
+                {loading ? (
+                  <Skeleton className="h-3 w-6 rounded-full" />
+                ) : stat?.stars !== undefined ? (
+                  formatCount(stat.stars)
+                ) : (
+                  "—"
+                )}
               </span>
               <span className="inline-flex items-center gap-1">
                 <GitFork className="h-3.5 w-3.5" />
-                {loading ? "…" : stat?.forks !== undefined ? formatCount(stat.forks) : "—"}
+                {loading ? (
+                  <Skeleton className="h-3 w-6 rounded-full" />
+                ) : stat?.forks !== undefined ? (
+                  formatCount(stat.forks)
+                ) : (
+                  "—"
+                )}
               </span>
               {stat?.language && (
                 <span className="rounded-full bg-secondary px-2 py-0.5">{stat.language}</span>

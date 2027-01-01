@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, MousePointerClick } from "lucide-react";
+import { MousePointerClick } from "lucide-react";
 import { SkinClickInteraction, type PatchableViewer } from "@/lib/skin-click-interaction";
 import { InteractAnimation } from "@/lib/interact-animation";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface SkinViewerProps {
   /** Minecraft 玩家 UUID（32 位 hex，可带连字符） */
@@ -188,8 +189,13 @@ export default function SkinViewer({
         aria-label="Minecraft 皮肤 3D 预览"
       />
       {loading && !failed && !empty && (
-        <div className="absolute inset-0 flex items-center justify-center bg-secondary/30">
-          <Loader2 className="h-6 w-6 animate-spin text-foreground/60" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-secondary/30">
+          <Skeleton className="h-10 w-10 rounded-md" />
+          <Skeleton className="h-16 w-14 rounded-md" />
+          <div className="flex gap-1">
+            <Skeleton className="h-16 w-6 rounded-md" />
+            <Skeleton className="h-16 w-6 rounded-md" />
+          </div>
         </div>
       )}
       {empty && (

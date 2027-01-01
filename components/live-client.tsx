@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { LiveContentSkeleton } from "@/components/ui/skeleton-templates";
 
 // ---------- 常量定义 ----------
 const BVID_MAP: Record<string, string> = {
@@ -248,9 +249,7 @@ export default function LiveClient() {
                   服务器的实况录像与精彩回放，回顾服务器建设、活动与社区故事。
                 </p>
               </div>
-              <div className="flex min-h-[40vh] items-center justify-center text-muted-foreground">
-                加载中...
-              </div>
+              <LiveContentSkeleton />
             </div>
           </div>
         }

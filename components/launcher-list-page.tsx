@@ -6,6 +6,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { BackButton } from "@/components/help-section";
 import { PageHeader, ContentContainer } from "@/components/page-primitives";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const SECTION_LABEL = "text-[11px] font-semibold tracking-[0.2em] text-primary uppercase";
 const SECTION_TITLE = "mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
@@ -87,6 +88,7 @@ export function LauncherListPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-xs">
+                    {loading && <Skeleton className="h-4 w-16 rounded-full" />}
                     {status === true && (
                       <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                         <span className="h-2 w-2 rounded-full bg-emerald-500" /> 可下载

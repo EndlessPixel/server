@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
+import { GalleryGridSkeleton } from "@/components/ui/skeleton-templates";
 import {
   DownloadIcon,
   ImageIcon,
@@ -279,21 +280,7 @@ function GalleryContent() {
             </div>
           </header>
 
-          {loading && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {Array(6)
-                .fill(0)
-                .map((_, i) => (
-                  <div key={i} className="animate-pulse overflow-hidden rounded-2xl bg-card">
-                    <div className="aspect-video bg-secondary" />
-                    <div className="space-y-2 p-4">
-                      <div className="h-4 w-3/4 rounded bg-secondary" />
-                      <div className="h-3 w-1/2 rounded bg-secondary" />
-                    </div>
-                  </div>
-                ))}
-            </div>
-          )}
+          {loading && <GalleryGridSkeleton />}
 
           {!loading && error && (
             <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -492,9 +479,7 @@ export default function GalleryClient() {
                 CC BY-NC-SA 4.0 协议。
               </p>
             </header>
-            <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
-              加载中...
-            </div>
+            <GalleryGridSkeleton />
           </div>
         </main>
       }

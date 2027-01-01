@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import LoginContent from "./LoginContent";
+import { LoginSkeleton } from "@/components/ui/skeleton-templates";
 
 export const metadata: Metadata = {
   title: "登录",
@@ -10,9 +11,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={<div className="flex min-h-screen items-center justify-center">加载中...</div>}
-    >
+    <Suspense fallback={<LoginSkeleton />}>
       <LoginContent />
     </Suspense>
   );

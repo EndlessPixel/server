@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Bot, Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * AI 读取玩家数据的授权开关。
@@ -72,7 +73,9 @@ export function AiDataConsent() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {loading || saving ? (
+          {loading ? (
+            <Skeleton className="h-5 w-9 rounded-full" />
+          ) : saving ? (
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
           ) : (
             <Switch checked={granted} onCheckedChange={toggle} aria-label="允许 AI 读取玩家数据" />

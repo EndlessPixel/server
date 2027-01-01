@@ -5,7 +5,6 @@ import {
   Clock,
   Server,
   CalendarClock,
-  Loader2,
   Star,
   GitFork,
   ExternalLink,
@@ -21,6 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RunningDuration } from "@/components/running-duration";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_MIRRORS, type MirrorConfig } from "@/lib/mirrors";
 import { buildZuluQuery, type ZuluPackage } from "@/lib/java-zulu";
 
@@ -279,7 +279,7 @@ function ClockWidget({ lang }: { lang: WidgetLang }) {
     });
   return (
     <WidgetShell icon={<Clock className="h-4 w-4" />} title={t.clockTitle}>
-      {now ? fmt(now) : <Loader2 className="h-4 w-4 animate-spin" />}
+      {now ? fmt(now) : <Skeleton className="inline-block h-4 w-16 align-middle" />}
       <span className="ml-1 text-xs text-muted-foreground">{t.beijingTime}</span>
     </WidgetShell>
   );
@@ -341,7 +341,7 @@ function ServerStatusWidget({ host, lang }: { host: string; lang: WidgetLang }) 
   if (state === "loading")
     return (
       <WidgetShell icon={<Server className="h-4 w-4" />} title={`${t.serverStatus} · ${host}`}>
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Skeleton className="h-4 w-32" />
       </WidgetShell>
     );
 
@@ -472,7 +472,10 @@ function JavaDownloadWidget({
       title={`${t.zuluDownloadTitle} · ${label}`}
     >
       {state === "loading" ? (
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-3 w-24" />
+        </div>
       ) : pkg?.download_url ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
@@ -632,7 +635,7 @@ function StickerWidget({ id, lang }: { id?: string; lang: WidgetLang }) {
         <div className="relative h-full w-full">
           {state === "loading" && (
             <div className="absolute inset-0 grid place-items-center">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Skeleton className="h-full w-full rounded-xl" />
             </div>
           )}
           <img
@@ -770,7 +773,10 @@ function GithubRepoWidget({ repo, lang }: { repo: string; lang: WidgetLang }) {
   if (state === "loading") {
     return (
       <WidgetShell icon={<Star className="h-4 w-4" />} title={title}>
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-3 w-24" />
+        </div>
       </WidgetShell>
     );
   }
@@ -871,7 +877,7 @@ function ServerPingWidget({ host, lang }: { host?: string; lang: WidgetLang }) {
   if (state === "loading")
     return (
       <WidgetShell icon={<Signal className="h-4 w-4" />} title={`${t.networkLatency} · ${host}`}>
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Skeleton className="h-4 w-24" />
       </WidgetShell>
     );
 
@@ -973,7 +979,13 @@ function QQGroupWidget({ number, lang }: { number: string; lang: WidgetLang }) {
   if (state === "loading")
     return (
       <WidgetShell icon={<MessageCircle className="h-4 w-4" />} title={t.officialQqGroup}>
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3 w-16" />
+          </div>
+        </div>
       </WidgetShell>
     );
 
@@ -1114,7 +1126,10 @@ function ModpackLatestWidget({
   if (state === "loading")
     return (
       <WidgetShell icon={<Package className="h-4 w-4" />} title={t.officialModpack}>
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-3 w-40" />
+        </div>
       </WidgetShell>
     );
 
@@ -1259,7 +1274,10 @@ function DiscordWidget({ lang }: { lang: WidgetLang }) {
   if (state === "loading")
     return (
       <WidgetShell icon={<MessageCircle className="h-4 w-4" />} title={t.officialDiscord}>
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+          <Skeleton className="h-4 w-28" />
+        </div>
       </WidgetShell>
     );
 

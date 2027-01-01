@@ -456,9 +456,9 @@ export default function McServerStatusPage() {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2 rounded-xl bg-secondary/50 p-3 text-muted-foreground">
-                <Loader2 size={16} className="shrink-0 animate-spin" />
-                <span className="text-sm">获取IP中…</span>
+              <div className="flex items-center gap-2 rounded-xl bg-secondary/50 p-3 md:col-span-2">
+                <Wifi size={16} className="shrink-0 text-foreground/40" />
+                <Skeleton className="h-4 w-56" />
               </div>
             )}
           </div>

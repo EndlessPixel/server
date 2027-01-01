@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { intervalToDuration } from "date-fns";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const START_DATE = new Date(2024, 8, 16);
 const UPDATE_INTERVAL = 1000;
@@ -107,9 +108,13 @@ export function RunningDuration({
 
   if (!isClient) {
     return (
-      <p className={`font-bold text-inherit opacity-60 ${sizeClasses[size]} ${className}`}>
-        {DURATION_TEXT[lang].loading}
-      </p>
+      <div
+        className={`flex items-center gap-2 ${className}`}
+        role="status"
+        aria-label={DURATION_TEXT[lang].loading}
+      >
+        <Skeleton className={`h-[1em] w-28 bg-current/15 ${sizeClasses[size]}`} />
+      </div>
     );
   }
 

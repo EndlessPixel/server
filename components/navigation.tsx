@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ElementType } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
@@ -258,7 +259,7 @@ function ExplorerBar() {
             className={`mx-auto max-w-[40%] cursor-pointer truncate py-2 text-center text-xs whitespace-normal text-muted-foreground transition-all hover:text-foreground ${isFlickering ? "animate-pulse opacity-50" : ""} `}
           >
             {isSayingLoading ? (
-              <span className="animate-pulse"></span>
+              <Skeleton className="mx-auto h-3 w-40 rounded-full" />
             ) : (
               <motion.span
                 initial={{ opacity: 0 }}

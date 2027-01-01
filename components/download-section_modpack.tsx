@@ -10,13 +10,13 @@ import {
   ReleaseGrid,
   Toolbar,
   MirrorFooter,
-  LoadingState,
   useReleaseFilter,
   usePagination,
   compareSemanticVersions,
   GitHubRelease,
   ParsedRelease,
 } from "@/components/download-base";
+import { ReleasesSkeleton } from "@/components/ui/skeleton-templates";
 import { githubProxyUrl, parseGitHubRelease } from "@/lib/github";
 
 type Branch = "main" | "real";
@@ -87,7 +87,7 @@ export function DownloadSectionModpack() {
   const filtered = useReleaseFilter(releases, search, sortBy, sortOrder, activeBranch);
   const { total, paged } = usePagination(filtered, page, PER_PAGE);
 
-  if (loading) return <LoadingState message="正在加载模组包数据..." />;
+  if (loading) return <ReleasesSkeleton />;
 
   return (
     <section className="mb-10 space-y-6" aria-label="模组包下载区域">
