@@ -77,7 +77,7 @@ export function LoginSkeleton() {
   );
 }
 
-// 个人中心骨架屏（头部 + 账号卡 + 绑定卡 + 标签栏 + 基本信息面板）
+// 个人中心骨架屏（头部 + 左侧用户卡/分组导航 + 右侧内容卡）
 export function ProfileSkeleton() {
   return (
     <SkeletonScreen className="min-h-screen bg-background">
@@ -88,54 +88,51 @@ export function ProfileSkeleton() {
           <Skeleton className="mt-3 h-4 w-64" />
         </header>
 
-        <div className="rounded-3xl border border-primary/25 bg-card p-6 shadow-sm">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <Skeleton className="h-16 w-16 shrink-0 rounded-2xl sm:h-20 sm:w-20" />
-            <div className="min-w-0">
-              <Skeleton className="h-6 w-32" />
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Skeleton className="h-5 w-20 rounded-full" />
-                <Skeleton className="h-4 w-16" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+          <aside className="min-w-0">
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-foreground/10 bg-card p-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-12 w-12 shrink-0 rounded-2xl" />
+                  <div className="min-w-0 space-y-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-16 rounded-full" />
+                  </div>
+                </div>
+                <Skeleton className="mt-3 h-3 w-20" />
+                <Skeleton className="mt-3 h-8 w-full rounded-xl" />
+              </div>
+
+              <div className="rounded-2xl border border-foreground/10 bg-card p-1.5 shadow-sm">
+                <div className="flex gap-1 overflow-hidden lg:flex-col lg:gap-1.5 lg:p-1">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <Skeleton key={i} className="h-9 w-24 shrink-0 rounded-xl lg:w-full" />
+                  ))}
+                </div>
               </div>
             </div>
-            <Skeleton className="ml-auto hidden h-8 w-24 shrink-0 rounded-xl sm:block" />
-          </div>
-        </div>
+          </aside>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-foreground/10 bg-card px-6 py-4 shadow-sm">
-          <div className="flex min-w-0 items-center gap-3">
-            <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
-            <div className="min-w-0 space-y-2">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-3 w-56 max-w-[50vw]" />
-            </div>
-          </div>
-          <Skeleton className="h-8 w-24 shrink-0 rounded-xl" />
-        </div>
-
-        <div className="mt-6 grid grid-cols-5 gap-1.5 rounded-2xl bg-secondary/50 p-1.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-9 rounded-xl" />
-          ))}
-        </div>
-
-        <div className="mt-6 rounded-2xl border border-foreground/10 bg-card p-6 shadow-sm">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="mt-3 h-8 w-40" />
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
-            <div className="space-y-4">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between gap-4 border-b border-foreground/5 pb-3 last:border-0"
-                >
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-4 w-32" />
+          <div className="min-w-0">
+            <div className="rounded-2xl border border-foreground/10 bg-card p-6 shadow-sm">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="mt-3 h-8 w-40" />
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+                <div className="space-y-4">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between gap-4 border-b border-foreground/5 pb-3 last:border-0"
+                    >
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-4 w-32" />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="flex justify-center">
-              <Skeleton className="h-[360px] w-[280px] rounded-xl" />
+                <div className="flex justify-center">
+                  <Skeleton className="h-[360px] w-[280px] rounded-xl" />
+                </div>
+              </div>
             </div>
           </div>
         </div>

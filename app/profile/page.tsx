@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef, type ReactNode } from "react";
+import React, { Suspense, useState, useEffect, useRef, type ReactNode } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   UserIcon,
   ShieldIcon,
@@ -12,6 +13,8 @@ import {
   PackageIcon,
   DatabaseIcon,
   InfoIcon,
+  BarChart3Icon,
+  TrophyIcon,
 } from "lucide-react";
 import { getEnchantmentDisplayName } from "@/lib/enchantments";
 import { getItemDisplayName, getEntityDisplayName } from "@/lib/items";
@@ -46,6 +49,10 @@ const SEGMENT_ITEM =
   "rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
 const SEGMENT_ACTIVE = "bg-card text-foreground shadow-sm";
 const SEGMENT_IDLE = "text-muted-foreground hover:text-foreground hover:bg-secondary/60";
+
+/** 个人中心标签页（通过 ?tab=xxx 同步到地址栏，可刷新、可分享、可前进后退） */
+const PROFILE_TABS = ["info", "inventory", "ender", "stats", "achievements", "github"] as const;
+type ProfileTab = (typeof PROFILE_TABS)[number];
 
 /* ---------- 类型定义 ---------- */
 interface InventoryItem {
@@ -733,7 +740,7 @@ const Pager = ({
 );
 
 /* ---------- 页面组件 ---------- */
-export default function ProfilePage() {
+function ProfileContent() {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -748,14 +755,21 @@ export default function ProfilePage() {
   const [githubNotice, setGithubNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(
     null,
   );
-  const [activeTab, setActiveTab] = useState<
-    "info" | "inventory" | "ender" | "stats" | "achievements"
-  >("info");
   // 皮肤预览来源：官服（正版 UUID）或 LittleSkin（按角色名查）
   const [skinSource, setSkinSource] = useState<"auto" | "littleskin">("auto");
   const [littleSkinInput, setLittleSkinInput] = useState("");
   const [littleSkinName, setLittleSkinName] = useState("");
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab: ProfileTab = (PROFILE_TABS as readonly string[]).includes(tabParam ?? "")
+    ? (tabParam as ProfileTab)
+    : "info";
+  const tabHref = (tab: ProfileTab) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", tab);
+    return `/profile?${params.toString()}`;
+  };
 
   useEffect(() => {
     const fetchUserInfo = async () => {
@@ -1405,12 +1419,22 @@ export default function ProfilePage() {
     );
   };
 
-  const tabs: { id: typeof activeTab; label: string }[] = [
-    { id: "info", label: "基础信息" },
-    { id: "inventory", label: "背包" },
-    { id: "ender", label: "末影箱" },
-    { id: "stats", label: "统计信息" },
-    { id: "achievements", label: "成就" },
+  const tabs: {
+    id: ProfileTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    group: "account" | "game";
+  }[] = [
+    { id: "info", label: "基础信息", icon: UserIcon, group: "account" },
+    { id: "github", label: "GitHub 绑定", icon: GithubIcon, group: "account" },
+    { id: "inventory", label: "背包", icon: PackageIcon, group: "game" },
+    { id: "ender", label: "末影箱", icon: DatabaseIcon, group: "game" },
+    { id: "stats", label: "统计信息", icon: BarChart3Icon, group: "game" },
+    { id: "achievements", label: "成就", icon: TrophyIcon, group: "game" },
+  ];
+  const tabGroups = [
+    { label: "账户", items: tabs.filter((tab) => tab.group === "account") },
+    { label: "游戏数据", items: tabs.filter((tab) => tab.group === "game") },
   ];
 
   return (
@@ -1464,336 +1488,377 @@ export default function ProfilePage() {
           </div>
         )}
 
+        {githubNotice && (
+          <div
+            className={`mb-4 rounded-2xl border px-4 py-2.5 text-sm ${
+              githubNotice.kind === "ok"
+                ? "border-primary/25 bg-primary/5 text-primary"
+                : "border-destructive/20 bg-destructive/5 text-destructive"
+            }`}
+          >
+            {githubNotice.text}
+          </div>
+        )}
+
         {userInfo && (
-          <>
-            {/* 顶部常驻：头像 + 用户名 */}
-            <div className="rounded-3xl border border-primary/25 bg-card p-6 shadow-sm">
-              <div className="flex items-center gap-4 sm:gap-5">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-2xl font-bold text-primary sm:h-20 sm:w-20 sm:text-3xl">
-                  {userInfo.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <h2 className="truncate text-xl font-bold text-foreground sm:text-2xl">
-                    {userInfo.name}
-                  </h2>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center gap-1 ${CHIP}`}>
-                      <ShieldIcon className="h-3 w-3" />
-                      普通用户
-                    </span>
-                    {userInfo.ban && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-0.5 text-[11px] font-medium text-destructive">
-                        <BanIcon className="h-3 w-3" />
-                        已封禁
-                      </span>
-                    )}
-                    <span className="text-xs text-muted-foreground">
-                      注册 {getDaysSince(userInfo.createdAt)} 天
-                    </span>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+            {/* 左侧栏：用户摘要 + 分组导航 */}
+            <aside className="min-w-0">
+              <div className="space-y-4 lg:sticky lg:top-24">
+                <div className="rounded-2xl border border-foreground/10 bg-card p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-bold text-primary">
+                      {userInfo.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="truncate text-sm font-bold text-foreground">
+                        {userInfo.name}
+                      </h2>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className={`inline-flex items-center gap-1 ${CHIP}`}>
+                          <ShieldIcon className="h-3 w-3" />
+                          普通用户
+                        </span>
+                        {userInfo.ban && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-0.5 text-[11px] font-medium text-destructive">
+                            <BanIcon className="h-3 w-3" />
+                            已封禁
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLogout}
-                  className="ml-auto hidden shrink-0 rounded-xl sm:inline-flex"
-                >
-                  <LogOutIcon className="h-4 w-4" />
-                  退出登录
-                </Button>
-              </div>
-            </div>
-
-            {/* GitHub 绑定 */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-foreground/10 bg-card px-6 py-4 shadow-sm">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-foreground">
-                  <GithubIcon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">GitHub 绑定</p>
-                  {githubLink === null ? (
-                    <Skeleton className="mt-1 h-3 w-48 rounded-full" />
-                  ) : (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {githubLink.bound
-                        ? `已绑定 @${githubLink.github_login ?? ""}，可直接用 GitHub 登录本账号`
-                        : "未绑定：绑定后可直接用 GitHub 登录本账号"}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {githubLink === null ? (
-                  <Skeleton className="h-8 w-24 rounded-xl" />
-                ) : githubLink.bound ? (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    注册 {getDaysSince(userInfo.createdAt)} 天
+                  </p>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-xl"
-                    onClick={handleUnbindGithub}
-                    disabled={githubBusy}
+                    onClick={handleLogout}
+                    className="mt-3 w-full rounded-xl"
                   >
-                    {githubBusy && <Loader2Icon className="h-3.5 w-3.5 animate-spin" />}
-                    解绑
+                    <LogOutIcon className="h-4 w-4" />
+                    退出登录
                   </Button>
-                ) : (
-                  <Button asChild size="sm" className="rounded-xl">
-                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 需要整页跳转到 OAuth 路由，不能用客户端路由 */}
-                    <a href="/api/auth/github?mode=bind">绑定 GitHub</a>
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {githubNotice && (
-              <div
-                className={`mt-3 rounded-2xl border px-4 py-2.5 text-sm ${
-                  githubNotice.kind === "ok"
-                    ? "border-primary/25 bg-primary/5 text-primary"
-                    : "border-destructive/20 bg-destructive/5 text-destructive"
-                }`}
-              >
-                {githubNotice.text}
-              </div>
-            )}
-
-            {/* 选项卡导航 */}
-            <nav
-              aria-label="个人中心导航"
-              className="mt-6 grid grid-cols-5 gap-1.5 rounded-2xl bg-secondary/50 p-1.5"
-            >
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-current={activeTab === tab.id ? "page" : undefined}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-xl px-1 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none sm:px-3 sm:text-sm ${
-                    activeTab === tab.id
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-
-            {/* 选项卡内容 */}
-            {activeTab === "info" && (
-              <div className={`mt-6 ${PANEL_CARD}`}>
-                <div className="mb-6">
-                  <p className={SECTION_LABEL}>01 / Profile</p>
-                  <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                    <UserIcon className="h-5 w-5 text-primary" />
-                    基本信息
-                  </h3>
                 </div>
 
-                {/* 双栏：电脑端左信息、右皮肤；手机端单栏（信息在上、皮肤在下） */}
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
-                  {/* 左栏：基础信息 */}
-                  <div className="min-w-0">
-                    <div className="divide-y divide-foreground/10 border-y border-foreground/10">
-                      {[
-                        ["用户名", userInfo.name],
-                        [
-                          "UUID",
-                          <span key="uuid" className="font-mono text-xs break-all">
-                            {userInfo.uuid}
-                          </span>,
-                        ],
-                        [
-                          "最后登录 IP",
-                          <span key="ip" className="font-mono text-xs">
-                            {userInfo.ip}
-                          </span>,
-                        ],
-                        ["最后登录地点", userInfo.ipLocation],
-                        ["注册时间", formatTime(userInfo.createdAt)],
-                        [
-                          "最后登录",
-                          <>
-                            <span>{getRelativeTime(userInfo.lastActive)}</span>
-                            <p className="text-xs text-muted-foreground">
-                              {formatTime(userInfo.lastActive)}
-                            </p>
-                          </>,
-                        ],
-                      ].map(([label, value], idx) => (
-                        <div
-                          key={idx}
-                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3"
-                        >
-                          <span className="text-sm text-muted-foreground">{label}</span>
-                          <span className="text-right text-sm font-medium text-foreground">
-                            {value}
-                          </span>
-                        </div>
-                      ))}
-                      {(() => {
-                        const extracted = extractTotalExpFromNbt(userInfo.nbt);
-                        const totalExp = extracted === undefined ? NaN : Number(extracted);
-                        if (extracted === undefined || Number.isNaN(totalExp)) {
+                <nav
+                  aria-label="个人中心导航"
+                  className="rounded-2xl border border-foreground/10 bg-card p-1.5 shadow-sm"
+                >
+                  <div className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0 lg:overflow-visible lg:p-1">
+                    {tabGroups.map((group, groupIndex) => (
+                      <div
+                        key={group.label}
+                        className={`flex shrink-0 gap-1 lg:block ${
+                          groupIndex > 0
+                            ? "lg:mt-3 lg:border-t lg:border-foreground/10 lg:pt-3"
+                            : ""
+                        }`}
+                      >
+                        <p className="hidden px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground lg:block">
+                          {group.label}
+                        </p>
+                        {group.items.map((tab) => {
+                          const Icon = tab.icon;
+                          const active = activeTab === tab.id;
                           return (
-                            <div className="flex items-center justify-between py-3">
-                              <span className="text-sm text-muted-foreground">经验等级</span>
-                              <span className="text-sm text-muted-foreground">无经验数据</span>
-                            </div>
+                            <Link
+                              key={tab.id}
+                              href={tabHref(tab.id)}
+                              scroll={false}
+                              aria-current={active ? "page" : undefined}
+                              className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none ${
+                                active
+                                  ? "bg-primary/10 text-primary"
+                                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                              }`}
+                            >
+                              <Icon className="h-4 w-4 shrink-0" />
+                              {tab.label}
+                            </Link>
                           );
-                        }
-                        const level = getLevelByTotalExp(totalExp);
-                        return (
-                          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3">
-                            <span className="text-sm text-muted-foreground">经验等级</span>
-                            <span className="text-right text-sm font-medium text-foreground tabular-nums">
-                              Lv.{level}
-                              <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                总经验 {formatNumber(totalExp)}
-                              </span>
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </nav>
+              </div>
+            </aside>
+
+            {/* 右侧内容区：当前标签页 */}
+            <div className="min-w-0">
+              {activeTab === "info" && (
+                <div className={PANEL_CARD}>
+                  <div className="mb-6">
+                    <p className={SECTION_LABEL}>01 / Profile</p>
+                    <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                      <UserIcon className="h-5 w-5 text-primary" />
+                      基本信息
+                    </h3>
+                  </div>
+
+                  {/* 双栏：电脑端左信息、右皮肤；手机端单栏（信息在上、皮肤在下） */}
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+                    {/* 左栏：基础信息 */}
+                    <div className="min-w-0">
+                      <div className="divide-y divide-foreground/10 border-y border-foreground/10">
+                        {[
+                          ["用户名", userInfo.name],
+                          [
+                            "UUID",
+                            <span key="uuid" className="font-mono text-xs break-all">
+                              {userInfo.uuid}
+                            </span>,
+                          ],
+                          [
+                            "最后登录 IP",
+                            <span key="ip" className="font-mono text-xs">
+                              {userInfo.ip}
+                            </span>,
+                          ],
+                          ["最后登录地点", userInfo.ipLocation],
+                          ["注册时间", formatTime(userInfo.createdAt)],
+                          [
+                            "最后登录",
+                            <>
+                              <span>{getRelativeTime(userInfo.lastActive)}</span>
+                              <p className="text-xs text-muted-foreground">
+                                {formatTime(userInfo.lastActive)}
+                              </p>
+                            </>,
+                          ],
+                        ].map(([label, value], idx) => (
+                          <div
+                            key={idx}
+                            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3"
+                          >
+                            <span className="text-sm text-muted-foreground">{label}</span>
+                            <span className="text-right text-sm font-medium text-foreground">
+                              {value}
                             </span>
                           </div>
-                        );
-                      })()}
-
-                      {/* QQ */}
-                      <div className="flex items-center justify-between gap-4 py-3">
-                        <span className="text-sm text-muted-foreground">QQ 绑定</span>
-                        {userInfo.qq ? (
-                          <div className="flex min-w-0 items-center gap-3">
-                            <img
-                              src={`https://q.qlogo.cn/g?b=qq&nk=${userInfo.qq.uuid}&s=640`}
-                              alt="QQ头像"
-                              className="h-8 w-8 shrink-0 rounded-full border border-foreground/10"
-                              onError={(e) =>
-                                ((e.target as HTMLImageElement).style.display = "none")
-                              }
-                            />
-                            <div className="min-w-0 text-right">
-                              <span className="block truncate text-sm font-medium text-foreground">
-                                {userInfo.qq.name || userInfo.qq.uuid}
+                        ))}
+                        {(() => {
+                          const extracted = extractTotalExpFromNbt(userInfo.nbt);
+                          const totalExp = extracted === undefined ? NaN : Number(extracted);
+                          if (extracted === undefined || Number.isNaN(totalExp)) {
+                            return (
+                              <div className="flex items-center justify-between py-3">
+                                <span className="text-sm text-muted-foreground">经验等级</span>
+                                <span className="text-sm text-muted-foreground">无经验数据</span>
+                              </div>
+                            );
+                          }
+                          const level = getLevelByTotalExp(totalExp);
+                          return (
+                            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-3">
+                              <span className="text-sm text-muted-foreground">经验等级</span>
+                              <span className="text-right text-sm font-medium text-foreground tabular-nums">
+                                Lv.{level}
+                                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                  总经验 {formatNumber(totalExp)}
+                                </span>
                               </span>
-                              <p className="text-xs text-muted-foreground">
-                                QQ号: {userInfo.qq.uuid}
-                              </p>
                             </div>
-                          </div>
-                        ) : (
-                          <span className="text-sm text-muted-foreground">未绑定</span>
-                        )}
-                      </div>
+                          );
+                        })()}
 
-                      {/* 封禁状态 */}
-                      <div className="flex items-center justify-between py-3">
-                        <span className="text-sm text-muted-foreground">封禁状态</span>
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            userInfo.ban
-                              ? "bg-destructive/10 text-destructive"
-                              : "bg-primary/10 text-primary"
-                          }`}
-                        >
-                          {userInfo.ban ? "已封禁" : "正常"}
-                        </span>
+                        {/* QQ */}
+                        <div className="flex items-center justify-between gap-4 py-3">
+                          <span className="text-sm text-muted-foreground">QQ 绑定</span>
+                          {userInfo.qq ? (
+                            <div className="flex min-w-0 items-center gap-3">
+                              <img
+                                src={`https://q.qlogo.cn/g?b=qq&nk=${userInfo.qq.uuid}&s=640`}
+                                alt="QQ头像"
+                                className="h-8 w-8 shrink-0 rounded-full border border-foreground/10"
+                                onError={(e) =>
+                                  ((e.target as HTMLImageElement).style.display = "none")
+                                }
+                              />
+                              <div className="min-w-0 text-right">
+                                <span className="block truncate text-sm font-medium text-foreground">
+                                  {userInfo.qq.name || userInfo.qq.uuid}
+                                </span>
+                                <p className="text-xs text-muted-foreground">
+                                  QQ号: {userInfo.qq.uuid}
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">未绑定</span>
+                          )}
+                        </div>
+
+                        {/* 封禁状态 */}
+                        <div className="flex items-center justify-between py-3">
+                          <span className="text-sm text-muted-foreground">封禁状态</span>
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              userInfo.ban
+                                ? "bg-destructive/10 text-destructive"
+                                : "bg-primary/10 text-primary"
+                            }`}
+                          >
+                            {userInfo.ban ? "已封禁" : "正常"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 右栏：3D 皮肤预览（电脑端在右侧，手机端自动落到底部） */}
+                    <div className="flex justify-center md:sticky md:top-24 md:justify-start">
+                      <div className="w-full max-w-xs rounded-2xl border border-foreground/10 bg-secondary/30 p-4">
+                        {/* 用角色名查而不是 UUID：离线认证模式（LittleSkin 之类）的 UUID
+                          是按名字哈希生成的，在各家皮肤站上都不存在，拿它去查必然空手而归。
+                          角色名在正版与 LittleSkin 两边都能用。 */}
+                        <SkinViewer
+                          name={skinSource === "auto" ? userInfo.name : littleSkinName || undefined}
+                          source={skinSource}
+                          width={280}
+                          height={360}
+                        />
+                        <p className="mt-3 text-center text-xs text-muted-foreground">
+                          {skinSource === "auto"
+                            ? "你的 Minecraft 皮肤（3D 立体预览）"
+                            : "LittleSkin 角色皮肤（3D 立体预览）"}
+                        </p>
+
+                        {/* 皮肤来源切换：官服用登录账号的 UUID，LittleSkin 需要角色名 */}
+                        <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-secondary/60 p-1 text-xs">
+                          {(
+                            [
+                              { key: "auto", label: "官服" },
+                              { key: "littleskin", label: "LittleSkin" },
+                            ] as const
+                          ).map((option) => (
+                            <button
+                              key={option.key}
+                              type="button"
+                              onClick={() => setSkinSource(option.key)}
+                              aria-pressed={skinSource === option.key}
+                              className={`flex-1 rounded-lg px-2 py-1.5 font-medium transition-colors ${
+                                skinSource === option.key
+                                  ? "bg-card text-foreground shadow-sm"
+                                  : "text-muted-foreground hover:text-foreground"
+                              }`}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {skinSource === "littleskin" && (
+                          <div className="mt-2 flex gap-1.5">
+                            <input
+                              value={littleSkinInput}
+                              onChange={(event) => setLittleSkinInput(event.target.value)}
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                  setLittleSkinName(littleSkinInput.trim());
+                                }
+                              }}
+                              placeholder="LittleSkin 角色名"
+                              aria-label="LittleSkin 角色名"
+                              className="min-w-0 flex-1 rounded-lg border border-foreground/10 bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
+                            />
+                            <Button
+                              size="xs"
+                              className="shrink-0 rounded-lg"
+                              onClick={() => setLittleSkinName(littleSkinInput.trim())}
+                            >
+                              查看
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  {/* 右栏：3D 皮肤预览（电脑端在右侧，手机端自动落到底部） */}
-                  <div className="flex justify-center md:sticky md:top-24 md:justify-start">
-                    <div className="w-full max-w-xs rounded-2xl border border-foreground/10 bg-secondary/30 p-4">
-                      {/* 用角色名查而不是 UUID：离线认证模式（LittleSkin 之类）的 UUID
-                          是按名字哈希生成的，在各家皮肤站上都不存在，拿它去查必然空手而归。
-                          角色名在正版与 LittleSkin 两边都能用。 */}
-                      <SkinViewer
-                        name={skinSource === "auto" ? userInfo.name : littleSkinName || undefined}
-                        source={skinSource}
-                        width={280}
-                        height={360}
-                      />
-                      <p className="mt-3 text-center text-xs text-muted-foreground">
-                        {skinSource === "auto"
-                          ? "你的 Minecraft 皮肤（3D 立体预览）"
-                          : "LittleSkin 角色皮肤（3D 立体预览）"}
-                      </p>
+                  <AiDataConsent />
+                </div>
+              )}
 
-                      {/* 皮肤来源切换：官服用登录账号的 UUID，LittleSkin 需要角色名 */}
-                      <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-secondary/60 p-1 text-xs">
-                        {(
-                          [
-                            { key: "auto", label: "官服" },
-                            { key: "littleskin", label: "LittleSkin" },
-                          ] as const
-                        ).map((option) => (
-                          <button
-                            key={option.key}
-                            type="button"
-                            onClick={() => setSkinSource(option.key)}
-                            aria-pressed={skinSource === option.key}
-                            className={`flex-1 rounded-lg px-2 py-1.5 font-medium transition-colors ${
-                              skinSource === option.key
-                                ? "bg-card text-foreground shadow-sm"
-                                : "text-muted-foreground hover:text-foreground"
-                            }`}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
+              {activeTab === "github" && (
+                <div className={PANEL_CARD}>
+                  <div className="mb-6">
+                    <p className={SECTION_LABEL}>06 / Account</p>
+                    <h3 className="mt-2 flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                      <GithubIcon className="h-5 w-5 text-primary" />
+                      GitHub 绑定
+                    </h3>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      绑定后可直接使用 GitHub 登录本账号；每个玩家账号仅支持绑定一个 GitHub 账号。
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-foreground/10 bg-secondary/30 px-4 py-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-card text-foreground">
+                        <GithubIcon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        {githubLink === null ? (
+                          <Skeleton className="h-4 w-40 rounded-full" />
+                        ) : (
+                          <p className="truncate text-sm font-medium text-foreground">
+                            {githubLink.bound
+                              ? `已绑定 @${githubLink.github_login ?? ""}`
+                              : "尚未绑定 GitHub 账号"}
+                          </p>
+                        )}
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {githubLink?.bound
+                            ? "可直接使用 GitHub 登录本账号"
+                            : "绑定后可直接使用 GitHub 登录本账号"}
+                        </p>
                       </div>
-
-                      {skinSource === "littleskin" && (
-                        <div className="mt-2 flex gap-1.5">
-                          <input
-                            value={littleSkinInput}
-                            onChange={(event) => setLittleSkinInput(event.target.value)}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter") {
-                                setLittleSkinName(littleSkinInput.trim());
-                              }
-                            }}
-                            placeholder="LittleSkin 角色名"
-                            aria-label="LittleSkin 角色名"
-                            className="min-w-0 flex-1 rounded-lg border border-foreground/10 bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none"
-                          />
-                          <Button
-                            size="xs"
-                            className="shrink-0 rounded-lg"
-                            onClick={() => setLittleSkinName(littleSkinInput.trim())}
-                          >
-                            查看
-                          </Button>
-                        </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {githubLink === null ? (
+                        <Skeleton className="h-8 w-24 rounded-xl" />
+                      ) : githubLink.bound ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="rounded-xl"
+                          onClick={handleUnbindGithub}
+                          disabled={githubBusy}
+                        >
+                          {githubBusy && <Loader2Icon className="h-3.5 w-3.5 animate-spin" />}
+                          解绑
+                        </Button>
+                      ) : (
+                        <Button asChild size="sm" className="rounded-xl">
+                          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 需要整页跳转到 OAuth 路由，不能用客户端路由 */}
+                          <a href="/api/auth/github?mode=bind">绑定 GitHub</a>
+                        </Button>
                       )}
                     </div>
                   </div>
                 </div>
+              )}
 
-                <AiDataConsent />
-              </div>
-            )}
+              {activeTab === "inventory" && <InventoryPanel items={userInfo.inventory} showArmor />}
 
-            {activeTab === "inventory" && <InventoryPanel items={userInfo.inventory} showArmor />}
+              {activeTab === "ender" && <InventoryPanel items={userInfo.enderItems} />}
 
-            {activeTab === "ender" && <InventoryPanel items={userInfo.enderItems} />}
+              {activeTab === "stats" && <StatsPanel />}
 
-            {activeTab === "stats" && <StatsPanel />}
-
-            {activeTab === "achievements" && <AchievementsPanel />}
-
-            {/* 移动端退出登录按钮 */}
-            <Button
-              variant="outline"
-              onClick={handleLogout}
-              className="mt-6 w-full rounded-xl sm:hidden"
-            >
-              <LogOutIcon className="h-4 w-4" />
-              退出登录
-            </Button>
-          </>
+              {activeTab === "achievements" && <AchievementsPanel />}
+            </div>
+          </div>
         )}
       </main>
     </div>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<ProfileSkeleton />}>
+      <ProfileContent />
+    </Suspense>
   );
 }

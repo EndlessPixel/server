@@ -17,7 +17,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.endlesspixel.c
 const REDIRECT_URI = `${SITE_URL}/api/auth/github/callback`;
 
 const bindErrorTarget = (message: string) =>
-  `/profile?github=error&message=${encodeURIComponent(message)}`;
+  `/profile?tab=github&github=error&message=${encodeURIComponent(message)}`;
 
 /**
  * GET /api/auth/github/callback
@@ -115,14 +115,14 @@ export async function GET(request: NextRequest) {
     if (mode === "bind") {
       const playerName = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
       if (!playerName || isGithubIndependentName(playerName)) {
-        return fail("/login?error=github_bind_session&redirect=%2Fprofile");
+        return fail("/login?error=github_bind_session&redirect=%2Fprofile%3Ftab%3Dgithub");
       }
 
       const result = await bindGithub(githubId, login, playerName);
       if (!result.ok) {
         return fail(bindErrorTarget(result.message));
       }
-      return fail("/profile?github=bound");
+      return fail("/profile?tab=github&github=bound");
     }
 
     // 3b. 登录模式：按 GitHub 用户 ID 查绑定关系
