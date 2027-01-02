@@ -38,7 +38,7 @@ import {
   Users,
 } from "lucide-react";
 import { ModelIcon } from "@/components/model-icon";
-import { MODEL_CHANNELS, type ModelChannelId } from "@/lib/model-channels";
+import { MODEL_CHANNELS, MODEL_CHANNEL_IDS, type ModelChannelId } from "@/lib/model-channels";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { cn } from "@/lib/utils";
 import { speech, markdownToPlainText } from "@/lib/speech";
@@ -1694,67 +1694,63 @@ export const EPBotChat = ({ isOpen, onClose, className }: EPBotChatProps) => {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {(
-                    ["huancheng", "siliconflow", "v36", "free2048", "openrouter"] as ModelChannelId[]
-                  ).map(
-                    (channel, index) => {
-                      const list = filteredModels.filter((m) => m.channel === channel);
-                      if (list.length === 0) return null;
-                      return (
-                        <section key={channel}>
-                          <div className="flex items-baseline gap-2 px-2 py-1.5">
-                            <span className="font-mono text-[11px] text-primary">0{index + 1}</span>
-                            <h5 className="text-xs font-semibold text-foreground">
-                              {MODEL_CHANNELS[channel].label}
-                            </h5>
-                            <span className="text-[11px] text-muted-foreground">{list.length}</span>
-                          </div>
-                          <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
-                            {list.map((model) => (
-                              <li key={model.id}>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    handleModelChange(model.id);
-                                    setShowModelPanel(false);
-                                  }}
-                                  className={cn(
-                                    "flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors",
-                                    selectedModel === model.id
-                                      ? "bg-secondary"
-                                      : "hover:bg-secondary/60",
-                                  )}
-                                >
-                                  <ModelIcon modelId={model.id} size={16} />
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      <span className="truncate text-sm font-medium text-foreground">
-                                        {model.name}
+                  {MODEL_CHANNEL_IDS.map((channel, index) => {
+                    const list = filteredModels.filter((m) => m.channel === channel);
+                    if (list.length === 0) return null;
+                    return (
+                      <section key={channel}>
+                        <div className="flex items-baseline gap-2 px-2 py-1.5">
+                          <span className="font-mono text-[11px] text-primary">0{index + 1}</span>
+                          <h5 className="text-xs font-semibold text-foreground">
+                            {MODEL_CHANNELS[channel].label}
+                          </h5>
+                          <span className="text-[11px] text-muted-foreground">{list.length}</span>
+                        </div>
+                        <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
+                          {list.map((model) => (
+                            <li key={model.id}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleModelChange(model.id);
+                                  setShowModelPanel(false);
+                                }}
+                                className={cn(
+                                  "flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors",
+                                  selectedModel === model.id
+                                    ? "bg-secondary"
+                                    : "hover:bg-secondary/60",
+                                )}
+                              >
+                                <ModelIcon modelId={model.id} size={16} />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="truncate text-sm font-medium text-foreground">
+                                      {model.name}
+                                    </span>
+                                    {model.recommended && (
+                                      <span className="text-[10px] text-primary">推荐</span>
+                                    )}
+                                    {model.quotaNote && (
+                                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
+                                        ￥1000 共享额度
                                       </span>
-                                      {model.recommended && (
-                                        <span className="text-[10px] text-primary">推荐</span>
-                                      )}
-                                      {model.quotaNote && (
-                                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
-                                          ￥1000 共享额度
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="truncate font-mono text-[11px] text-muted-foreground">
-                                      {model.id}
-                                    </div>
+                                    )}
                                   </div>
-                                  {selectedModel === model.id && (
-                                    <Check className="h-4 w-4 shrink-0 text-primary" />
-                                  )}
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      );
-                    },
-                  )}
+                                  <div className="truncate font-mono text-[11px] text-muted-foreground">
+                                    {model.id}
+                                  </div>
+                                </div>
+                                {selectedModel === model.id && (
+                                  <Check className="h-4 w-4 shrink-0 text-primary" />
+                                )}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
                 </div>
               )}
             </div>

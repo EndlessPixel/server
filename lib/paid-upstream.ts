@@ -1,78 +1,61 @@
 /**
- * 模型上游路由。
+ * 模型上游路由（配置驱动）。
  *
- * - 幻城：人工指定的免费 / ￥1000 共享额度付费模型，走 PAID_API_BASE_URL / PAID_API_KEY。
- * - OpenRouter：只取 `/v1/models` 中带 `:free` 后缀的模型，动态获取并缓存；
- *   对外（前端列表与本站 /api/ai/chat 的 model 参数）统一去掉 `:free`，
- *   真正请求 OpenRouter 时再补回 `:free`，让前后端都不出现这个后缀。
- * - 硅基流动：0 元模型清单（其 `/v1/models` 不返回价格，无法动态筛免费），
- *   仅在配置 SILICONFLOW_API_KEY 时启用，作为国内直连的稳定备用线路。
- * - V36 中转：配置 V36_API_KEY 时动态拉取 `/v1/models`，作为可选渠道与回退候选。
- * - 2048 中转：配置 FREE2048_API_KEY 时动态拉取 `/v1/models`，作为可选渠道与回退候选。
+ * 渠道定义在 config/ai-channels.json：新增/调整渠道只需改 JSON + 对应环境变量，
+ * 不需要改本文件。密钥只通过各渠道 apiKeyEnv 指定的环境变量提供，不写入仓库。
  *
- * `markModelUnavailable` 记录实测不可用的模型，避免把 404 的目录条目继续推给玩家。
+ * - static：固定模型清单，可在模型上标注 sharedQuota（付费共享额度）、
+ *   rpmQuota（429 属 RPM 配额，不临时拉黑）、quotaNote（额度提示）与 ownedBy。
+ * - dynamic：从 `${baseUrl}/v1/models` 动态拉取（5 分钟缓存），
+ *   支持 ignoreModels 剔除实测不可用模型，以及 OpenRouter 的 onlyFreeSuffix / stripFreeSuffix。
+ * - 未配置 apiKey 的渠道（除非 alwaysEnabled）不展示、不参与匹配。
  */
 
-/** 幻城免费额度模型 ID，大小写需与上游 /v1/models 一致 */
-export const HCNSEC_FREE_MODEL_IDS = new Set(["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash"]);
+import rawConfig from "@/config/ai-channels.json";
 
-/** 幻城付费模型：仅 ￥1000 全站共享额度，需节省使用并走更严格限流 */
-export const HCNSEC_PAID_MODEL_IDS = new Set(["DeepSeek-V4.1-Flash", "glm-5.3-flash", "step-5"]);
+export type StaticModelConfig = {
+  id: string;
+  ownedBy?: string;
+  quotaNote?: string;
+  sharedQuota?: boolean;
+  rpmQuota?: boolean;
+};
 
-export const HCNSEC_PAID_QUOTA_NOTE = "仅￥1000全站共享额度，请节省使用";
+export type AiChannelConfig = {
+  id: string;
+  label: string;
+  short: string;
+  description: string;
+  badgeClass: string;
+  dotClass: string;
+  apiKeyEnv: string;
+  baseUrlEnv: string;
+  defaultBaseUrl?: string;
+  alwaysEnabled?: boolean;
+  mode: "static" | "dynamic";
+  models?: StaticModelConfig[];
+  ignoreModels?: string[];
+  onlyFreeSuffix?: boolean;
+  stripFreeSuffix?: boolean;
+};
 
-export const HCNSEC_MODEL_IDS = new Set([...HCNSEC_FREE_MODEL_IDS, ...HCNSEC_PAID_MODEL_IDS]);
+type AiChannelsConfig = {
+  defaultModel: string;
+  fallbackOrder: string[];
+  channels: AiChannelConfig[];
+};
 
-/**
- * 硅基流动 0 元模型清单（按账号实测可用，2026-12-26）。
- * 顺序即模型列表与回退优先级；免费清单会调整，若上游返回 404/403 会自动临时剔除。
- */
-export const SILICONFLOW_FREE_MODEL_IDS = [
-  "Qwen/Qwen3-8B",
-  "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
-  "THUDM/GLM-Z1-9B-0414",
-  "Qwen/Qwen3.5-4B",
-  "Qwen/Qwen2.5-7B-Instruct",
-] as const;
+const CONFIG = rawConfig as unknown as AiChannelsConfig;
 
-export function isHcnsecPaidModel(modelId: string): boolean {
-  return HCNSEC_PAID_MODEL_IDS.has(modelId);
-}
+export const AI_CHANNELS: AiChannelConfig[] = CONFIG.channels;
+export const AI_CHANNEL_IDS: string[] = CONFIG.channels.map((channel) => channel.id);
+export const DEFAULT_MODEL_ID = CONFIG.defaultModel;
 
-export function isHcnsecFreeModel(modelId: string): boolean {
-  return HCNSEC_FREE_MODEL_IDS.has(modelId);
-}
-
-export function hasSiliconFlowKey(): boolean {
-  return Boolean(process.env.SILICONFLOW_API_KEY?.trim());
-}
-
-export function isSiliconFlowModel(modelId: string): boolean {
-  return hasSiliconFlowKey() && (SILICONFLOW_FREE_MODEL_IDS as readonly string[]).includes(modelId);
-}
-
-/**
- * V36 中转里实测不可用的模型（2027-01-02 验证：gpt-4o-mini 返回 403 无权访问分组，
- * gpt-4.1-nano / gpt-4o-mini-2024-07-18 返回 503 无可用渠道，仅 gpt-4.1-mini 正常）。
- * 上游恢复后可从列表移除。
- */
-const V36_IGNORE_MODEL_IDS = new Set(["gpt-4o-mini", "gpt-4o-mini-2024-07-18", "gpt-4.1-nano"]);
+const channelById = new Map(AI_CHANNELS.map((channel) => [channel.id, channel]));
 
 const DYNAMIC_MODELS_TTL = 5 * 60_000;
 /** 上游 /models 抖动时不要每次请求都重试，30 秒后再探测一次 */
 const DYNAMIC_MODELS_RETRY_TTL = 30_000;
-
-let v36ModelIds: string[] = [];
-let v36RefreshAt = 0;
-let v36Loading: Promise<string[]> | null = null;
-
-let free2048ModelIds: string[] = [];
-let free2048RefreshAt = 0;
-let free2048Loading: Promise<string[]> | null = null;
-
-let openrouterFreeIds: string[] = [];
-let openrouterRefreshAt = 0;
-let openrouterLoading: Promise<string[]> | null = null;
 
 /** 实测不可用的模型：404/401/402/403 拉黑 30 分钟，429 拉黑 5 分钟 */
 const unavailableUntil = new Map<string, number>();
@@ -118,43 +101,79 @@ export function stripFreeSuffix(id: string): string {
   return id.endsWith(":free") ? id.slice(0, -5) : id;
 }
 
-function openrouterCredentials(): { baseUrl: string; apiKey: string } {
-  const baseUrl =
-    process.env.OPENROUTER_API_BASE_URL?.trim().replace(/\/+$/, "") ||
-    "https://openrouter.ai/api/v1";
-  const apiKey = process.env.OPENROUTER_API_KEY?.trim() || "";
-  return { baseUrl, apiKey };
+function channelApiKey(channel: AiChannelConfig): string {
+  return process.env[channel.apiKeyEnv]?.trim() || "";
 }
 
-function siliconFlowCredentials(): { baseUrl: string; apiKey: string } {
-  const baseUrl =
-    process.env.SILICONFLOW_API_BASE_URL?.trim().replace(/\/+$/, "") ||
-    "https://api.siliconflow.cn/v1";
-  const apiKey = process.env.SILICONFLOW_API_KEY?.trim() || "";
-  return { baseUrl, apiKey };
+function channelBaseUrl(channel: AiChannelConfig): string {
+  const fromEnv = process.env[channel.baseUrlEnv]?.trim().replace(/\/+$/, "");
+  const fallback = channel.defaultBaseUrl?.trim().replace(/\/+$/, "") ?? "";
+  return fromEnv || fallback;
 }
 
-export function hasV36Key(): boolean {
-  return Boolean(process.env.V36_API_KEY?.trim());
+function isChannelEnabled(channel: AiChannelConfig): boolean {
+  return Boolean(channel.alwaysEnabled || channelApiKey(channel));
 }
 
-function v36Credentials(): { baseUrl: string; apiKey: string } {
-  const baseUrl = process.env.V36_API_BASE_URL?.trim().replace(/\/+$/, "") || "https://free.v36.cm";
-  const apiKey = process.env.V36_API_KEY?.trim() || "";
-  return { baseUrl, apiKey };
+function staticModels(channel: AiChannelConfig): StaticModelConfig[] {
+  return channel.mode === "static" ? (channel.models ?? []) : [];
 }
 
-/** 从 V36 动态拉取可用模型；失败时保留上次缓存并降级为空列表，绝不拖垮整站模型列表 */
-export async function loadV36ModelIds(): Promise<string[]> {
+function findStaticModel(
+  modelId: string,
+): { channel: AiChannelConfig; model: StaticModelConfig } | null {
+  for (const channel of AI_CHANNELS) {
+    if (channel.mode !== "static") continue;
+    const model = staticModels(channel).find((m) => m.id === modelId);
+    if (model) return { channel, model };
+  }
+  return null;
+}
+
+/** 付费共享额度模型：更严格限流、30s 超时、不参与自动回退 */
+export function isSharedQuotaModel(modelId: string): boolean {
+  return Boolean(findStaticModel(modelId)?.model.sharedQuota);
+}
+
+/** 429 属 RPM 配额、不应临时拉黑的模型（如幻城免费模型） */
+export function isRpmQuotaModel(modelId: string): boolean {
+  return Boolean(findStaticModel(modelId)?.model.rpmQuota);
+}
+
+type DynamicState = {
+  ids: string[];
+  refreshAt: number;
+  loading: Promise<string[]> | null;
+};
+
+const dynamicStates = new Map<string, DynamicState>();
+
+function dynamicState(channelId: string): DynamicState {
+  let state = dynamicStates.get(channelId);
+  if (!state) {
+    state = { ids: [], refreshAt: 0, loading: null };
+    dynamicStates.set(channelId, state);
+  }
+  return state;
+}
+
+/** 拉取渠道模型 ID（静态清单或动态 `/v1/models`）；失败时保留上次缓存并降级为空列表 */
+async function loadChannelModelIds(channel: AiChannelConfig): Promise<string[]> {
+  if (!isChannelEnabled(channel)) return [];
+  if (channel.mode === "static") return staticModels(channel).map((m) => m.id);
+
+  const state = dynamicState(channel.id);
   const now = Date.now();
-  if (now < v36RefreshAt) return v36ModelIds;
-  if (v36Loading) return v36Loading;
+  if (now < state.refreshAt) return state.ids;
+  if (state.loading) return state.loading;
 
-  v36Loading = (async () => {
-    const { baseUrl, apiKey } = v36Credentials();
-    if (!apiKey) {
-      v36RefreshAt = now + DYNAMIC_MODELS_TTL;
-      return v36ModelIds;
+  state.loading = (async () => {
+    const baseUrl = channelBaseUrl(channel);
+    const apiKey = channelApiKey(channel);
+    // 未配置 Key 的动态渠道不启用；配置后等缓存过期再探测（DYNAMIC_MODELS_TTL）
+    if (!apiKey || !baseUrl) {
+      state.refreshAt = now + DYNAMIC_MODELS_TTL;
+      return state.ids;
     }
     try {
       const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
@@ -162,178 +181,89 @@ export async function loadV36ModelIds(): Promise<string[]> {
         headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
         signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) throw new Error(`V36 /models 返回 ${res.status}`);
+      if (!res.ok) throw new Error(`${channel.label} /models 返回 ${res.status}`);
       const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
       const list = Array.isArray(json?.data) ? json.data : [];
-      v36ModelIds = list
+      const ignore = new Set(channel.ignoreModels ?? []);
+      let ids = list
         .map((m) => m?.id)
-        .filter((id): id is string => typeof id === "string" && !V36_IGNORE_MODEL_IDS.has(id));
-      v36RefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
+        .filter((id): id is string => typeof id === "string" && !ignore.has(id));
+      if (channel.onlyFreeSuffix) ids = ids.filter((id) => id.endsWith(":free"));
+      if (channel.stripFreeSuffix) ids = ids.map(stripFreeSuffix);
+      state.ids = ids;
+      state.refreshAt = Date.now() + DYNAMIC_MODELS_TTL;
     } catch (err) {
       console.warn(
-        `[models] V36 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
+        `[models] ${channel.label} 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
       );
-      v36RefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
+      state.refreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
     }
-    return v36ModelIds;
+    return state.ids;
   })().finally(() => {
-    v36Loading = null;
+    state.loading = null;
   });
 
-  return v36Loading;
+  return state.loading;
 }
 
-export async function isV36Model(modelId: string): Promise<boolean> {
-  if (!hasV36Key()) return false;
-  return (await loadV36ModelIds()).includes(modelId);
-}
+type ModelMatch = { channel: AiChannelConfig; model?: StaticModelConfig };
 
-export async function getAvailableV36Ids(): Promise<string[]> {
-  const ids = await loadV36ModelIds();
-  return ids.filter((id) => !isModelTemporarilyUnavailable(id));
-}
-
-export function hasFree2048Key(): boolean {
-  return Boolean(process.env.FREE2048_API_KEY?.trim());
-}
-
-function free2048Credentials(): { baseUrl: string; apiKey: string } {
-  const baseUrl =
-    process.env.FREE2048_API_BASE_URL?.trim().replace(/\/+$/, "") || "https://free.2048443.xyz";
-  const apiKey = process.env.FREE2048_API_KEY?.trim() || "";
-  return { baseUrl, apiKey };
-}
-
-/** 从 2048 中转动态拉取可用模型；失败时保留上次缓存并降级为空列表，绝不拖垮整站模型列表 */
-export async function loadFree2048ModelIds(): Promise<string[]> {
-  const now = Date.now();
-  if (now < free2048RefreshAt) return free2048ModelIds;
-  if (free2048Loading) return free2048Loading;
-
-  free2048Loading = (async () => {
-    const { baseUrl, apiKey } = free2048Credentials();
-    if (!apiKey) {
-      free2048RefreshAt = now + DYNAMIC_MODELS_TTL;
-      return free2048ModelIds;
+async function matchChannel(modelId: string): Promise<ModelMatch | null> {
+  for (const channel of AI_CHANNELS) {
+    if (!isChannelEnabled(channel)) continue;
+    if (channel.mode === "static") {
+      const model = staticModels(channel).find((m) => m.id === modelId);
+      if (model) return { channel, model };
+    } else {
+      const ids = await loadChannelModelIds(channel);
+      if (ids.includes(modelId)) return { channel };
     }
-    try {
-      const modelsUrl = baseUrl.endsWith("/v1") ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
-      const res = await fetch(modelsUrl, {
-        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) throw new Error(`2048 /models 返回 ${res.status}`);
-      const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
-      const list = Array.isArray(json?.data) ? json.data : [];
-      free2048ModelIds = list
-        .map((m) => m?.id)
-        .filter((id): id is string => typeof id === "string");
-      free2048RefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
-    } catch (err) {
-      console.warn(
-        `[models] 2048 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
-      );
-      free2048RefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
-    }
-    return free2048ModelIds;
-  })().finally(() => {
-    free2048Loading = null;
-  });
-
-  return free2048Loading;
+  }
+  return null;
 }
 
-export async function isFree2048Model(modelId: string): Promise<boolean> {
-  if (!hasFree2048Key()) return false;
-  return (await loadFree2048ModelIds()).includes(modelId);
+export async function resolveChannelIdForModel(modelId: string): Promise<string | null> {
+  return (await matchChannel(modelId))?.channel.id ?? null;
 }
 
-export async function getAvailableFree2048Ids(): Promise<string[]> {
-  const ids = await loadFree2048ModelIds();
-  return ids.filter((id) => !isModelTemporarilyUnavailable(id));
+/** 已启用静态渠道的模型（供模型列表使用） */
+export function getEnabledStaticChannelModels(): Array<{
+  channel: AiChannelConfig;
+  model: StaticModelConfig;
+}> {
+  const result: Array<{ channel: AiChannelConfig; model: StaticModelConfig }> = [];
+  for (const channel of AI_CHANNELS) {
+    if (channel.mode !== "static" || !isChannelEnabled(channel)) continue;
+    for (const model of staticModels(channel)) result.push({ channel, model });
+  }
+  return result;
 }
 
-/** 从 OpenRouter 动态拉取所有 :free 模型，对外 ID 去掉后缀；失败时保留上次缓存并降级 */
-export async function loadOpenRouterFreeIds(): Promise<string[]> {
-  const now = Date.now();
-  if (now < openrouterRefreshAt) return openrouterFreeIds;
-  if (openrouterLoading) return openrouterLoading;
-
-  openrouterLoading = (async () => {
-    const { baseUrl, apiKey } = openrouterCredentials();
-    if (!apiKey) {
-      openrouterRefreshAt = now + DYNAMIC_MODELS_TTL;
-      return openrouterFreeIds;
-    }
-    try {
-      const res = await fetch(`${baseUrl}/models`, {
-        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) throw new Error(`OpenRouter /models 返回 ${res.status}`);
-      const json = (await res.json()) as { data?: Array<{ id?: unknown }> };
-      const list = Array.isArray(json?.data) ? json.data : [];
-      openrouterFreeIds = list
-        .map((m) => m?.id)
-        .filter((id): id is string => typeof id === "string" && id.endsWith(":free"))
-        .map(stripFreeSuffix);
-      openrouterRefreshAt = Date.now() + DYNAMIC_MODELS_TTL;
-    } catch (err) {
-      console.warn(
-        `[models] OpenRouter 模型列表加载失败：${err instanceof Error ? err.message : String(err)}`,
-      );
-      openrouterRefreshAt = Date.now() + DYNAMIC_MODELS_RETRY_TTL;
-    }
-    return openrouterFreeIds;
-  })().finally(() => {
-    openrouterLoading = null;
-  });
-
-  return openrouterLoading;
-}
-
-/** 展示给玩家的 OpenRouter 模型：过滤掉实测不可用的条目 */
-export async function getAvailableOpenRouterIds(): Promise<string[]> {
-  const ids = await loadOpenRouterFreeIds();
-  return ids.filter((id) => !isModelTemporarilyUnavailable(id));
-}
-
-/** 展示给玩家的硅基流动 0 元模型：仅在配置了 Key 时返回 */
-export function getAvailableSiliconFlowIds(): string[] {
-  if (!hasSiliconFlowKey()) return [];
-  return (SILICONFLOW_FREE_MODEL_IDS as readonly string[]).filter(
-    (id) => !isModelTemporarilyUnavailable(id),
+/** 按配置顺序返回各渠道当前可用的模型 ID（已过滤临时拉黑的模型） */
+export async function loadAvailableChannelModels(): Promise<
+  Array<{ channel: AiChannelConfig; ids: string[] }>
+> {
+  return Promise.all(
+    AI_CHANNELS.map(async (channel) => {
+      const ids = await loadChannelModelIds(channel);
+      return {
+        channel,
+        ids: ids.filter((id) => !isModelTemporarilyUnavailable(id)),
+      };
+    }),
   );
 }
 
-export async function isOpenRouterModel(modelId: string): Promise<boolean> {
-  const ids = await loadOpenRouterFreeIds();
-  return ids.includes(stripFreeSuffix(modelId));
-}
-
-export async function isPaidModel(modelId: string): Promise<boolean> {
-  return (
-    HCNSEC_MODEL_IDS.has(modelId) ||
-    (await isV36Model(modelId)) ||
-    (await isFree2048Model(modelId)) ||
-    (await isOpenRouterModel(modelId))
-  );
-}
-
-/** 免费/非共享额度模型才允许自动回退，避免烧掉 ￥1000 共享额度 */
 export async function isFreeChannelModel(modelId: string): Promise<boolean> {
-  return (
-    isHcnsecFreeModel(modelId) ||
-    isSiliconFlowModel(modelId) ||
-    (await isV36Model(modelId)) ||
-    (await isFree2048Model(modelId)) ||
-    (await isOpenRouterModel(modelId))
-  );
+  const match = await matchChannel(modelId);
+  return Boolean(match) && !isSharedQuotaModel(modelId);
 }
+
+const MAX_FALLBACK_CANDIDATES = 2;
 
 /**
- * 为免费模型挑选最多 2 个回退候选：优先硅基流动与 OpenRouter（实测响应快），
- * 其次 V36 与 2048 中转，最后才试幻城免费；绝不回退到幻城付费模型。
+ * 为免费模型挑选最多 2 个回退候选：按配置的 fallbackOrder 依次挑选，
+ * 共享额度付费模型永不作为回退候选。
  * excludeHosts 可排除本次请求中已经超时/故障的上游，避免在挂掉的家门口反复等。
  */
 export async function fallbackModelIdsFor(
@@ -343,26 +273,27 @@ export async function fallbackModelIdsFor(
   if (!(await isFreeChannelModel(selectedModel))) return [];
   const excludeHosts = options.excludeHosts ?? new Set<string>();
   const attempted = options.attempted ?? new Set<string>([selectedModel]);
-  const ordered = [
-    ...getAvailableSiliconFlowIds(),
-    ...(await getAvailableOpenRouterIds()),
-    ...(await getAvailableV36Ids()),
-    ...(await getAvailableFree2048Ids()),
-    ...[...HCNSEC_FREE_MODEL_IDS].filter((id) => !isModelTemporarilyUnavailable(id)),
-  ];
 
   const candidates: string[] = [];
-  for (const id of ordered) {
-    if (attempted.has(id) || candidates.includes(id)) continue;
-    try {
-      const creds = await upstreamForModel(id);
-      if (excludeHosts.has(new URL(creds.baseUrl).host) || isHostUnavailable(creds.baseUrl))
+  for (const channelId of CONFIG.fallbackOrder) {
+    if (candidates.length >= MAX_FALLBACK_CANDIDATES) break;
+    const channel = channelById.get(channelId);
+    if (!channel || !isChannelEnabled(channel)) continue;
+    const ids = (await loadChannelModelIds(channel)).filter(
+      (id) => !isModelTemporarilyUnavailable(id) && !isSharedQuotaModel(id),
+    );
+    for (const id of ids) {
+      if (candidates.length >= MAX_FALLBACK_CANDIDATES) break;
+      if (attempted.has(id) || candidates.includes(id)) continue;
+      try {
+        const creds = await upstreamForModel(id);
+        if (excludeHosts.has(new URL(creds.baseUrl).host) || isHostUnavailable(creds.baseUrl))
+          continue;
+      } catch {
         continue;
-    } catch {
-      continue;
+      }
+      candidates.push(id);
     }
-    candidates.push(id);
-    if (candidates.length >= 2) break;
   }
   return candidates;
 }
@@ -371,37 +302,14 @@ export type UpstreamCredentials = { baseUrl: string; apiKey: string; model: stri
 
 /** 根据模型选择上游；配置缺失时抛错，由调用方转成 SSE 错误。 */
 export async function upstreamForModel(modelId: string): Promise<UpstreamCredentials> {
-  if (await isOpenRouterModel(modelId)) {
-    const { baseUrl, apiKey } = openrouterCredentials();
-    if (!apiKey) {
-      throw new Error("OpenRouter 未配置（OPENROUTER_API_KEY）");
-    }
-    return { baseUrl, apiKey, model: `${stripFreeSuffix(modelId)}:free` };
+  const match = await matchChannel(modelId);
+  if (!match) throw new Error(`模型 ${modelId} 不在指定上游列表中`);
+  const { channel } = match;
+  const baseUrl = channelBaseUrl(channel);
+  const apiKey = channelApiKey(channel);
+  if (!baseUrl || !apiKey) {
+    throw new Error(`${channel.label} 未配置（${channel.baseUrlEnv} / ${channel.apiKeyEnv}）`);
   }
-
-  if (isSiliconFlowModel(modelId)) {
-    const { baseUrl, apiKey } = siliconFlowCredentials();
-    return { baseUrl, apiKey, model: modelId };
-  }
-
-  if (await isV36Model(modelId)) {
-    const { baseUrl, apiKey } = v36Credentials();
-    return { baseUrl, apiKey, model: modelId };
-  }
-
-  if (await isFree2048Model(modelId)) {
-    const { baseUrl, apiKey } = free2048Credentials();
-    return { baseUrl, apiKey, model: modelId };
-  }
-
-  if (HCNSEC_MODEL_IDS.has(modelId)) {
-    const baseUrl = process.env.PAID_API_BASE_URL?.trim().replace(/\/+$/, "");
-    const apiKey = process.env.PAID_API_KEY?.trim();
-    if (!baseUrl || !apiKey) {
-      throw new Error("付费平台未配置（PAID_API_BASE_URL / PAID_API_KEY）");
-    }
-    return { baseUrl, apiKey, model: modelId };
-  }
-
-  throw new Error(`模型 ${modelId} 不在指定上游列表中`);
+  const model = channel.onlyFreeSuffix ? `${stripFreeSuffix(modelId)}:free` : modelId;
+  return { baseUrl, apiKey, model };
 }

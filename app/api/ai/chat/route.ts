@@ -7,8 +7,8 @@ import { THINKING_PROMPT } from "@/lib/ai-thinking-prompt";
 import { DEFAULT_MODEL_ID, fetchAvailableModels, isModelAllowed } from "@/lib/available-models";
 import {
   fallbackModelIdsFor,
-  isHcnsecFreeModel,
-  isHcnsecPaidModel,
+  isRpmQuotaModel,
+  isSharedQuotaModel,
   isHostUnavailable,
   isModelTemporarilyUnavailable,
   markHostUnavailable,
@@ -518,7 +518,7 @@ export async function POST(req: NextRequest) {
       const reason = err instanceof Error ? err.message : "未知错误";
       return sseError(buildError("config", `模型列表加载失败：${reason}`));
     }
-    if (isHcnsecPaidModel(selectedModel) && isPaidRateLimited(ip)) {
+    if (isSharedQuotaModel(selectedModel) && isPaidRateLimited(ip)) {
       return sseError(
         buildError("rate_limited", "付费模型共享额度有限，请至少间隔 10 秒再试", {
           serverSide: false,
@@ -615,7 +615,7 @@ export async function POST(req: NextRequest) {
         const attemptBody = { ...openaiBody, model: creds.model };
         // 每次尝试用独立的超时控制器，避免上一次超时 abort 后拖累回退请求。
         // 免费模型实测正常 TTFB 约 2s，10s 无响应即可判定挂起并快速回退；付费模型给 30s。
-        const attemptTimeoutMs = isHcnsecPaidModel(attemptModel)
+        const attemptTimeoutMs = isSharedQuotaModel(attemptModel)
           ? UPSTREAM_HEADER_TIMEOUT_MS
           : FREE_HEADER_TIMEOUT_MS;
         const attemptController = new AbortController();
@@ -719,7 +719,7 @@ export async function POST(req: NextRequest) {
         const status = upstream.status;
         if ([400, 401, 402, 403, 404].includes(status)) {
           markModelUnavailable(attemptModel, status);
-        } else if (status === 429 && !isHcnsecFreeModel(attemptModel)) {
+        } else if (status === 429 && !isRpmQuotaModel(attemptModel)) {
           markModelUnavailable(attemptModel, 429);
         }
 

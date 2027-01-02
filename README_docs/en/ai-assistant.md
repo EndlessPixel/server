@@ -129,6 +129,8 @@ const openaiBody = {
 > Everything else (temperature, top_p, rate limit, model-name validation) is a hard-coded constant. Chat only accepts the model IDs returned by `/api/ai/models`; hand-typed IDs are rejected.
 >
 > The picker shows channel tags: `新疆幻城`, `硅基流动`, `V36 Free`, `2048 Free`, `OpenRouter`. Hover a tag for the full description.
+>
+> Channel and model definitions live in `config/ai-channels.json` (channel order, static model lists or dynamic fetching, ignore lists, fallback order, badge styles). Adding a relay only needs a config entry plus the matching env vars — no code changes.
 
 - Upstream: selected by `upstreamForModel()` across Xinjiang Huancheng, SiliconFlow, V36, 2048, and OpenRouter, authenticated with `Authorization: Bearer`.
 - The server keeps only the **last 20** history messages to bound the context.

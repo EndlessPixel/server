@@ -1,0 +1,98 @@
+{
+  "defaultModel": "Qwen3.8-Flash-Next",
+  "fallbackOrder": ["siliconflow", "openrouter", "v36", "free2048", "huancheng"],
+  "channels": [
+    {
+      "id": "huancheng",
+      "label": "新疆幻城",
+      "short": "新疆幻城",
+      "description": "含免费额度与￥1000共享额度付费模型",
+      "badgeClass": "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+      "dotClass": "bg-sky-500",
+      "apiKeyEnv": "PAID_API_KEY",
+      "baseUrlEnv": "PAID_API_BASE_URL",
+      "alwaysEnabled": true,
+      "mode": "static",
+      "models": [
+        { "id": "Qwen3.8-Flash-Next", "ownedBy": "qwen", "rpmQuota": true },
+        { "id": "MiniMax-M3.1-Flash", "ownedBy": "minimax", "rpmQuota": true },
+        {
+          "id": "DeepSeek-V4.1-Flash",
+          "ownedBy": "deepseek",
+          "quotaNote": "仅￥1000全站共享额度，请节省使用",
+          "sharedQuota": true
+        },
+        {
+          "id": "glm-5.3-flash",
+          "ownedBy": "zhipu",
+          "quotaNote": "仅￥1000全站共享额度，请节省使用",
+          "sharedQuota": true
+        },
+        {
+          "id": "step-5",
+          "ownedBy": "stepfun",
+          "quotaNote": "仅￥1000全站共享额度，请节省使用",
+          "sharedQuota": true
+        }
+      ]
+    },
+    {
+      "id": "siliconflow",
+      "label": "硅基流动",
+      "short": "硅基流动",
+      "description": "0 元模型，国内直连，稳定备用线路",
+      "badgeClass": "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+      "dotClass": "bg-emerald-500",
+      "apiKeyEnv": "SILICONFLOW_API_KEY",
+      "baseUrlEnv": "SILICONFLOW_API_BASE_URL",
+      "defaultBaseUrl": "https://api.siliconflow.cn/v1",
+      "mode": "static",
+      "models": [
+        { "id": "Qwen/Qwen3-8B" },
+        { "id": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B" },
+        { "id": "THUDM/GLM-Z1-9B-0414" },
+        { "id": "Qwen/Qwen3.5-4B" },
+        { "id": "Qwen/Qwen2.5-7B-Instruct" }
+      ]
+    },
+    {
+      "id": "v36",
+      "label": "V36 Free",
+      "short": "V36 Free",
+      "description": "公益免费中转，动态获取可用模型",
+      "badgeClass": "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+      "dotClass": "bg-rose-500",
+      "apiKeyEnv": "V36_API_KEY",
+      "baseUrlEnv": "V36_API_BASE_URL",
+      "defaultBaseUrl": "https://free.v36.cm",
+      "mode": "dynamic",
+      "ignoreModels": ["gpt-4o-mini", "gpt-4o-mini-2024-07-18", "gpt-4.1-nano"]
+    },
+    {
+      "id": "free2048",
+      "label": "2048 Free",
+      "short": "2048 Free",
+      "description": "免费中转，动态获取可用模型",
+      "badgeClass": "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+      "dotClass": "bg-violet-500",
+      "apiKeyEnv": "FREE2048_API_KEY",
+      "baseUrlEnv": "FREE2048_API_BASE_URL",
+      "defaultBaseUrl": "https://free.2048443.xyz",
+      "mode": "dynamic"
+    },
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "short": "OpenRouter",
+      "description": "动态免费模型，稳定，响应快",
+      "badgeClass": "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+      "dotClass": "bg-amber-500",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "baseUrlEnv": "OPENROUTER_API_BASE_URL",
+      "defaultBaseUrl": "https://openrouter.ai/api/v1",
+      "mode": "dynamic",
+      "onlyFreeSuffix": true,
+      "stripFreeSuffix": true
+    }
+  ]
+}
